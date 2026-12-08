@@ -64,7 +64,7 @@ dsh plugin remove dsh-cgpt-stream
 未验证或不支持：
 
 - 空会话空态：DSH 在首条消息前不显示会话标签，实际入口无法到达该分支；空态仅作为容错渲染保留。
-- A 变体的页脚在无 hover 设备上通过 `@media (hover: none)` 常显；尚未在真实触屏设备上复验（B/C 始终显示）。
+- A 变体的页脚在无 hover 设备上通过 `@media (hover: none)` 常显；已在 Chrome 触屏模拟上下文（`hover: none` 命中）验证页脚无需 hover 即可见，尚未在真实触屏硬件上复验（B/C 始终显示）。
 - 附件/图片只显示数量，不渲染缩略图；不做代码高亮。
 - 不覆盖 `conversation.chat.markdown.fence`，因此不会改变主 Chat 视图中的 Mermaid/数学/自定义围栏。
 - 只在 0.2.2-rc.5 实机验证；设计稿 0.2.3-alpha.4 的接口形态一致但未回归。

@@ -1,0 +1,10 @@
+<!-- deep-ptc:project-cards v1 next=R1,F1,Q1,T2 -->
+# Project cards
+
+> Maintained by Deep PTC in DeepSeek Harness: edit in a Deep PTC conversation, view 特点卡片 / Project cards.
+> User-approved settings guide this project. Features and requirements are records that can be checked and corrected.
+
+## Completed tasks / 已完成任务
+<!-- card id=tasks kind=tasks rev=1 updated=2026-12-07T23:58:27.296Z -->
+
+- **T1** [done] 按 DSH 官方插件创作要求，创建一个类似 ChatGPT 的聊天流式对话框原型：先做二次补充审核调研，再开始原型设计； — 已交付独立插件 dsh-cgpt-stream 原型；虚拟 DSH 实测逐字流式、贴底/回底、工具参数、A/B/C、深色与窄屏；未安装到 desktop profile，空态与附件未覆盖。 (12/08)

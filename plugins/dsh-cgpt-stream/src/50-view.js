@@ -1,0 +1,253 @@
+    const VARIANTS = [
+      { id: 'A', name: 'ChatGPT', hint: '原生对话' },
+      { id: 'B', name: '终端', hint: '高密度' },
+      { id: 'C', name: '工作台', hint: '卡片化' },
+    ]
+
+    function isVariant(value) {
+      return value === 'A' || value === 'B' || value === 'C'
+    }
+
+    function readVariant() {
+      if (typeof window === 'undefined') return 'A'
+      try {
+        const param = new URLSearchParams(window.location.search).get('cgpt')
+        if (param && isVariant(param.toUpperCase())) return param.toUpperCase()
+        const stored = window.sessionStorage.getItem('cgpt-stream-variant')
+        if (stored && isVariant(stored)) return stored
+      } catch (error) {}
+      return 'A'
+    }
+
+    function writeVariant(variant) {
+      if (typeof window === 'undefined') return
+      try { window.sessionStorage.setItem('cgpt-stream-variant', variant) } catch (error) {}
+      try {
+        const url = new URL(window.location.href)
+        url.searchParams.set('cgpt', variant)
+        window.history.replaceState(window.history.state, '', url.toString())
+      } catch (error) {}
+    }
+
+    function findScrollParent(element) {
+      if (!element || typeof window === 'undefined') return null
+      let node = element.parentElement
+      while (node && node !== document.body && node !== document.documentElement) {
+        const style = window.getComputedStyle(node)
+        if (style && /(auto|scroll)/.test(style.overflowY)) return node
+        node = node.parentElement
+      }
+      return document.scrollingElement || null
+    }
+
+    function EmptyState(props) {
+      const variant = props.variant
+      if (variant === 'B') {
+        return e('div', { className: 'cgpt-empty cgpt-empty-B' },
+          e('div', { className: 'cgpt-empty-line' }, e('span', { className: 'cgpt-empty-prompt' }, '$ '), 'dsh-cgpt-stream --ready'),
+          e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '› 等待输入…'),
+          e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '读取当前会话事件流，只读渲染；输入区使用 Harness 原生 composer。')
+        )
+      }
+      if (variant === 'C') {
+        return e('div', { className: 'cgpt-empty cgpt-empty-C' },
+          e('div', { className: 'cgpt-empty-card' },
+            e('div', { className: 'cgpt-empty-kicker' }, 'CONVERSATION WORKSPACE'),
+            e('h2', { className: 'cgpt-empty-title' }, '开始一段对话'),
+            e('p', { className: 'cgpt-empty-text' }, '这个视图把当前会话渲染成卡片式流。工具调用、推理过程和 token 用量都会留在对应轮次里。'),
+            e('div', { className: 'cgpt-empty-tags' },
+              e('span', { className: 'cgpt-chip' }, '流式'),
+              e('span', { className: 'cgpt-chip' }, '工具可见'),
+              e('span', { className: 'cgpt-chip' }, '只读原型')
+            )
+          )
+        )
+      }
+      return e('div', { className: 'cgpt-empty cgpt-empty-A' },
+        e('div', { className: 'cgpt-empty-mark' }, 'AI'),
+        e('h2', { className: 'cgpt-empty-title' }, '有什么可以帮你？'),
+        e('p', { className: 'cgpt-empty-text' }, '在下方输入框发送消息，这里会实时显示回答、思考过程和工具调用。')
+      )
+    }
+
+    class ErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props)
+        this.state = { error: null }
+      }
+      static getDerivedStateFromError(error) {
+        return { error }
+      }
+      componentDidCatch(error, info) {
+        if (typeof console !== 'undefined') console.error('[dsh-cgpt-stream] render failed', error, info)
+      }
+      render() {
+        if (this.state.error) {
+          return e('div', { className: 'cgpt-crash', role: 'alert' },
+            e('div', { className: 'cgpt-crash-title' }, '流式对话视图渲染失败'),
+            e('pre', { className: 'cgpt-crash-text' }, describeError(this.state.error)),
+            e('button', { type: 'button', className: 'cgpt-crash-btn', onClick: () => { window.location.reload() } }, '重新加载')
+          )
+        }
+        return this.props.children
+      }
+    }
+
+    const selectSnapshot = (snapshot) => snapshot
+
+    function StreamView(props) {
+      const snapshot = props.useChat(selectSnapshot)
+      const [variant, setVariant] = React.useState(readVariant)
+      const [showJump, setShowJump] = React.useState(false)
+      const rootRef = React.useRef(null)
+      const threadRef = React.useRef(null)
+      const scrollParentRef = React.useRef(null)
+      const nearBottomRef = React.useRef(true)
+      const userIntentRef = React.useRef(false)
+      const userCountRef = React.useRef(-1)
+      const items = React.useMemo(() => withPending(buildItems(snapshot), snapshot), [snapshot])
+
+      React.useEffect(() => { writeVariant(variant) }, [variant])
+
+      React.useLayoutEffect(() => {
+        const parent = findScrollParent(rootRef.current)
+        scrollParentRef.current = parent
+        if (!parent) return
+        let queued = false
+        let intentTimer = null
+        const readPosition = () => {
+          queued = false
+          const distance = parent.scrollHeight - parent.scrollTop - parent.clientHeight
+          if (distance < 80) {
+            nearBottomRef.current = true
+            setShowJump(false)
+          } else if (userIntentRef.current) {
+            nearBottomRef.current = false
+            setShowJump(true)
+          }
+        }
+        const onScroll = () => {
+          if (queued) return
+          queued = true
+          if (typeof window !== 'undefined' && window.requestAnimationFrame) window.requestAnimationFrame(readPosition)
+          else readPosition()
+        }
+        // Only an explicit scroll gesture may detach the view from the bottom;
+        // content growth and the host's scroll anchoring must not.
+        const onIntent = () => {
+          userIntentRef.current = true
+          if (intentTimer) clearTimeout(intentTimer)
+          intentTimer = setTimeout(() => { userIntentRef.current = false }, 180)
+        }
+        nearBottomRef.current = true
+        parent.scrollTop = parent.scrollHeight
+        if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+          window.requestAnimationFrame(() => {
+            if (nearBottomRef.current) parent.scrollTop = parent.scrollHeight
+          })
+        }
+        parent.addEventListener('scroll', onScroll, { passive: true })
+        parent.addEventListener('wheel', onIntent, { passive: true })
+        parent.addEventListener('touchmove', onIntent, { passive: true })
+        parent.addEventListener('pointerdown', onIntent, { passive: true })
+        parent.addEventListener('keydown', onIntent)
+        let observer = null
+        if (typeof ResizeObserver !== 'undefined' && threadRef.current) {
+          observer = new ResizeObserver(() => {
+            if (nearBottomRef.current) parent.scrollTop = parent.scrollHeight
+          })
+          observer.observe(threadRef.current)
+        }
+        return () => {
+          parent.removeEventListener('scroll', onScroll)
+          parent.removeEventListener('wheel', onIntent)
+          parent.removeEventListener('touchmove', onIntent)
+          parent.removeEventListener('pointerdown', onIntent)
+          parent.removeEventListener('keydown', onIntent)
+          if (intentTimer) clearTimeout(intentTimer)
+          if (observer) observer.disconnect()
+        }
+      }, [])
+
+      React.useLayoutEffect(() => {
+        const parent = scrollParentRef.current
+        if (!parent) return
+        const users = items.reduce((count, item) => count + (item.kind === 'user' ? 1 : 0), 0)
+        if (users > userCountRef.current) nearBottomRef.current = true
+        userCountRef.current = users
+        if (nearBottomRef.current) parent.scrollTop = parent.scrollHeight
+      }, [snapshot, items])
+
+      const jumpToBottom = () => {
+        const parent = scrollParentRef.current
+        nearBottomRef.current = true
+        setShowJump(false)
+        if (!parent) return
+        try { parent.scrollTo({ top: parent.scrollHeight, behavior: 'smooth' }) } catch (error) { parent.scrollTop = parent.scrollHeight }
+      }
+
+      const children = []
+      for (const item of items) {
+        if (item.kind === 'user') children.push(e(UserMessage, { key: item.key, item, variant }))
+        else if (item.kind === 'assistant') children.push(e(AssistantMessage, { key: item.key, item, variant }))
+        else children.push(e(SystemNote, { key: item.key, item }))
+      }
+
+      return e('div', { className: cx('cgpt-root', 'cgpt-v-' + variant), ref: rootRef },
+        e('div', { className: 'cgpt-proto', role: 'banner' },
+          e('div', { className: 'cgpt-proto-brand' },
+            e('span', { className: 'cgpt-proto-dot' }),
+            e('span', { className: 'cgpt-proto-name' }, 'dsh-cgpt-stream'),
+            e('span', { className: 'cgpt-proto-badge' }, '原型')
+          ),
+          e('div', { className: 'cgpt-proto-switch', role: 'group', 'aria-label': '切换对话样式' },
+            VARIANTS.map((entry) => e('button', {
+              key: entry.id,
+              type: 'button',
+              className: cx('cgpt-proto-btn', variant === entry.id && 'is-active'),
+              'aria-pressed': variant === entry.id,
+              onClick: () => setVariant(entry.id),
+              title: entry.hint,
+            }, e('b', null, entry.id), e('span', null, entry.name)))
+          ),
+          e('span', { className: 'cgpt-proto-meta' }, 'DSH 0.2.2-rc.5 · 只读渲染')
+        ),
+        e('div', { className: 'cgpt-stage' },
+          e('main', { className: 'cgpt-thread', ref: threadRef, 'aria-label': '对话记录' },
+            items.length === 0 ? e(EmptyState, { variant }) : children
+          )
+        ),
+        showJump ? e('div', { className: 'cgpt-jump' },
+          e('button', { type: 'button', className: 'cgpt-jump-btn', onClick: jumpToBottom }, '回到底部 ↓')
+        ) : null
+      )
+    }
+
+    function RootView(props) {
+      return e(ErrorBoundary, null, e(StreamView, props))
+    }
+
+    function apply(ctx) {
+      installStyles()
+      if (ctx && typeof ctx.effect === 'function') {
+        ctx.effect(() => () => {
+          if (typeof document === 'undefined') return
+          const tag = document.querySelector('style[data-dsh-cgpt-stream="' + STYLE_KEY + '"]')
+          if (tag) tag.remove()
+        })
+      }
+      ctx.slots.inject('conversation.view', () => ctx.slots.register({
+        name: 'conversation.view',
+        id: 'cgpt-stream',
+        order: -10,
+        label: () => '流式对话',
+      }, RootView))
+    }
+
+    exports.apply = apply
+    exports.inject = ['slots']
+    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks }
+    module.exports = exports
+    return module.exports
+  },
+})

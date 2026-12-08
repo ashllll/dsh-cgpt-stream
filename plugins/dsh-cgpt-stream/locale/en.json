@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Streaming chat prototype",
+    "description": "A ChatGPT-like conversation view prototype: one real DSH transcript, three switchable styles. Open a conversation and pick the \"Streaming chat\" tab; switch with the prototype bar or the ?cgpt=A|B|C URL parameter. A is ChatGPT-native, B is terminal density, C is a card workspace. It reuses the native composer and never writes conversation data."
+  }
+}

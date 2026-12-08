@@ -1,0 +1,1102 @@
+window.__ModuleLoader__.load({
+  id: 'dsh-cgpt-stream',
+  factory: (require) => {
+    var module = { exports: {} }
+    var exports = module.exports
+    Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' })
+
+    const React = require('react')
+    const e = React.createElement
+    const CSS = "/* dsh-cgpt-stream — prototype transcript view. All rules are namespaced. */\n\n.cgpt-root {\n  --cgpt-accent: #10a37f;\n  --cgpt-max: 748px;\n  --cgpt-fg: var(--dsw-alias-label-primary, #1f2328);\n  --cgpt-fg-2: var(--dsw-alias-label-secondary, #5c6470);\n  --cgpt-fg-3: var(--dsw-alias-label-tertiary, #8b929c);\n  --cgpt-surface: var(--dsw-alias-bg-layer-1, #ffffff);\n  --cgpt-surface-2: var(--dsw-alias-bg-layer-2, #f7f8fa);\n  --cgpt-surface-3: var(--dsw-alias-bg-layer-3, #eef0f3);\n  --cgpt-border: var(--dsw-alias-border-l2, rgba(16, 24, 40, 0.12));\n  --cgpt-border-strong: var(--dsw-alias-border-l3, rgba(16, 24, 40, 0.2));\n  --cgpt-code-bg: var(--dsw-alias-markdown-code-block, #f6f8fa);\n  --cgpt-inline-bg: var(--dsw-alias-markdown-inline-code, rgba(16, 24, 40, 0.06));\n  --cgpt-bubble: var(--dsw-specific-bubble, #f1f3f5);\n  --cgpt-link: var(--dsw-alias-link, #0b6bcb);\n  --cgpt-danger: #d1242f;\n  --cgpt-done: var(--dsw-alias-state-done-primary, #1a7f37);\n  --cgpt-font: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif);\n  --cgpt-mono: var(--ds-font-family-code, var(--dsh-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));\n  display: flex;\n  flex: 0 0 auto;\n  flex-direction: column;\n  width: 100%;\n  box-sizing: border-box;\n  padding: 0 24px 40px;\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-font);\n  font-size: 15px;\n  line-height: 1.6;\n  text-align: left;\n}\n\nbody[data-ds-dark-theme] .cgpt-root {\n  --cgpt-accent: #19c37d;\n  --cgpt-danger: #ff7b72;\n  --cgpt-done: #56d364;\n}\n\n.cgpt-v-B {\n  --cgpt-accent: #1a7f37;\n  --cgpt-max: 900px;\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n}\n\nbody[data-ds-dark-theme] .cgpt-v-B {\n  --cgpt-accent: #56d364;\n}\n\n.cgpt-v-C {\n  --cgpt-accent: var(--dsw-alias-brand-primary, #4f6bed);\n  --cgpt-max: 820px;\n}\n\n.cgpt-root *,\n.cgpt-root *::before,\n.cgpt-root *::after {\n  box-sizing: border-box;\n}\n\n.cgpt-root button {\n  font: inherit;\n  color: inherit;\n}\n\n.cgpt-root :focus-visible {\n  outline: 2px solid var(--cgpt-accent);\n  outline-offset: 2px;\n}\n\n/* Prototype banner ------------------------------------------------------- */\n\n.cgpt-proto {\n  position: sticky;\n  top: 0;\n  z-index: 30;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  max-width: var(--cgpt-max);\n  margin: 0 auto;\n  padding: 10px 2px;\n  background: var(--dsw-alias-bg-base, #ffffff);\n  background: color-mix(in srgb, var(--dsw-alias-bg-base, #ffffff) 90%, transparent);\n  border-bottom: 1px solid var(--cgpt-border);\n  backdrop-filter: blur(10px);\n  font-size: 12px;\n  line-height: 1.2;\n  font-family: var(--cgpt-font);\n}\n\n.cgpt-proto-brand {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  color: var(--cgpt-fg-2);\n}\n\n.cgpt-proto-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cgpt-accent) 18%, transparent);\n  flex: none;\n}\n\n.cgpt-proto-name {\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  color: var(--cgpt-fg);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.cgpt-proto-badge {\n  flex: none;\n  padding: 1px 6px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  color: var(--cgpt-fg-3);\n  font-size: 10px;\n  letter-spacing: 0.04em;\n}\n\n.cgpt-proto-switch {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  margin-left: auto;\n  padding: 2px;\n  background: var(--cgpt-surface-2);\n  border: 1px solid var(--cgpt-border);\n  border-radius: 9px;\n}\n\n.cgpt-proto-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 4px 9px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  cursor: pointer;\n  white-space: nowrap;\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n}\n\n.cgpt-proto-btn b {\n  font-family: var(--cgpt-mono);\n  font-weight: 600;\n  font-size: 10.5px;\n  opacity: 0.8;\n}\n\n.cgpt-proto-btn:hover {\n  color: var(--cgpt-fg);\n  background: var(--dsw-alias-interactive-bg-hover, rgba(16, 24, 40, 0.06));\n}\n\n.cgpt-proto-btn.is-active {\n  color: var(--cgpt-fg);\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);\n}\n\n.cgpt-proto-btn.is-active b {\n  color: var(--cgpt-accent);\n  opacity: 1;\n}\n\n.cgpt-proto-meta {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n/* Stage and thread ------------------------------------------------------- */\n\n.cgpt-stage {\n  width: 100%;\n  max-width: var(--cgpt-max);\n  margin: 0 auto;\n  padding-top: 24px;\n}\n\n.cgpt-thread {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n}\n\n.cgpt-msg {\n  position: relative;\n  margin: 0 0 30px;\n}\n\n.cgpt-msg-main {\n  min-width: 0;\n}\n\n.cgpt-msg-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 20px;\n  margin-top: 6px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  line-height: 1.3;\n}\n\n.cgpt-msg-time {\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-msg-turn {\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-live-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  color: var(--cgpt-accent);\n}\n\n.cgpt-live-label i {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-copy {\n  padding: 2px 6px;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  cursor: pointer;\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  line-height: 1.4;\n}\n\n.cgpt-copy:hover {\n  color: var(--cgpt-fg);\n  border-color: var(--cgpt-border);\n  background: var(--cgpt-surface);\n}\n\n.cgpt-copy:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n\n/* User rows -------------------------------------------------------------- */\n\n.cgpt-msg-user {\n  display: flex;\n  justify-content: flex-end;\n}\n\n.cgpt-msg-user .cgpt-msg-main {\n  max-width: 86%;\n}\n\n.cgpt-user-bubble {\n  padding: 10px 16px;\n  border-radius: 20px;\n  background: var(--cgpt-bubble);\n  color: var(--cgpt-fg);\n}\n\n.cgpt-user-text {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font-size: 15px;\n  line-height: 1.65;\n}\n\n.cgpt-msg-user .cgpt-msg-foot {\n  justify-content: flex-end;\n  padding-right: 4px;\n  opacity: 0;\n  transition: opacity 120ms ease;\n}\n\n.cgpt-msg-user:hover .cgpt-msg-foot,\n.cgpt-msg-user:focus-within .cgpt-msg-foot {\n  opacity: 1;\n}\n\n.cgpt-steering-tag {\n  display: inline-block;\n  margin-bottom: 4px;\n  padding: 0 6px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 5px;\n  color: var(--cgpt-fg-3);\n  font-size: 10.5px;\n  line-height: 1.6;\n}\n\n.cgpt-attach {\n  margin-top: 6px;\n  color: var(--cgpt-fg-3);\n  font-size: 11.5px;\n}\n\n/* Assistant rows --------------------------------------------------------- */\n\n.cgpt-msg-assistant .cgpt-msg-main {\n  width: 100%;\n}\n\n.cgpt-msg-body {\n  min-width: 0;\n}\n\n.cgpt-msg-assistant .cgpt-msg-foot {\n  opacity: 0;\n  transition: opacity 120ms ease;\n}\n\n.cgpt-msg-assistant:hover .cgpt-msg-foot,\n.cgpt-msg-assistant:focus-within .cgpt-msg-foot {\n  opacity: 1;\n}\n\n.cgpt-msg-foot .cgpt-usage {\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-interrupted {\n  margin-top: 8px;\n  color: var(--cgpt-fg-3);\n  font-size: 12px;\n  font-style: italic;\n}\n\n/* Prose / markdown ------------------------------------------------------- */\n\n.cgpt-prose {\n  font-size: 15.5px;\n  line-height: 1.75;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-md > *:first-child {\n  margin-top: 0;\n}\n\n.cgpt-md > *:last-child {\n  margin-bottom: 0;\n}\n\n.cgpt-p {\n  margin: 0.72em 0;\n}\n\n.cgpt-h {\n  margin: 1.25em 0 0.5em;\n  font-weight: 650;\n  line-height: 1.35;\n  letter-spacing: -0.01em;\n}\n\n.cgpt-h1 { font-size: 1.5em; }\n.cgpt-h2 { font-size: 1.28em; }\n.cgpt-h3 { font-size: 1.12em; }\n.cgpt-h4 { font-size: 1em; }\n.cgpt-h5 { font-size: 0.94em; color: var(--cgpt-fg-2); }\n.cgpt-h6 { font-size: 0.88em; color: var(--cgpt-fg-2); }\n\n.cgpt-md strong {\n  font-weight: 650;\n}\n\n.cgpt-md a {\n  color: var(--cgpt-link);\n  text-decoration: underline;\n  text-underline-offset: 2px;\n}\n\n.cgpt-md del {\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-inline-code {\n  padding: 0.14em 0.36em;\n  border-radius: 5px;\n  background: var(--cgpt-inline-bg);\n  font-family: var(--cgpt-mono);\n  font-size: 0.88em;\n}\n\n.cgpt-list {\n  margin: 0.65em 0;\n  padding-left: 1.45em;\n}\n\n.cgpt-list li {\n  margin: 0.3em 0;\n  padding-left: 0.1em;\n}\n\n.cgpt-quote {\n  margin: 0.8em 0;\n  padding: 0.1em 0 0.1em 14px;\n  border-left: 3px solid var(--cgpt-border-strong);\n  color: var(--cgpt-fg-2);\n}\n\n.cgpt-quote p {\n  margin: 0.35em 0;\n}\n\n.cgpt-hr {\n  margin: 1.2em 0;\n  border: 0;\n  border-top: 1px solid var(--cgpt-border);\n}\n\n.cgpt-table-wrap {\n  margin: 0.9em 0;\n  overflow-x: auto;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n}\n\n.cgpt-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 13.5px;\n  line-height: 1.5;\n}\n\n.cgpt-table th,\n.cgpt-table td {\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--cgpt-border);\n  text-align: left;\n  vertical-align: top;\n}\n\n.cgpt-table th {\n  background: var(--cgpt-surface-2);\n  font-weight: 600;\n  white-space: nowrap;\n}\n\n.cgpt-table tr:last-child td {\n  border-bottom: 0;\n}\n\n/* Code blocks ------------------------------------------------------------ */\n\n.cgpt-code {\n  margin: 0.9em 0;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 11px;\n  background: var(--cgpt-code-bg);\n  overflow: hidden;\n}\n\n.cgpt-code-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 5px 10px;\n  border-bottom: 1px solid var(--cgpt-border);\n  background: color-mix(in srgb, var(--cgpt-surface-2) 55%, transparent);\n}\n\n.cgpt-code-lang {\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  text-transform: lowercase;\n}\n\n.cgpt-code-copy {\n  padding: 1px 7px;\n  border: 1px solid transparent;\n  border-radius: 5px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  cursor: pointer;\n}\n\n.cgpt-code-copy:hover {\n  color: var(--cgpt-fg);\n  border-color: var(--cgpt-border);\n  background: var(--cgpt-surface);\n}\n\n.cgpt-code-pre {\n  margin: 0;\n  padding: 12px 14px;\n  overflow-x: auto;\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-mono);\n  font-size: 12.5px;\n  line-height: 1.6;\n  tab-size: 2;\n}\n\n/* Reasoning -------------------------------------------------------------- */\n\n.cgpt-reason {\n  margin: 0 0 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--cgpt-surface-2) 62%, transparent);\n  overflow: hidden;\n}\n\n.cgpt-reason-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 7px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-2);\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-reason-head:hover {\n  color: var(--cgpt-fg);\n}\n\n.cgpt-reason-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n  flex: none;\n}\n\n.cgpt-reason-dot.is-live {\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-reason-count {\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-reason-chevron {\n  color: var(--cgpt-fg-3);\n  transition: transform 120ms ease;\n}\n\n.cgpt-reason-chevron.is-open {\n  transform: rotate(90deg);\n}\n\n.cgpt-reason-body {\n  padding: 2px 12px 10px 24px;\n  border-top: 1px solid var(--cgpt-border);\n  color: var(--cgpt-fg-2);\n  font-size: 13px;\n  line-height: 1.65;\n}\n\n/* Tool calls ------------------------------------------------------------- */\n\n.cgpt-tool {\n  margin: 10px 0;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n  background: var(--cgpt-surface);\n  overflow: hidden;\n}\n\n.cgpt-tool-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-tool-head:hover {\n  background: color-mix(in srgb, var(--cgpt-surface-2) 60%, transparent);\n}\n\n.cgpt-tool-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n  flex: none;\n}\n\n.cgpt-tool-running .cgpt-tool-dot,\n.cgpt-tool-preparing .cgpt-tool-dot {\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-tool-done .cgpt-tool-dot {\n  background: var(--cgpt-done);\n}\n\n.cgpt-tool-error .cgpt-tool-dot {\n  background: var(--cgpt-danger);\n}\n\n.cgpt-tool-name {\n  flex: none;\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n.cgpt-tool-arg {\n  min-width: 0;\n  overflow: hidden;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 11px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.cgpt-tool-state {\n  flex: none;\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-size: 10.5px;\n}\n\n.cgpt-tool-error .cgpt-tool-state {\n  color: var(--cgpt-danger);\n}\n\n.cgpt-tool-time {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10px;\n}\n\n.cgpt-tool-chevron {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  transition: transform 120ms ease;\n}\n\n.cgpt-tool-chevron.is-open {\n  transform: rotate(90deg);\n}\n\n.cgpt-tool-body {\n  padding: 8px 10px 10px;\n  border-top: 1px solid var(--cgpt-border);\n}\n\n.cgpt-tool-section + .cgpt-tool-section {\n  margin-top: 8px;\n}\n\n.cgpt-tool-label-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.cgpt-tool-label {\n  margin-bottom: 3px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n}\n\n.cgpt-link-btn {\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  cursor: pointer;\n}\n\n.cgpt-link-btn:hover {\n  color: var(--cgpt-fg);\n}\n\n.cgpt-tool-pre {\n  max-height: 280px;\n  margin: 0;\n  padding: 8px 10px;\n  overflow: auto;\n  border-radius: 7px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  line-height: 1.55;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-tool-pre-error {\n  color: var(--cgpt-danger);\n  background: color-mix(in srgb, var(--cgpt-danger) 7%, var(--cgpt-surface));\n}\n\n.cgpt-tool-subs {\n  margin-top: 8px;\n  padding-left: 10px;\n  border-left: 1px solid var(--cgpt-border);\n}\n\n.cgpt-tool-nested {\n  margin: 6px 0;\n  background: var(--cgpt-surface-2);\n}\n\n/* Thinking and cursor ---------------------------------------------------- */\n\n.cgpt-thinking {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 0;\n  color: var(--cgpt-fg-3);\n  font-size: 13px;\n}\n\n.cgpt-thinking-dots {\n  display: inline-flex;\n  gap: 3px;\n}\n\n.cgpt-thinking-dots i {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  animation: cgpt-bounce 1.1s ease-in-out infinite;\n}\n\n.cgpt-thinking-dots i:nth-child(2) { animation-delay: 0.15s; }\n.cgpt-thinking-dots i:nth-child(3) { animation-delay: 0.3s; }\n\n.cgpt-cursor {\n  display: inline-block;\n  width: 7px;\n  height: 1.05em;\n  margin-left: 3px;\n  border-radius: 1px;\n  background: var(--cgpt-accent);\n  vertical-align: -0.16em;\n  animation: cgpt-blink 1s step-end infinite;\n}\n\n/* System rows ------------------------------------------------------------ */\n\n.cgpt-system {\n  margin: 0 auto 24px;\n  padding: 7px 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 8px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-3);\n  font-size: 12px;\n  text-align: center;\n}\n\n.cgpt-system-error {\n  width: 100%;\n  padding: 12px 14px;\n  border-color: color-mix(in srgb, var(--cgpt-danger) 40%, var(--cgpt-border));\n  background: color-mix(in srgb, var(--cgpt-danger) 6%, var(--cgpt-surface));\n  color: var(--cgpt-fg);\n  text-align: left;\n}\n\n.cgpt-system-title {\n  margin-bottom: 3px;\n  color: var(--cgpt-danger);\n  font-weight: 600;\n}\n\n.cgpt-system-text {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-system-code {\n  margin-top: 4px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-system-compaction {\n  display: block;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-system-summary {\n  max-height: 260px;\n  margin: 8px 0 0;\n  overflow: auto;\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  white-space: pre-wrap;\n}\n\n/* Empty states ----------------------------------------------------------- */\n\n.cgpt-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  min-height: 46vh;\n  padding: 32px 12px;\n  text-align: center;\n}\n\n.cgpt-empty-mark {\n  display: grid;\n  place-items: center;\n  width: 46px;\n  height: 46px;\n  margin-bottom: 18px;\n  border-radius: 50%;\n  background: var(--cgpt-fg);\n  color: var(--dsw-alias-bg-base, #ffffff);\n  font-size: 15px;\n  font-weight: 650;\n  letter-spacing: 0.02em;\n}\n\n.cgpt-empty-title {\n  margin: 0 0 8px;\n  color: var(--cgpt-fg);\n  font-size: 26px;\n  font-weight: 500;\n  letter-spacing: -0.02em;\n}\n\n.cgpt-empty-text {\n  max-width: 420px;\n  margin: 0;\n  color: var(--cgpt-fg-3);\n  font-size: 13.5px;\n  line-height: 1.65;\n}\n\n.cgpt-empty-B {\n  align-items: flex-start;\n  justify-content: flex-start;\n  padding-top: 8vh;\n  color: var(--cgpt-fg-2);\n  text-align: left;\n  font-family: var(--cgpt-mono);\n  font-size: 13px;\n  gap: 6px;\n}\n\n.cgpt-empty-line {\n  line-height: 1.7;\n}\n\n.cgpt-empty-prompt {\n  color: var(--cgpt-accent);\n}\n\n.cgpt-empty-dim {\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-empty-C {\n  align-items: stretch;\n  justify-content: flex-start;\n  padding-top: 5vh;\n  text-align: left;\n}\n\n.cgpt-empty-card {\n  width: 100%;\n  padding: 28px 30px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 16px;\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.cgpt-empty-kicker {\n  margin-bottom: 12px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  letter-spacing: 0.12em;\n}\n\n.cgpt-empty-C .cgpt-empty-title {\n  font-size: 24px;\n}\n\n.cgpt-empty-C .cgpt-empty-text {\n  max-width: 520px;\n}\n\n.cgpt-empty-tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 18px;\n}\n\n/* Chips ------------------------------------------------------------------ */\n\n.cgpt-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 1px 7px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  line-height: 1.6;\n  white-space: nowrap;\n}\n\n.cgpt-chip.is-live {\n  color: var(--cgpt-accent);\n  border-color: color-mix(in srgb, var(--cgpt-accent) 34%, var(--cgpt-border));\n}\n\n.cgpt-chip.is-warn {\n  color: var(--cgpt-danger);\n}\n\n/* Variant B: terminal ---------------------------------------------------- */\n\n.cgpt-v-B .cgpt-stage {\n  padding-top: 18px;\n}\n\n.cgpt-v-B .cgpt-thread {\n  position: relative;\n  padding-left: 22px;\n}\n\n.cgpt-v-B .cgpt-thread::before {\n  content: \"\";\n  position: absolute;\n  top: 4px;\n  bottom: 0;\n  left: 4px;\n  width: 1px;\n  background: var(--cgpt-border);\n}\n\n.cgpt-v-B .cgpt-msg {\n  margin-bottom: 20px;\n}\n\n.cgpt-v-B .cgpt-msg-user {\n  justify-content: flex-start;\n}\n\n.cgpt-v-B .cgpt-msg-user .cgpt-msg-main {\n  max-width: 100%;\n}\n\n.cgpt-v-B .cgpt-user-bubble {\n  padding: 0;\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-user-text {\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n}\n\n.cgpt-v-B .cgpt-user-text::before {\n  content: \"› \";\n  color: var(--cgpt-accent);\n}\n\n.cgpt-v-B .cgpt-msg::before {\n  content: \"\";\n  position: absolute;\n  top: 8px;\n  left: -22px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n}\n\n.cgpt-v-B .cgpt-msg-user::before {\n  background: var(--cgpt-surface);\n  border: 1px solid var(--cgpt-border-strong);\n}\n\n.cgpt-v-B .cgpt-msg-assistant::before {\n  background: var(--cgpt-accent);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cgpt-accent) 14%, transparent);\n}\n\n.cgpt-v-B .cgpt-prose {\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n  line-height: 1.7;\n}\n\n.cgpt-v-B .cgpt-terminal-prefix {\n  position: absolute;\n  left: -22px;\n  top: 26px;\n  color: var(--cgpt-accent);\n  font-family: var(--cgpt-mono);\n  font-size: 13px;\n}\n\n.cgpt-v-B .cgpt-msg-assistant > .cgpt-msg-main {\n  padding-top: 2px;\n}\n\n.cgpt-v-B .cgpt-msg-foot {\n  opacity: 1;\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-v-B .cgpt-copy,\n.cgpt-v-B .cgpt-proto,\n.cgpt-v-B .cgpt-reason,\n.cgpt-v-B .cgpt-tool-head,\n.cgpt-v-B .cgpt-system {\n  font-family: var(--cgpt-mono);\n}\n\n.cgpt-v-B .cgpt-tool {\n  border-radius: 0;\n  border-width: 1px;\n  border-color: var(--cgpt-border);\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-tool-head:hover {\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-B .cgpt-tool-pre {\n  border-radius: 0;\n}\n\n.cgpt-v-B .cgpt-reason {\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-code {\n  border-radius: 0;\n}\n\n.cgpt-v-B .cgpt-table-wrap {\n  border-radius: 0;\n}\n\n.cgpt-v-B .cgpt-empty {\n  font-family: var(--cgpt-mono);\n}\n\n.cgpt-v-B .cgpt-empty-title {\n  font-family: var(--cgpt-mono);\n}\n\n/* Variant C: workspace cards -------------------------------------------- */\n\n.cgpt-v-C .cgpt-stage {\n  padding-top: 20px;\n}\n\n.cgpt-v-C .cgpt-msg {\n  display: flex;\n  gap: 12px;\n  padding: 16px 18px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 14px;\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.cgpt-v-C .cgpt-msg-user {\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-C .cgpt-msg + .cgpt-msg {\n  margin-top: -14px;\n}\n\n.cgpt-v-C .cgpt-msg-user .cgpt-msg-main {\n  max-width: 100%;\n}\n\n.cgpt-v-C .cgpt-user-bubble {\n  padding: 0;\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-C .cgpt-user-text {\n  font-size: 14.5px;\n}\n\n.cgpt-v-C .cgpt-avatar {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  margin-top: 2px;\n  border-radius: 8px;\n  background: var(--cgpt-surface-3);\n  color: var(--cgpt-fg-2);\n  font-size: 10.5px;\n  font-weight: 650;\n  letter-spacing: 0.02em;\n}\n\n.cgpt-v-C .cgpt-avatar-user {\n  background: var(--cgpt-fg);\n  color: var(--dsw-alias-bg-base, #ffffff);\n}\n\n.cgpt-v-C .cgpt-msg-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin-bottom: 7px;\n  color: var(--cgpt-fg-3);\n  font-size: 11.5px;\n}\n\n.cgpt-v-C .cgpt-msg-author {\n  color: var(--cgpt-fg);\n  font-weight: 600;\n}\n\n.cgpt-v-C .cgpt-msg-foot {\n  padding-top: 8px;\n  border-top: 1px solid var(--cgpt-border);\n  opacity: 1;\n}\n\n.cgpt-v-C .cgpt-msg-user .cgpt-msg-foot {\n  justify-content: flex-start;\n  padding-left: 0;\n  border-top-color: transparent;\n  opacity: 1;\n}\n\n.cgpt-v-C .cgpt-msg-user .cgpt-msg-foot {\n  border-top: 1px solid var(--cgpt-border);\n}\n\n.cgpt-v-C .cgpt-prose {\n  font-size: 14.5px;\n  line-height: 1.7;\n}\n\n.cgpt-v-C .cgpt-tool {\n  border-radius: 8px;\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-C .cgpt-reason {\n  background: var(--cgpt-surface-2);\n}\n\n/* Jump button ------------------------------------------------------------ */\n\n.cgpt-jump {\n  position: sticky;\n  bottom: 12px;\n  z-index: 20;\n  display: flex;\n  justify-content: center;\n  margin-top: -38px;\n  pointer-events: none;\n}\n\n.cgpt-jump-btn {\n  padding: 6px 13px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  background: var(--cgpt-surface);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  cursor: pointer;\n  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12);\n  pointer-events: auto;\n}\n\n.cgpt-jump-btn:hover {\n  color: var(--cgpt-fg);\n  border-color: var(--cgpt-border-strong);\n}\n\n/* Crash card ------------------------------------------------------------- */\n\n.cgpt-crash {\n  width: min(720px, 100%);\n  margin: 24px auto;\n  padding: 16px;\n  border: 1px solid color-mix(in srgb, var(--cgpt-danger) 40%, var(--cgpt-border));\n  border-radius: 12px;\n  background: var(--cgpt-surface);\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-font);\n}\n\n.cgpt-crash-title {\n  margin-bottom: 8px;\n  color: var(--cgpt-danger);\n  font-weight: 600;\n}\n\n.cgpt-crash-text {\n  max-height: 220px;\n  margin: 0 0 10px;\n  overflow: auto;\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  white-space: pre-wrap;\n}\n\n.cgpt-crash-btn {\n  padding: 5px 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 7px;\n  background: var(--cgpt-surface-2);\n  cursor: pointer;\n}\n\n/* Motion ----------------------------------------------------------------- */\n\n@keyframes cgpt-pulse {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0.35; }\n}\n\n@keyframes cgpt-bounce {\n  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }\n  40% { transform: translateY(-3px); opacity: 1; }\n}\n\n@keyframes cgpt-blink {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .cgpt-cursor,\n  .cgpt-thinking-dots i,\n  .cgpt-live-label i,\n  .cgpt-tool-dot,\n  .cgpt-reason-dot {\n    animation: none;\n  }\n  .cgpt-cursor {\n    opacity: 0.7;\n  }\n}\n\n/* Small screens ---------------------------------------------------------- */\n\n@media (max-width: 720px) {\n  .cgpt-root {\n    padding: 0 14px 32px;\n  }\n  .cgpt-proto {\n    gap: 8px;\n  }\n  .cgpt-proto-name,\n  .cgpt-proto-meta,\n  .cgpt-proto-badge {\n    display: none;\n  }\n  .cgpt-proto-switch {\n    margin-left: 0;\n  }\n  .cgpt-proto-btn span {\n    display: none;\n  }\n  .cgpt-proto-btn b {\n    font-size: 11px;\n  }\n  .cgpt-msg-user .cgpt-msg-main {\n    max-width: 94%;\n  }\n  .cgpt-empty-title {\n    font-size: 23px;\n  }\n  .cgpt-v-C .cgpt-msg {\n    padding: 13px 14px;\n  }\n}\n"
+    const NS = 'dsh-cgpt-stream'
+    const STYLE_KEY = 'dsh-cgpt-stream/view.css'
+
+    /** Join truthy class names. */
+    function cx() {
+      return Array.prototype.filter.call(arguments, Boolean).join(' ')
+    }
+
+    /** Read plain text from a ContentBlock list without assuming one shape. */
+    function textOf(blocks) {
+      if (!Array.isArray(blocks)) return ''
+      const out = []
+      for (const block of blocks) {
+        if (typeof block === 'string') { out.push(block); continue }
+        if (block && typeof block.text === 'string') out.push(block.text)
+      }
+      return out.join('\n').trim()
+    }
+
+    /** Images/files are out of scope for this transcript prototype, but count them. */
+    function attachmentCount(blocks) {
+      if (!Array.isArray(blocks)) return 0
+      let count = 0
+      for (const block of blocks) {
+        if (block && (block.type === 'image' || block.type === 'file')) count++
+      }
+      return count
+    }
+
+    function fmtTime(ms) {
+      if (!Number.isFinite(ms)) return ''
+      try {
+        return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      } catch (error) {
+        return ''
+      }
+    }
+
+    function fmtCount(value) {
+      if (!Number.isFinite(value)) return ''
+      if (value < 1000) return String(value)
+      if (value < 1000000) return (value / 1000).toFixed(value < 10000 ? 1 : 0) + 'k'
+      return (value / 1000000).toFixed(1) + 'M'
+    }
+
+    function truncate(text, max) {
+      const value = String(text == null ? '' : text)
+      if (value.length <= max) return value
+      return value.slice(0, max) + '\n… 已截断（共 ' + value.length + ' 字符）'
+    }
+
+    function compact(text, max) {
+      const value = String(text == null ? '' : text).replace(/\s+/g, ' ').trim()
+      return value.length > max ? value.slice(0, max - 1) + '…' : value
+    }
+
+    function prettyJson(raw) {
+      if (typeof raw !== 'string' || raw === '') return ''
+      try { return JSON.stringify(JSON.parse(raw), null, 2) } catch (error) { return raw }
+    }
+
+    /** mcp__server__tool -> tool, functions.foo -> foo; keep the full name in title. */
+    function toolDisplayName(name) {
+      if (typeof name !== 'string' || name === '') return '工具'
+      if (name.indexOf('mcp__') === 0) {
+        const at = name.lastIndexOf('__')
+        if (at > 5) return name.slice(at + 2)
+      }
+      const dot = name.lastIndexOf('.')
+      return dot >= 0 ? name.slice(dot + 1) : name
+    }
+
+    function safeUrl(href) {
+      if (typeof href !== 'string') return null
+      const value = href.trim()
+      if (/^https?:\/\//i.test(value) || /^mailto:/i.test(value)) return value
+      return null
+    }
+
+    /** Clipboard with a legacy fallback; the prototype must work on plain http too. */
+    async function writeClipboard(text) {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text)
+        return
+      }
+      if (typeof document === 'undefined') throw new Error('clipboard unavailable')
+      const area = document.createElement('textarea')
+      area.value = text
+      area.setAttribute('readonly', '')
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      area.select()
+      const ok = document.execCommand && document.execCommand('copy')
+      area.remove()
+      if (!ok) throw new Error('clipboard refused')
+    }
+
+    function installStyles() {
+      if (typeof document === 'undefined') return null
+      const selector = 'style[data-dsh-cgpt-stream="' + STYLE_KEY + '"]'
+      const existing = document.querySelector(selector)
+      if (existing) return existing
+      const tag = document.createElement('style')
+      tag.dataset.dshCgptStream = STYLE_KEY
+      tag.dataset.plugin = NS
+      tag.textContent = CSS
+      document.head.appendChild(tag)
+      return tag
+    }
+
+    /** Best-effort error text for a thrown value. */
+    function describeError(error) {
+      if (error instanceof Error) return error.message
+      return String(error)
+    }
+
+    /** Turn a node Location into its turn number; the official shape is nested. */
+    function nodeTurn(node) {
+      const location = node && node.location
+      if (location && (location.kind === 'turn' || location.kind === 'step')) {
+        const turn = location.turn && location.turn.turn
+        if (Number.isFinite(turn)) return turn
+      }
+      const data = node && node.data
+      return data && Number.isFinite(data.turn) ? data.turn : null
+    }
+
+    function newAssistant(key, turn, time) {
+      return {
+        kind: 'assistant',
+        key: 'assistant-' + String(turn == null ? 'x' : turn) + '-' + key,
+        turn,
+        parts: [],
+        running: false,
+        interrupted: false,
+        settled: false,
+        closed: false,
+        pending: false,
+        time: Number.isFinite(time) ? time : null,
+        tail: null,
+        usage: null,
+        attachments: 0,
+      }
+    }
+
+    /** Merge adjacent text/reasoning fragments so stream updates do not fragment the DOM. */
+    function appendPart(item, part) {
+      const last = item.parts[item.parts.length - 1]
+      if ((part.type === 'text' || part.type === 'reasoning') && last && last.type === part.type) {
+        last.text += part.text
+        return
+      }
+      item.parts.push(part)
+    }
+
+    /**
+     * Project ChatSnapshot nodes into transcript items.
+     *
+     * Assistant steps and tool calls of one turn become one assistant item, in
+     * node order. Context, system prompts, turn process rows, commands and other
+     * non-conversation nodes are deliberately skipped.
+     */
+    function buildItems(snapshot) {
+      const items = []
+      const order = snapshot && snapshot.order
+      const nodes = snapshot && snapshot.nodes
+      if (!Array.isArray(order) || !nodes || typeof nodes.get !== 'function') return items
+
+      let current = null
+      const flush = () => {
+        if (current && (current.parts.length > 0 || current.running || current.interrupted)) items.push(current)
+        current = null
+      }
+
+      for (const key of order) {
+        let node
+        try { node = nodes.get(key) } catch (error) { continue }
+        if (!node || node.visibility === 'hidden') continue
+        const data = node.data || {}
+
+        if (node.kind === 'user' || node.kind === 'steering') {
+          flush()
+          const text = textOf(data.content)
+          const attachments = attachmentCount(data.content)
+          if (text || attachments > 0) {
+            items.push({
+              kind: 'user',
+              key: 'user-' + key,
+              role: node.kind,
+              text,
+              attachments,
+              time: data.time,
+              seq: data.seq,
+            })
+          }
+          continue
+        }
+
+        if (node.kind === 'assistant-step') {
+          const turn = nodeTurn(node)
+          if (!current || current.turn !== turn) {
+            flush()
+            current = newAssistant(key, turn, data.time)
+          }
+          if (data.status === 'running') current.running = true
+          if (data.status === 'interrupted') current.interrupted = true
+          if (data.status !== 'running' && data.status !== 'interrupted') current.settled = true
+          if (Number.isFinite(data.time) && current.time == null) current.time = data.time
+          const blocks = Array.isArray(data.blocks) ? data.blocks : []
+          for (const block of blocks) {
+            if (!block) continue
+            if (block.kind === 'text' && block.text) appendPart(current, { type: 'text', text: block.text })
+            else if (block.kind === 'reasoning' && block.text) appendPart(current, { type: 'reasoning', text: block.text })
+            else if (block.kind === 'image') current.attachments++
+          }
+          continue
+        }
+
+        if (node.kind === 'tool-call') {
+          const turn = nodeTurn(node)
+          if (!current || current.turn !== turn) {
+            flush()
+            current = newAssistant(key, turn, null)
+          }
+          const root = data.root
+          current.parts.push({ type: 'tool', tool: root, key: 'tool-' + key })
+          if (!root || !('kind' in root)) current.running = true
+          continue
+        }
+
+        if (node.kind === 'turn-tail') {
+          if (current && current.turn === data.turn) {
+            current.tail = data
+            current.usage = data.tokenUsage || null
+            current.running = false
+            current.closed = true
+            flush()
+          }
+          continue
+        }
+
+        if (node.kind === 'turn-error') {
+          flush()
+          items.push({
+            kind: 'error',
+            key: 'error-' + key,
+            message: data.message || '本轮失败',
+            code: data.code || '',
+            time: data.time,
+          })
+          continue
+        }
+
+        if (node.kind === 'turn-max-tokens') {
+          flush()
+          items.push({ kind: 'note', key: 'note-' + key, text: '本轮达到输出上限，回答可能被截断。' })
+          continue
+        }
+
+        if (node.kind === 'compaction') {
+          flush()
+          items.push({
+            kind: 'note',
+            key: 'note-' + key,
+            text: '上下文已压缩',
+            summary: typeof data.summary === 'string' ? data.summary : '',
+          })
+          continue
+        }
+
+        if (node.kind === 'model-retry') {
+          flush()
+          items.push({ kind: 'note', key: 'note-' + key, text: '模型请求重试中…' })
+          continue
+        }
+      }
+
+      flush()
+      return items
+    }
+
+    /** A running turn with no assistant row yet still needs a visible thinking row. */
+    function withPending(items, snapshot) {
+      const timeline = snapshot && snapshot.timeline
+      const turnOrder = timeline && timeline.turnOrder
+      if (!Array.isArray(turnOrder) || turnOrder.length === 0) return items
+      const latest = turnOrder[turnOrder.length - 1]
+      let location = null
+      try { location = timeline.turns && typeof timeline.turns.get === 'function' ? timeline.turns.get(latest) : null } catch (error) { location = null }
+      if (!location || location.status === 'closed') return items
+      const last = items[items.length - 1]
+      if (last && last.kind === 'assistant' && last.turn === latest) return items
+      items.push({
+        kind: 'assistant',
+        key: 'pending-' + String(latest),
+        turn: latest,
+        parts: [],
+        running: true,
+        interrupted: false,
+        settled: false,
+        closed: false,
+        pending: true,
+        time: null,
+        tail: null,
+        usage: null,
+        attachments: 0,
+      })
+      return items
+    }
+
+    /** Text a user can copy from one assistant item. */
+    function assistantText(item) {
+      if (!item) return ''
+      return item.parts
+        .filter((part) => part.type === 'text' && part.text)
+        .map((part) => part.text)
+        .join('\n\n')
+        .trim()
+    }
+
+    const TICK = String.fromCharCode(96)
+    const FENCE_RE = new RegExp('^\\s*' + TICK + TICK + TICK + '(\\S*)\\s*$')
+    const HEADING_RE = /^(#{1,6})\s+(.*)$/
+    const HR_RE = /^\s*([-*_])(\s*\1){2,}\s*$/
+    const UL_RE = /^\s*([-*+])\s+(.*)$/
+    const OL_RE = /^\s*(\d+)[.)]\s+(.*)$/
+    const QUOTE_RE = /^\s*>\s?(.*)$/
+    const LINK_RE = /^\[([^\]]+)\]\(([^)\s]+)\)$/
+    const INLINE_RE = new RegExp(
+      TICK + '([^' + TICK + ']+)' + TICK +
+      '|\\*\\*([^*]+)\\*\\*' +
+      '|__([^_]+)__' +
+      '|\\*([^*\\n]+)\\*' +
+      '|_([^_\\n]+)_' +
+      '|\\[([^\\]]+)\\]\\(([^)\\s]+)\\)' +
+      '|~~([^~]+)~~', 'g'
+    )
+
+    function isTableStart(lines, index) {
+      const line = lines[index]
+      if (!line || line.indexOf('|') < 0) return false
+      const next = lines[index + 1]
+      if (!next || next.indexOf('|') < 0 || next.indexOf('-') < 0) return false
+      return /^\s*\|?[\s:|-]+\|[\s:|-]*\s*$/.test(next)
+    }
+
+    function startsBlock(lines, index) {
+      const line = lines[index]
+      if (line == null) return false
+      return FENCE_RE.test(line) ||
+        HEADING_RE.test(line) ||
+        QUOTE_RE.test(line) ||
+        UL_RE.test(line) ||
+        OL_RE.test(line) ||
+        HR_RE.test(line) ||
+        isTableStart(lines, index)
+    }
+
+    /**
+     * Inline markdown -> React children. Plain text only, no innerHTML, so model
+     * output can never inject markup. Links are limited to http(s)/mailto.
+     */
+    function renderInline(text, prefix, depth) {
+      const value = typeof text === 'string' ? text : ''
+      const out = []
+      let last = 0
+      let count = 0
+      /* Local instance: nested emphasis calls must not rewind the outer cursor. */
+      const pattern = new RegExp(INLINE_RE.source, 'g')
+      let match = pattern.exec(value)
+      while (match) {
+        if (match.index > last) out.push(value.slice(last, match.index))
+        const key = prefix + '-i' + count++
+        if (match[1] != null) {
+          out.push(e('code', { key, className: 'cgpt-inline-code' }, match[1]))
+        } else if (match[2] != null || match[3] != null) {
+          const inner = match[2] != null ? match[2] : match[3]
+          out.push(e('strong', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
+        } else if (match[4] != null || match[5] != null) {
+          const inner = match[4] != null ? match[4] : match[5]
+          out.push(e('em', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
+        } else if (match[6] != null) {
+          const href = safeUrl(match[7])
+          if (href) out.push(e('a', { key, href, target: '_blank', rel: 'noreferrer noopener' }, match[6]))
+          else out.push(match[6])
+        } else if (match[8] != null) {
+          out.push(e('del', { key }, match[8]))
+        }
+        last = match.index + match[0].length
+        match = pattern.exec(value)
+      }
+      if (last < value.length) out.push(value.slice(last))
+      return out
+    }
+
+    function splitRow(line) {
+      let value = line.trim()
+      if (value.charAt(0) === '|') value = value.slice(1)
+      if (value.charAt(value.length - 1) === '|') value = value.slice(0, -1)
+      return value.split('|').map((cell) => cell.trim())
+    }
+
+    function CodeBlock(props) {
+      const code = typeof props.code === 'string' ? props.code : ''
+      const [copied, setCopied] = React.useState(false)
+      const timer = React.useRef(null)
+      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+      const onCopy = () => {
+        writeClipboard(code).then(() => {
+          setCopied(true)
+          if (timer.current) clearTimeout(timer.current)
+          timer.current = setTimeout(() => setCopied(false), 1600)
+        }).catch(() => {})
+      }
+      return e('div', { className: 'cgpt-code' },
+        e('div', { className: 'cgpt-code-bar' },
+          e('span', { className: 'cgpt-code-lang' }, props.lang || 'text'),
+          e('button', {
+            type: 'button',
+            className: 'cgpt-code-copy',
+            onClick: onCopy,
+            title: '复制代码',
+          }, copied ? '已复制' : '复制')
+        ),
+        e('pre', { className: 'cgpt-code-pre' }, e('code', null, code))
+      )
+    }
+
+    function renderTable(lines, start) {
+      const header = splitRow(lines[start])
+      const rows = []
+      let index = start + 2
+      while (index < lines.length && lines[index].trim() !== '' && lines[index].indexOf('|') >= 0) {
+        rows.push(splitRow(lines[index]))
+        index++
+      }
+      const children = [
+        e('thead', { key: 'thead' }, e('tr', null, header.map((cell, i) =>
+          e('th', { key: 'h' + i }, renderInline(cell, 'th' + i, 0))
+        ))),
+        e('tbody', { key: 'tbody' }, rows.map((row, r) =>
+          e('tr', { key: 'r' + r }, row.map((cell, c) =>
+            e('td', { key: 'c' + c }, renderInline(cell, 'r' + r + 'c' + c, 0))
+          ))
+        )),
+      ]
+      return { node: e('div', { className: 'cgpt-table-wrap', key: 'table-' + start }, e('table', { className: 'cgpt-table' }, children)), next: index }
+    }
+
+    /** Line-oriented block parser: enough GFM for chat answers, no raw HTML. */
+    function renderBlocks(text) {
+      const source = typeof text === 'string' ? text : ''
+      const lines = source.replace(/\r\n?/g, '\n').split('\n')
+      const out = []
+      let index = 0
+      let count = 0
+
+      while (index < lines.length) {
+        const line = lines[index]
+        if (line.trim() === '') { index++; continue }
+
+        const fence = FENCE_RE.exec(line)
+        if (fence) {
+          const lang = fence[1] || ''
+          const code = []
+          index++
+          while (index < lines.length && !FENCE_RE.test(lines[index])) {
+            code.push(lines[index])
+            index++
+          }
+          if (index < lines.length) index++
+          out.push(e(CodeBlock, { key: 'code-' + count++, code: code.join('\n'), lang }))
+          continue
+        }
+
+        const heading = HEADING_RE.exec(line)
+        if (heading) {
+          const level = Math.min(6, heading[1].length)
+          out.push(e('h' + level, { key: 'h-' + count++, className: 'cgpt-h cgpt-h' + level }, renderInline(heading[2].replace(/\s+#+\s*$/, ''), 'h' + count, 0)))
+          index++
+          continue
+        }
+
+        if (HR_RE.test(line)) {
+          out.push(e('hr', { key: 'hr-' + count++, className: 'cgpt-hr' }))
+          index++
+          continue
+        }
+
+        if (QUOTE_RE.test(line)) {
+          const quoteLines = []
+          while (index < lines.length && QUOTE_RE.test(lines[index])) {
+            quoteLines.push(QUOTE_RE.exec(lines[index])[1])
+            index++
+          }
+          out.push(e('blockquote', { key: 'quote-' + count++, className: 'cgpt-quote' },
+            quoteLines.map((item, i) => e('p', { key: 'p' + i }, renderInline(item, 'quote' + i, 0)))
+          ))
+          continue
+        }
+
+        if (isTableStart(lines, index)) {
+          const table = renderTable(lines, index)
+          out.push(table.node)
+          index = table.next
+          continue
+        }
+
+        if (UL_RE.test(line) || OL_RE.test(line)) {
+          const ordered = OL_RE.test(line)
+          const items = []
+          while (index < lines.length && (ordered ? OL_RE.test(lines[index]) : UL_RE.test(lines[index]))) {
+            const item = ordered ? OL_RE.exec(lines[index])[2] : UL_RE.exec(lines[index])[2]
+            items.push(item)
+            index++
+          }
+          out.push(e(ordered ? 'ol' : 'ul', { key: 'list-' + count++, className: 'cgpt-list' },
+            items.map((item, i) => e('li', { key: 'li' + i }, renderInline(item, 'li' + i, 0)))
+          ))
+          continue
+        }
+
+        const paragraph = [line]
+        index++
+        while (index < lines.length && lines[index].trim() !== '' && !startsBlock(lines, index)) {
+          paragraph.push(lines[index])
+          index++
+        }
+        out.push(e('p', { key: 'p-' + count++, className: 'cgpt-p' }, renderInline(paragraph.join(' '), 'p' + count, 0)))
+      }
+
+      return out
+    }
+
+    function Markdown(props) {
+      return e('div', { className: cx('cgpt-md', props.className) }, renderBlocks(props.text))
+    }
+
+    function toolName(root) {
+      if (!root) return ''
+      const direct = root.name || (root.tool && root.tool.name) || ''
+      return typeof direct === 'string' ? direct : ''
+    }
+
+    /**
+     * ToolResultNode.args is a lazy PartialArguments view, not a JSON string.
+     * Read it during render (values cannot be cached outside the view) and fall
+     * back to raw arguments for preparing calls.
+     */
+    function argsObject(args) {
+      if (!args || typeof args !== 'object') return null
+      if (args.object && typeof args.object === 'object') return args.object
+      if (typeof args.keys !== 'function') return null
+      let keys
+      try { keys = args.keys() } catch (error) { return null }
+      if (!Array.isArray(keys) || keys.length === 0) return null
+      const out = {}
+      for (const key of keys) {
+        let value
+        try {
+          if (typeof args.text === 'function') value = args.text(key)
+          if (value === undefined && typeof args.value === 'function') value = args.value(key)
+        } catch (error) {
+          continue
+        }
+        if (value !== undefined) out[key] = value
+      }
+      return Object.keys(out).length > 0 ? out : null
+    }
+
+    function toolArgsRaw(root) {
+      if (!root) return ''
+      if (typeof root.argsRaw === 'string') return root.argsRaw
+      if (root.tool && typeof root.tool.argsRaw === 'string') return root.tool.argsRaw
+      if (root.arguments && typeof root.arguments === 'string') return root.arguments
+      const object = argsObject(root.args)
+      if (object) return prettyJson(JSON.stringify(object))
+      return ''
+    }
+
+    function errorText(error) {
+      if (typeof error === 'string') return error
+      if (!error || typeof error !== 'object') return ''
+      return error.reason || error.message || error.code || error.name || ''
+    }
+
+    /** preparing | running | done | error, derived from the block shape. */
+    function toolStatus(root) {
+      if (!root) return 'preparing'
+      if (!('kind' in root)) return root.phase === 'preparing' ? 'preparing' : 'running'
+      return root.isError ? 'error' : 'done'
+    }
+
+    function toolResultText(root) {
+      if (!root || !('kind' in root)) return ''
+      const failure = root.isError ? errorText(root.error) : ''
+      const text = textOf(root.content)
+      if (failure) return text ? failure + '\n\n' + text : failure
+      if (text) return text
+      const images = attachmentCount(root.content)
+      return images > 0 ? '[' + images + ' 个附件结果]' : ''
+    }
+
+    function toolResultDone(root) {
+      if (!root || !('kind' in root)) return false
+      if (root.isError) return true
+      return root.content != null
+    }
+
+    function toolDuration(root) {
+      if (!root) return ''
+      const call = Number.isFinite(root.callTime) ? root.callTime : null
+      const done = Number.isFinite(root.time) ? root.time : null
+      if (call == null || done == null || done < call) return ''
+      const ms = done - call
+      if (ms < 1000) return ms + 'ms'
+      if (ms < 60000) return (ms / 1000).toFixed(1) + 's'
+      return Math.round(ms / 60000) + 'm'
+    }
+
+    const STATUS_LABEL = { preparing: '准备', running: '运行中', done: '完成', error: '失败' }
+
+    function ToolCall(props) {
+      const tool = props.tool || null
+      const depth = props.depth || 0
+      const status = toolStatus(tool)
+      const fullName = toolName(tool) || '工具'
+      const name = toolDisplayName(fullName)
+      const args = toolArgsRaw(tool)
+      const result = toolResultText(tool)
+      const duration = toolDuration(tool)
+      const [open, setOpen] = React.useState(status === 'error')
+      const [copied, setCopied] = React.useState(false)
+      const timer = React.useRef(null)
+      React.useEffect(() => { if (status === 'error') setOpen(true) }, [status])
+      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+      const onCopy = () => {
+        writeClipboard(result).then(() => {
+          setCopied(true)
+          if (timer.current) clearTimeout(timer.current)
+          timer.current = setTimeout(() => setCopied(false), 1600)
+        }).catch(() => {})
+      }
+      const hasBody = Boolean(args || result)
+      const subCalls = tool && Array.isArray(tool.subCalls) ? tool.subCalls : []
+
+      return e('div', {
+        className: cx('cgpt-tool', 'cgpt-tool-' + status, depth > 0 && 'cgpt-tool-nested'),
+        'data-status': status,
+      },
+        e('button', {
+          type: 'button',
+          className: 'cgpt-tool-head',
+          onClick: () => { if (hasBody) setOpen(!open) },
+          'aria-expanded': open,
+          title: fullName,
+        },
+          e('span', { className: 'cgpt-tool-dot' }),
+          e('span', { className: 'cgpt-tool-name' }, name),
+          e('span', { className: 'cgpt-tool-arg' }, args ? compact(args, 96) : status === 'running' ? '等待参数…' : ''),
+          e('span', { className: 'cgpt-tool-state' }, STATUS_LABEL[status] || status),
+          duration ? e('span', { className: 'cgpt-tool-time' }, duration) : null,
+          hasBody ? e('span', { className: cx('cgpt-tool-chevron', open && 'is-open') }, '›') : null
+        ),
+        open && hasBody ? e('div', { className: 'cgpt-tool-body' },
+          args ? e('div', { className: 'cgpt-tool-section' },
+            e('div', { className: 'cgpt-tool-label' }, '参数'),
+            e('pre', { className: 'cgpt-tool-pre' }, args)
+          ) : null,
+          result ? e('div', { className: 'cgpt-tool-section' },
+            e('div', { className: 'cgpt-tool-label-row' },
+              e('span', { className: 'cgpt-tool-label' }, status === 'error' ? '错误' : '结果'),
+              e('button', { type: 'button', className: 'cgpt-link-btn', onClick: onCopy }, copied ? '已复制' : '复制')
+            ),
+            e('pre', { className: cx('cgpt-tool-pre', status === 'error' && 'cgpt-tool-pre-error') }, truncate(result, 6000))
+          ) : null,
+          subCalls.length > 0 && depth < 2 ? e('div', { className: 'cgpt-tool-subs' },
+            subCalls.map((sub, i) => e(ToolCall, { key: 'sub-' + i, tool: sub, depth: depth + 1 }))
+          ) : null
+        ) : null
+      )
+    }
+
+    function CopyAction(props) {
+      const text = typeof props.text === 'string' ? props.text : ''
+      const [copied, setCopied] = React.useState(false)
+      const timer = React.useRef(null)
+      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+      const onCopy = () => {
+        if (!text) return
+        writeClipboard(text).then(() => {
+          setCopied(true)
+          if (timer.current) clearTimeout(timer.current)
+          timer.current = setTimeout(() => setCopied(false), 1600)
+        }).catch(() => {})
+      }
+      return e('button', {
+        type: 'button',
+        className: cx('cgpt-copy', props.className),
+        onClick: onCopy,
+        disabled: !text,
+        title: props.title || '复制',
+      }, copied ? '已复制' : (props.label || '复制'))
+    }
+
+    function Avatar(props) {
+      const user = props.role === 'user'
+      return e('div', { className: cx('cgpt-avatar', user && 'cgpt-avatar-user') }, user ? '你' : 'AI')
+    }
+
+    function UserMessage(props) {
+      const item = props.item
+      const variant = props.variant
+      return e('article', { className: cx('cgpt-msg', 'cgpt-msg-user', 'cgpt-msg-' + variant) },
+        variant === 'C' ? e(Avatar, { role: 'user' }) : null,
+        e('div', { className: 'cgpt-msg-main' },
+          e('div', { className: 'cgpt-user-bubble' },
+            item.role === 'steering' ? e('div', { className: 'cgpt-steering-tag' }, '补充') : null,
+            e('div', { className: 'cgpt-user-text' }, item.text),
+            item.attachments > 0 ? e('div', { className: 'cgpt-attach' }, item.attachments + ' 个附件') : null
+          ),
+          e('div', { className: 'cgpt-msg-foot' },
+            e('span', { className: 'cgpt-msg-time' }, fmtTime(item.time)),
+            e(CopyAction, { text: item.text, label: '复制' })
+          )
+        )
+      )
+    }
+
+    function ReasoningBlock(props) {
+      const text = props.text || ''
+      const [open, setOpen] = React.useState(false)
+      return e('div', { className: 'cgpt-reason' },
+        e('button', {
+          type: 'button',
+          className: 'cgpt-reason-head',
+          onClick: () => setOpen(!open),
+          'aria-expanded': open,
+        },
+          e('span', { className: cx('cgpt-reason-dot', props.streaming && 'is-live') }),
+          e('span', null, props.streaming ? '正在思考…' : '思考过程'),
+          e('span', { className: 'cgpt-reason-count' }, fmtCount(text.length) + ' 字'),
+          e('span', { className: cx('cgpt-reason-chevron', open && 'is-open') }, '›')
+        ),
+        open ? e('div', { className: 'cgpt-reason-body' }, e(Markdown, { text })) : null
+      )
+    }
+
+    function ThinkingRow(props) {
+      const label = props.label || '思考中'
+      return e('div', { className: 'cgpt-thinking' },
+        e('span', { className: 'cgpt-thinking-dots' }, e('i'), e('i'), e('i')),
+        e('span', null, label)
+      )
+    }
+
+    function assistantStatus(item) {
+      if (item.pending) return '思考中'
+      if (item.running) return '生成中'
+      if (item.interrupted) return '已中断'
+      return '已完成'
+    }
+
+    function usageTitle(usage) {
+      if (!usage) return ''
+      const parts = []
+      if (Number.isFinite(usage.uncachedInputTokens)) parts.push('输入 ' + fmtCount(usage.uncachedInputTokens))
+      if (Number.isFinite(usage.outputTokens)) parts.push('输出 ' + fmtCount(usage.outputTokens))
+      return parts.join(' / ')
+    }
+
+    function AssistantMessage(props) {
+      const item = props.item
+      const variant = props.variant
+      const streaming = Boolean(item.running && !item.closed)
+      const text = assistantText(item)
+      let lastText = -1
+      item.parts.forEach((part, index) => { if (part.type === 'text') lastText = index })
+      const isPending = item.pending || (item.parts.length === 0 && streaming)
+
+      const body = []
+      item.parts.forEach((part, index) => {
+        if (part.type === 'reasoning') {
+          body.push(e(ReasoningBlock, { key: 'r' + index, text: part.text, streaming: streaming && index === item.parts.length - 1 }))
+        } else if (part.type === 'text') {
+          body.push(e('div', { key: 't' + index, className: 'cgpt-prose' },
+            e(Markdown, { text: part.text }),
+            streaming && index === lastText ? e('span', { className: 'cgpt-cursor', 'aria-hidden': 'true' }) : null
+          ))
+        } else if (part.type === 'tool') {
+          body.push(e(ToolCall, { key: part.key || 'tool' + index, tool: part.tool }))
+        }
+      })
+
+      if (body.length === 0) body.push(e(ThinkingRow, { key: 'thinking', label: item.pending ? '思考中' : '正在生成' }))
+
+      return e('article', { className: cx('cgpt-msg', 'cgpt-msg-assistant', 'cgpt-msg-' + variant) },
+        variant === 'C' ? e(Avatar, { role: 'assistant' }) : null,
+        e('div', { className: 'cgpt-msg-main' },
+          variant === 'C' ? e('div', { className: 'cgpt-msg-head' },
+            e('span', { className: 'cgpt-msg-author' }, '助手'),
+            e('span', { className: cx('cgpt-chip', streaming && 'is-live', item.interrupted && 'is-warn') }, assistantStatus(item)),
+            item.turn != null ? e('span', { className: 'cgpt-msg-turn' }, '#' + item.turn) : null
+          ) : null,
+          variant === 'B' ? e('div', { className: 'cgpt-terminal-prefix', 'aria-hidden': 'true' }, '›') : null,
+          e('div', { className: 'cgpt-msg-body' }, body),
+          item.interrupted ? e('div', { className: 'cgpt-interrupted' }, '生成被中断') : null,
+          e('div', { className: 'cgpt-msg-foot' },
+            e('span', { className: 'cgpt-msg-time' }, fmtTime(item.time)),
+            streaming ? e('span', { className: 'cgpt-live-label' }, e('i'), '生成中') : null,
+            item.usage && Number.isFinite(item.usage.totalTokens) ? e('span', {
+              className: 'cgpt-usage',
+              title: usageTitle(item.usage),
+            }, fmtCount(item.usage.totalTokens) + ' tokens') : null,
+            text ? e(CopyAction, { text, label: '复制' }) : null
+          )
+        )
+      )
+    }
+
+    function SystemNote(props) {
+      const item = props.item
+      if (item.kind === 'error') {
+        return e('div', { className: 'cgpt-system cgpt-system-error', role: 'alert' },
+          e('div', { className: 'cgpt-system-title' }, '本轮失败'),
+          e('div', { className: 'cgpt-system-text' }, item.message),
+          item.code ? e('div', { className: 'cgpt-system-code' }, item.code) : null
+        )
+      }
+      if (item.summary) {
+        return e('details', { className: 'cgpt-system cgpt-system-compaction' },
+          e('summary', null, item.text),
+          e('pre', { className: 'cgpt-system-summary' }, truncate(item.summary, 4000))
+        )
+      }
+      return e('div', { className: 'cgpt-system' }, e('span', null, item.text))
+    }
+
+    const VARIANTS = [
+      { id: 'A', name: 'ChatGPT', hint: '原生对话' },
+      { id: 'B', name: '终端', hint: '高密度' },
+      { id: 'C', name: '工作台', hint: '卡片化' },
+    ]
+
+    function isVariant(value) {
+      return value === 'A' || value === 'B' || value === 'C'
+    }
+
+    function readVariant() {
+      if (typeof window === 'undefined') return 'A'
+      try {
+        const param = new URLSearchParams(window.location.search).get('cgpt')
+        if (param && isVariant(param.toUpperCase())) return param.toUpperCase()
+        const stored = window.sessionStorage.getItem('cgpt-stream-variant')
+        if (stored && isVariant(stored)) return stored
+      } catch (error) {}
+      return 'A'
+    }
+
+    function writeVariant(variant) {
+      if (typeof window === 'undefined') return
+      try { window.sessionStorage.setItem('cgpt-stream-variant', variant) } catch (error) {}
+      try {
+        const url = new URL(window.location.href)
+        url.searchParams.set('cgpt', variant)
+        window.history.replaceState(window.history.state, '', url.toString())
+      } catch (error) {}
+    }
+
+    function findScrollParent(element) {
+      if (!element || typeof window === 'undefined') return null
+      let node = element.parentElement
+      while (node && node !== document.body && node !== document.documentElement) {
+        const style = window.getComputedStyle(node)
+        if (style && /(auto|scroll)/.test(style.overflowY)) return node
+        node = node.parentElement
+      }
+      return document.scrollingElement || null
+    }
+
+    function EmptyState(props) {
+      const variant = props.variant
+      if (variant === 'B') {
+        return e('div', { className: 'cgpt-empty cgpt-empty-B' },
+          e('div', { className: 'cgpt-empty-line' }, e('span', { className: 'cgpt-empty-prompt' }, '$ '), 'dsh-cgpt-stream --ready'),
+          e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '› 等待输入…'),
+          e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '读取当前会话事件流，只读渲染；输入区使用 Harness 原生 composer。')
+        )
+      }
+      if (variant === 'C') {
+        return e('div', { className: 'cgpt-empty cgpt-empty-C' },
+          e('div', { className: 'cgpt-empty-card' },
+            e('div', { className: 'cgpt-empty-kicker' }, 'CONVERSATION WORKSPACE'),
+            e('h2', { className: 'cgpt-empty-title' }, '开始一段对话'),
+            e('p', { className: 'cgpt-empty-text' }, '这个视图把当前会话渲染成卡片式流。工具调用、推理过程和 token 用量都会留在对应轮次里。'),
+            e('div', { className: 'cgpt-empty-tags' },
+              e('span', { className: 'cgpt-chip' }, '流式'),
+              e('span', { className: 'cgpt-chip' }, '工具可见'),
+              e('span', { className: 'cgpt-chip' }, '只读原型')
+            )
+          )
+        )
+      }
+      return e('div', { className: 'cgpt-empty cgpt-empty-A' },
+        e('div', { className: 'cgpt-empty-mark' }, 'AI'),
+        e('h2', { className: 'cgpt-empty-title' }, '有什么可以帮你？'),
+        e('p', { className: 'cgpt-empty-text' }, '在下方输入框发送消息，这里会实时显示回答、思考过程和工具调用。')
+      )
+    }
+
+    class ErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props)
+        this.state = { error: null }
+      }
+      static getDerivedStateFromError(error) {
+        return { error }
+      }
+      componentDidCatch(error, info) {
+        if (typeof console !== 'undefined') console.error('[dsh-cgpt-stream] render failed', error, info)
+      }
+      render() {
+        if (this.state.error) {
+          return e('div', { className: 'cgpt-crash', role: 'alert' },
+            e('div', { className: 'cgpt-crash-title' }, '流式对话视图渲染失败'),
+            e('pre', { className: 'cgpt-crash-text' }, describeError(this.state.error)),
+            e('button', { type: 'button', className: 'cgpt-crash-btn', onClick: () => { window.location.reload() } }, '重新加载')
+          )
+        }
+        return this.props.children
+      }
+    }
+
+    const selectSnapshot = (snapshot) => snapshot
+
+    function StreamView(props) {
+      const snapshot = props.useChat(selectSnapshot)
+      const [variant, setVariant] = React.useState(readVariant)
+      const [showJump, setShowJump] = React.useState(false)
+      const rootRef = React.useRef(null)
+      const threadRef = React.useRef(null)
+      const scrollParentRef = React.useRef(null)
+      const nearBottomRef = React.useRef(true)
+      const userIntentRef = React.useRef(false)
+      const userCountRef = React.useRef(-1)
+      const items = React.useMemo(() => withPending(buildItems(snapshot), snapshot), [snapshot])
+
+      React.useEffect(() => { writeVariant(variant) }, [variant])
+
+      React.useLayoutEffect(() => {
+        const parent = findScrollParent(rootRef.current)
+        scrollParentRef.current = parent
+        if (!parent) return
+        let queued = false
+        let intentTimer = null
+        const readPosition = () => {
+          queued = false
+          const distance = parent.scrollHeight - parent.scrollTop - parent.clientHeight
+          if (distance < 80) {
+            nearBottomRef.current = true
+            setShowJump(false)
+          } else if (userIntentRef.current) {
+            nearBottomRef.current = false
+            setShowJump(true)
+          }
+        }
+        const onScroll = () => {
+          if (queued) return
+          queued = true
+          if (typeof window !== 'undefined' && window.requestAnimationFrame) window.requestAnimationFrame(readPosition)
+          else readPosition()
+        }
+        // Only an explicit scroll gesture may detach the view from the bottom;
+        // content growth and the host's scroll anchoring must not.
+        const onIntent = () => {
+          userIntentRef.current = true
+          if (intentTimer) clearTimeout(intentTimer)
+          intentTimer = setTimeout(() => { userIntentRef.current = false }, 180)
+        }
+        nearBottomRef.current = true
+        parent.scrollTop = parent.scrollHeight
+        if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+          window.requestAnimationFrame(() => {
+            if (nearBottomRef.current) parent.scrollTop = parent.scrollHeight
+          })
+        }
+        parent.addEventListener('scroll', onScroll, { passive: true })
+        parent.addEventListener('wheel', onIntent, { passive: true })
+        parent.addEventListener('touchmove', onIntent, { passive: true })
+        parent.addEventListener('pointerdown', onIntent, { passive: true })
+        parent.addEventListener('keydown', onIntent)
+        let observer = null
+        if (typeof ResizeObserver !== 'undefined' && threadRef.current) {
+          observer = new ResizeObserver(() => {
+            if (nearBottomRef.current) parent.scrollTop = parent.scrollHeight
+          })
+          observer.observe(threadRef.current)
+        }
+        return () => {
+          parent.removeEventListener('scroll', onScroll)
+          parent.removeEventListener('wheel', onIntent)
+          parent.removeEventListener('touchmove', onIntent)
+          parent.removeEventListener('pointerdown', onIntent)
+          parent.removeEventListener('keydown', onIntent)
+          if (intentTimer) clearTimeout(intentTimer)
+          if (observer) observer.disconnect()
+        }
+      }, [])
+
+      React.useLayoutEffect(() => {
+        const parent = scrollParentRef.current
+        if (!parent) return
+        const users = items.reduce((count, item) => count + (item.kind === 'user' ? 1 : 0), 0)
+        if (users > userCountRef.current) nearBottomRef.current = true
+        userCountRef.current = users
+        if (nearBottomRef.current) parent.scrollTop = parent.scrollHeight
+      }, [snapshot, items])
+
+      const jumpToBottom = () => {
+        const parent = scrollParentRef.current
+        nearBottomRef.current = true
+        setShowJump(false)
+        if (!parent) return
+        try { parent.scrollTo({ top: parent.scrollHeight, behavior: 'smooth' }) } catch (error) { parent.scrollTop = parent.scrollHeight }
+      }
+
+      const children = []
+      for (const item of items) {
+        if (item.kind === 'user') children.push(e(UserMessage, { key: item.key, item, variant }))
+        else if (item.kind === 'assistant') children.push(e(AssistantMessage, { key: item.key, item, variant }))
+        else children.push(e(SystemNote, { key: item.key, item }))
+      }
+
+      return e('div', { className: cx('cgpt-root', 'cgpt-v-' + variant), ref: rootRef },
+        e('div', { className: 'cgpt-proto', role: 'banner' },
+          e('div', { className: 'cgpt-proto-brand' },
+            e('span', { className: 'cgpt-proto-dot' }),
+            e('span', { className: 'cgpt-proto-name' }, 'dsh-cgpt-stream'),
+            e('span', { className: 'cgpt-proto-badge' }, '原型')
+          ),
+          e('div', { className: 'cgpt-proto-switch', role: 'group', 'aria-label': '切换对话样式' },
+            VARIANTS.map((entry) => e('button', {
+              key: entry.id,
+              type: 'button',
+              className: cx('cgpt-proto-btn', variant === entry.id && 'is-active'),
+              'aria-pressed': variant === entry.id,
+              onClick: () => setVariant(entry.id),
+              title: entry.hint,
+            }, e('b', null, entry.id), e('span', null, entry.name)))
+          ),
+          e('span', { className: 'cgpt-proto-meta' }, 'DSH 0.2.2-rc.5 · 只读渲染')
+        ),
+        e('div', { className: 'cgpt-stage' },
+          e('main', { className: 'cgpt-thread', ref: threadRef, 'aria-label': '对话记录' },
+            items.length === 0 ? e(EmptyState, { variant }) : children
+          )
+        ),
+        showJump ? e('div', { className: 'cgpt-jump' },
+          e('button', { type: 'button', className: 'cgpt-jump-btn', onClick: jumpToBottom }, '回到底部 ↓')
+        ) : null
+      )
+    }
+
+    function RootView(props) {
+      return e(ErrorBoundary, null, e(StreamView, props))
+    }
+
+    function apply(ctx) {
+      installStyles()
+      if (ctx && typeof ctx.effect === 'function') {
+        ctx.effect(() => () => {
+          if (typeof document === 'undefined') return
+          const tag = document.querySelector('style[data-dsh-cgpt-stream="' + STYLE_KEY + '"]')
+          if (tag) tag.remove()
+        })
+      }
+      ctx.slots.inject('conversation.view', () => ctx.slots.register({
+        name: 'conversation.view',
+        id: 'cgpt-stream',
+        order: -10,
+        label: () => '流式对话',
+      }, RootView))
+    }
+
+    exports.apply = apply
+    exports.inject = ['slots']
+    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks }
+    module.exports = exports
+    return module.exports
+  },
+})

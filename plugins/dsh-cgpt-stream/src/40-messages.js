@@ -1,20 +1,10 @@
     function CopyAction(props) {
       const text = typeof props.text === 'string' ? props.text : ''
-      const [copied, setCopied] = React.useState(false)
-      const timer = React.useRef(null)
-      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-      const onCopy = () => {
-        if (!text) return
-        writeClipboard(text).then(() => {
-          setCopied(true)
-          if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => setCopied(false), 1600)
-        }).catch(() => {})
-      }
+      const [copied, copy] = useCopy()
       return e('button', {
         type: 'button',
         className: cx('cgpt-copy', props.className),
-        onClick: onCopy,
+        onClick: () => copy(text),
         disabled: !text,
         title: props.title || '复制',
       }, copied ? '已复制' : (props.label || '复制'))

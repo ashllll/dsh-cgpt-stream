@@ -19,6 +19,7 @@ const ReactStub = {
   useLayoutEffect() {},
   useMemo(fn) { return fn() },
   useRef(value) { return { current: value } },
+  memo(fn) { return fn },
 }
 vm.runInNewContext(code, {
   window,

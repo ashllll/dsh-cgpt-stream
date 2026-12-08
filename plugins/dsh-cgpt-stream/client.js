@@ -106,6 +106,22 @@ window.__ModuleLoader__.load({
       if (!ok) throw new Error('clipboard refused')
     }
 
+    /** Clipboard copy with a short `copied` flag; shared by every copy button. */
+    function useCopy() {
+      const [copied, setCopied] = React.useState(false)
+      const timer = React.useRef(null)
+      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+      const copy = (text) => {
+        if (!text) return
+        writeClipboard(text).then(() => {
+          setCopied(true)
+          if (timer.current) clearTimeout(timer.current)
+          timer.current = setTimeout(() => setCopied(false), 1600)
+        }).catch(() => {})
+      }
+      return [copied, copy]
+    }
+
     function installStyles() {
       if (typeof document === 'undefined') return null
       const selector = 'style[data-dsh-cgpt-stream="' + STYLE_KEY + '"]'
@@ -428,23 +444,14 @@ window.__ModuleLoader__.load({
 
     function CodeBlock(props) {
       const code = typeof props.code === 'string' ? props.code : ''
-      const [copied, setCopied] = React.useState(false)
-      const timer = React.useRef(null)
-      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-      const onCopy = () => {
-        writeClipboard(code).then(() => {
-          setCopied(true)
-          if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => setCopied(false), 1600)
-        }).catch(() => {})
-      }
+      const [copied, copy] = useCopy()
       return e('div', { className: 'cgpt-code' },
         e('div', { className: 'cgpt-code-bar' },
           e('span', { className: 'cgpt-code-lang' }, props.lang || 'text'),
           e('button', {
             type: 'button',
             className: 'cgpt-code-copy',
-            onClick: onCopy,
+            onClick: () => copy(code),
             title: '复制代码',
           }, copied ? '已复制' : '复制')
         ),
@@ -558,9 +565,11 @@ window.__ModuleLoader__.load({
       return out
     }
 
-    function Markdown(props) {
+    /* Memoized: during streaming every snapshot change re-renders the thread,
+       but settled messages keep the same text and must not be re-parsed. */
+    const Markdown = React.memo(function Markdown(props) {
       return e('div', { className: cx('cgpt-md', props.className) }, renderBlocks(props.text))
-    }
+    })
 
     function toolName(root) {
       if (!root) return ''
@@ -650,17 +659,8 @@ window.__ModuleLoader__.load({
       const result = toolResultText(tool)
       const duration = toolDuration(tool)
       const [open, setOpen] = React.useState(status === 'error')
-      const [copied, setCopied] = React.useState(false)
-      const timer = React.useRef(null)
+      const [copied, copy] = useCopy()
       React.useEffect(() => { if (status === 'error') setOpen(true) }, [status])
-      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-      const onCopy = () => {
-        writeClipboard(result).then(() => {
-          setCopied(true)
-          if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => setCopied(false), 1600)
-        }).catch(() => {})
-      }
       const hasBody = Boolean(args || result)
       const subCalls = tool && Array.isArray(tool.subCalls) ? tool.subCalls : []
 
@@ -690,7 +690,7 @@ window.__ModuleLoader__.load({
           result ? e('div', { className: 'cgpt-tool-section' },
             e('div', { className: 'cgpt-tool-label-row' },
               e('span', { className: 'cgpt-tool-label' }, status === 'error' ? '错误' : '结果'),
-              e('button', { type: 'button', className: 'cgpt-link-btn', onClick: onCopy }, copied ? '已复制' : '复制')
+              e('button', { type: 'button', className: 'cgpt-link-btn', onClick: () => copy(result) }, copied ? '已复制' : '复制')
             ),
             e('pre', { className: cx('cgpt-tool-pre', status === 'error' && 'cgpt-tool-pre-error') }, truncate(result, 6000))
           ) : null,
@@ -703,21 +703,11 @@ window.__ModuleLoader__.load({
 
     function CopyAction(props) {
       const text = typeof props.text === 'string' ? props.text : ''
-      const [copied, setCopied] = React.useState(false)
-      const timer = React.useRef(null)
-      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-      const onCopy = () => {
-        if (!text) return
-        writeClipboard(text).then(() => {
-          setCopied(true)
-          if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => setCopied(false), 1600)
-        }).catch(() => {})
-      }
+      const [copied, copy] = useCopy()
       return e('button', {
         type: 'button',
         className: cx('cgpt-copy', props.className),
-        onClick: onCopy,
+        onClick: () => copy(text),
         disabled: !text,
         title: props.title || '复制',
       }, copied ? '已复制' : (props.label || '复制'))

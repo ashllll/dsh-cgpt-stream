@@ -97,23 +97,14 @@
 
     function CodeBlock(props) {
       const code = typeof props.code === 'string' ? props.code : ''
-      const [copied, setCopied] = React.useState(false)
-      const timer = React.useRef(null)
-      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-      const onCopy = () => {
-        writeClipboard(code).then(() => {
-          setCopied(true)
-          if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => setCopied(false), 1600)
-        }).catch(() => {})
-      }
+      const [copied, copy] = useCopy()
       return e('div', { className: 'cgpt-code' },
         e('div', { className: 'cgpt-code-bar' },
           e('span', { className: 'cgpt-code-lang' }, props.lang || 'text'),
           e('button', {
             type: 'button',
             className: 'cgpt-code-copy',
-            onClick: onCopy,
+            onClick: () => copy(code),
             title: '复制代码',
           }, copied ? '已复制' : '复制')
         ),
@@ -227,6 +218,8 @@
       return out
     }
 
-    function Markdown(props) {
+    /* Memoized: during streaming every snapshot change re-renders the thread,
+       but settled messages keep the same text and must not be re-parsed. */
+    const Markdown = React.memo(function Markdown(props) {
       return e('div', { className: cx('cgpt-md', props.className) }, renderBlocks(props.text))
-    }
+    })

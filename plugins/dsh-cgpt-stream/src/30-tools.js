@@ -86,17 +86,8 @@
       const result = toolResultText(tool)
       const duration = toolDuration(tool)
       const [open, setOpen] = React.useState(status === 'error')
-      const [copied, setCopied] = React.useState(false)
-      const timer = React.useRef(null)
+      const [copied, copy] = useCopy()
       React.useEffect(() => { if (status === 'error') setOpen(true) }, [status])
-      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-      const onCopy = () => {
-        writeClipboard(result).then(() => {
-          setCopied(true)
-          if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => setCopied(false), 1600)
-        }).catch(() => {})
-      }
       const hasBody = Boolean(args || result)
       const subCalls = tool && Array.isArray(tool.subCalls) ? tool.subCalls : []
 
@@ -126,7 +117,7 @@
           result ? e('div', { className: 'cgpt-tool-section' },
             e('div', { className: 'cgpt-tool-label-row' },
               e('span', { className: 'cgpt-tool-label' }, status === 'error' ? '错误' : '结果'),
-              e('button', { type: 'button', className: 'cgpt-link-btn', onClick: onCopy }, copied ? '已复制' : '复制')
+              e('button', { type: 'button', className: 'cgpt-link-btn', onClick: () => copy(result) }, copied ? '已复制' : '复制')
             ),
             e('pre', { className: cx('cgpt-tool-pre', status === 'error' && 'cgpt-tool-pre-error') }, truncate(result, 6000))
           ) : null,

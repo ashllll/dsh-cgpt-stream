@@ -106,6 +106,22 @@ window.__ModuleLoader__.load({
       if (!ok) throw new Error('clipboard refused')
     }
 
+    /** Clipboard copy with a short `copied` flag; shared by every copy button. */
+    function useCopy() {
+      const [copied, setCopied] = React.useState(false)
+      const timer = React.useRef(null)
+      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+      const copy = (text) => {
+        if (!text) return
+        writeClipboard(text).then(() => {
+          setCopied(true)
+          if (timer.current) clearTimeout(timer.current)
+          timer.current = setTimeout(() => setCopied(false), 1600)
+        }).catch(() => {})
+      }
+      return [copied, copy]
+    }
+
     function installStyles() {
       if (typeof document === 'undefined') return null
       const selector = 'style[data-dsh-cgpt-stream="' + STYLE_KEY + '"]'

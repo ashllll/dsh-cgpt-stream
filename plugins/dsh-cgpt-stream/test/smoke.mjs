@@ -40,7 +40,7 @@ assert.equal(typeof mod.apply, 'function')
 assert.equal(JSON.stringify(mod.inject), '["slots"]')
 assert.ok(mod.__test, 'test helpers missing')
 
-const { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks } = mod.__test
+const { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks, StreamView } = mod.__test
 
 function node(kind, data, turn) {
   return {
@@ -124,5 +124,19 @@ assert.ok(JSON.stringify(renderBlocks('_em_ and **bold**')).includes('"em"'), 's
 const unclosed = renderBlocks('```js\nconst x = 1')
 assert.equal(unclosed.length, 1)
 assert.equal(unclosed[0].props.code, 'const x = 1', 'unclosed fence renders as code')
+
+function collectClassNames(node, out = []) {
+  if (node == null) return out
+  if (Array.isArray(node)) { for (const child of node) collectClassNames(child, out); return out }
+  if (typeof node !== 'object') return out
+  if (typeof node.type === 'function') return collectClassNames(node.type(node.props), out)
+  if (node.props && node.props.className) out.push(node.props.className)
+  return collectClassNames(node.children, out)
+}
+const viewClasses = (snap) => collectClassNames(StreamView({ useChat: (select) => select(snap) })).join(' ')
+const emptyClasses = viewClasses({ order: [], nodes: { get() {} }, timeline: { turnOrder: [], turns: { get() {} } } })
+assert.ok(emptyClasses.includes('cgpt-empty-A'), 'empty snapshot renders the fallback empty state')
+const fullClasses = viewClasses(snapshot)
+assert.ok(fullClasses.includes('cgpt-msg-user') && fullClasses.includes('cgpt-msg-assistant'), 'message snapshot renders user and assistant rows')
 
 console.log('smoke: ok')

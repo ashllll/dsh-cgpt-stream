@@ -1203,12 +1203,8 @@ body[data-ds-dark-theme] .cgpt-v-B {
 .cgpt-v-C .cgpt-msg-user .cgpt-msg-foot {
   justify-content: flex-start;
   padding-left: 0;
-  border-top-color: transparent;
-  opacity: 1;
-}
-
-.cgpt-v-C .cgpt-msg-user .cgpt-msg-foot {
   border-top: 1px solid var(--cgpt-border);
+  opacity: 1;
 }
 
 .cgpt-v-C .cgpt-prose {

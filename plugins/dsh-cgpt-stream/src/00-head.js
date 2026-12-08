@@ -37,10 +37,14 @@ window.__ModuleLoader__.load({
       return count
     }
 
+    /* One formatter for every timestamp: toLocaleTimeString with options would
+       build a new Intl.DateTimeFormat on each call, and that dominated renders. */
+    let timeFormat = null
     function fmtTime(ms) {
       if (!Number.isFinite(ms)) return ''
       try {
-        return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        if (!timeFormat) timeFormat = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' })
+        return timeFormat.format(new Date(ms))
       } catch (error) {
         return ''
       }

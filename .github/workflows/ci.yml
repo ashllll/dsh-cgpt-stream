@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-pack:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20.x covers engines.node; 24.x matches the current DSH host baseline.
+        node: ["20.x", "24.x"]
+    defaults:
+      run:
+        working-directory: plugins/dsh-cgpt-stream
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Test
+        run: npm test
+
+      - name: Verify built client is committed
+        run: git diff --exit-code -- client.js
+
+      - name: Verify package contents
+        run: npm pack --dry-run --ignore-scripts
+
+      - name: Pack release artifact
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.node == '24.x'
+        run: npm pack --ignore-scripts
+
+      - name: Upload release artifact
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.node == '24.x'
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: dsh-cgpt-stream-${{ github.ref_name }}
+          path: plugins/dsh-cgpt-stream/*.tgz
+          if-no-files-found: error
+          retention-days: 7

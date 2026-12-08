@@ -63,12 +63,6 @@
       return images > 0 ? '[' + images + ' 个附件结果]' : ''
     }
 
-    function toolResultDone(root) {
-      if (!root || !('kind' in root)) return false
-      if (root.isError) return true
-      return root.content != null
-    }
-
     function toolDuration(root) {
       if (!root) return ''
       const call = Number.isFinite(root.callTime) ? root.callTime : null

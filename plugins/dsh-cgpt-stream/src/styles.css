@@ -1321,6 +1321,14 @@ body[data-ds-dark-theme] .cgpt-v-B {
   }
 }
 
+/* Touch screens cannot hover: keep message actions reachable. */
+@media (hover: none) {
+  .cgpt-msg-user .cgpt-msg-foot,
+  .cgpt-msg-assistant .cgpt-msg-foot {
+    opacity: 1;
+  }
+}
+
 /* Small screens ---------------------------------------------------------- */
 
 @media (max-width: 720px) {

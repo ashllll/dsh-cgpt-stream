@@ -36,6 +36,19 @@
         isTableStart(lines, index)
     }
 
+    const WORD_RE = /[\p{L}\p{N}]/u
+
+    /**
+     * CommonMark does not read underscores inside a word as emphasis:
+     * snake_case_name and my__init__ stay literal. Asterisks are unaffected.
+     */
+    function underscoreRunsFree(value, match) {
+      const before = match.index > 0 ? value.charAt(match.index - 1) : ''
+      const end = match.index + match[0].length
+      const after = end < value.length ? value.charAt(end) : ''
+      return !WORD_RE.test(before) && !WORD_RE.test(after)
+    }
+
     /**
      * Inline markdown -> React children. Plain text only, no innerHTML, so model
      * output can never inject markup. Links are limited to http(s)/mailto.
@@ -55,10 +68,12 @@
           out.push(e('code', { key, className: 'cgpt-inline-code' }, match[1]))
         } else if (match[2] != null || match[3] != null) {
           const inner = match[2] != null ? match[2] : match[3]
-          out.push(e('strong', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
+          if (match[3] != null && !underscoreRunsFree(value, match)) out.push(match[0])
+          else out.push(e('strong', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
         } else if (match[4] != null || match[5] != null) {
           const inner = match[4] != null ? match[4] : match[5]
-          out.push(e('em', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
+          if (match[5] != null && !underscoreRunsFree(value, match)) out.push(match[0])
+          else out.push(e('em', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
         } else if (match[6] != null) {
           const href = safeUrl(match[7])
           if (href) out.push(e('a', { key, href, target: '_blank', rel: 'noreferrer noopener' }, match[6]))

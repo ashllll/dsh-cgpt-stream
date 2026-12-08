@@ -1,3 +1,5 @@
+    const HOST_VERSION = hostVersion()
+
     const VARIANTS = [
       { id: 'A', name: 'ChatGPT', hint: '原生对话' },
       { id: 'B', name: '终端', hint: '高密度' },
@@ -210,7 +212,7 @@
               title: entry.hint,
             }, e('b', null, entry.id), e('span', null, entry.name)))
           ),
-          e('span', { className: 'cgpt-proto-meta' }, 'DSH 0.2.2-rc.5 · 只读渲染')
+          e('span', { className: 'cgpt-proto-meta' }, (HOST_VERSION ? 'DSH ' + HOST_VERSION + ' · ' : '') + '只读渲染')
         ),
         e('div', { className: 'cgpt-stage' },
           e('main', { className: 'cgpt-thread', ref: threadRef, 'aria-label': '对话记录' },

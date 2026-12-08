@@ -50,6 +50,16 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /** The host's own version when the boot payload provides it. */
+    function hostVersion() {
+      try {
+        const boot = typeof window !== 'undefined' ? window.__DSH_BOOT__ : null
+        return boot && boot.release && boot.release.version ? String(boot.release.version) : ''
+      } catch (error) {
+        return ''
+      }
+    }
+
     function fmtCount(value) {
       if (!Number.isFinite(value)) return ''
       if (value < 1000) return String(value)

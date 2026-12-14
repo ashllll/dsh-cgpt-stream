@@ -521,4 +521,14 @@ for (const action of ['send', 'run', { command: 'x' }, null]) {
   assert.ok(collectText(tree).join('').includes('查看完整原文'))
 }
 
+/* A malformed child list must not silently drop data or allow a draft. */
+for (const type of ['collapse', 'card', 'grid', 'row', 'col', 'tags', 'stats', 'progress']) {
+  for (const items of ['不可丢失', { label: 'X' }, 7, false, null]) {
+    const [fence] = renderMarkdown(uiFence([{ type, items }, { type: 'button', label: '应用', action: 'draft' }]))
+    const tree = fence.type(fence.props)
+    assert.ok(collectText(tree).join('').includes('查看完整原文'), type + ': ' + JSON.stringify(items))
+    assert.equal(tree.props.blocked, true)
+  }
+}
+
 console.log('smoke: ok')

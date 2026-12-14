@@ -693,8 +693,12 @@ function openuiProgram(source, preview = false) {
     }
 
     function uiList(value, cap, budget) {
-      if (budget && Array.isArray(value) && value.length > cap) budget.reason = '超出显示上限'
-      return Array.isArray(value) ? value.slice(0, cap) : []
+      if (!Array.isArray(value)) {
+        if (budget && value !== undefined) budget.reason = '组件数据格式不正确'
+        return []
+      }
+      if (budget && value.length > cap) budget.reason = '超出显示上限'
+      return value.slice(0, cap)
     }
 
     function uiNumber(value, fallback) {
@@ -1039,13 +1043,13 @@ function openuiProgram(source, preview = false) {
         open ? e('pre', null, source) : null)
     }
 
-    function renderUiItems(items, source, pending) {
-      const budget = { left: 200, reason: '', pending }
+    function renderUiItems(items, source, pendingReason) {
+      const budget = { left: 200, reason: '', pending: !!pendingReason }
       const children = uiList(items, 24, budget).map((item, i) => renderUiItem(item, 'ui-' + i, 0, budget))
-      const reason = pending || budget.reason
+      const reason = pendingReason || budget.reason
       if (reason) children.push(e(UiOriginal, { key: 'original', source, reason }))
       if (budget.draft) return e(UiDraft, { key: source, content: children, blocked: !!reason })
-      return e('div', { className: 'cgpt-ui', key: pending ? 'preview' : source }, children)
+      return e('div', { className: 'cgpt-ui', key: budget.pending ? 'preview' : source }, children)
     }
 
     function toolName(root) {

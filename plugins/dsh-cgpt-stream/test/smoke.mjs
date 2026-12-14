@@ -531,4 +531,23 @@ for (const type of ['collapse', 'card', 'grid', 'row', 'col', 'tags', 'stats', '
   }
 }
 
+/* New chat snapshots must not broadcast an unchanged draft to every row. */
+{
+  const { mod, ReactStub } = await loadClient()
+  let view, previous, cached
+  mod.apply({ slots: { inject: (_, run) => run(), register: (_, component) => { view = component } } })
+  ReactStub.useMemo = (make, deps) => {
+    if (!previous || deps.some((v, i) => v !== previous[i])) cached = make()
+    previous = deps
+    return cached
+  }
+  const host = { sessionId: 'one', inputActions: {}, useInput: () => {} }
+  const context = (props) => view({ ...props, useChat: () => {} }).children[0].props.value
+  for (const change of [{ sessionId: 'two' }, { inputActions: {} }, { useInput: () => {} }]) {
+    const before = context(host)
+    assert.equal(context(host), before)
+    assert.notEqual(context({ ...host, ...change }), before)
+  }
+}
+
 console.log('smoke: ok')

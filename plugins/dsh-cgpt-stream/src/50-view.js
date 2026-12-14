@@ -226,8 +226,10 @@
     }
 
     function RootView(props) {
-      return e(ErrorBoundary, { key: props.sessionId },
-        e(DraftContext.Provider, { value: props }, e(StreamView, props)))
+      const { sessionId, useInput, inputActions } = props
+      const draft = React.useMemo(() => ({ sessionId, useInput, inputActions }), [sessionId, useInput, inputActions])
+      return e(ErrorBoundary, { key: sessionId },
+        e(DraftContext.Provider, { value: draft }, e(StreamView, props)))
     }
 
     function apply(ctx) {

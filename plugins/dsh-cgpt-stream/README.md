@@ -25,8 +25,8 @@
 
 ~~~bash
 npm test          # 构建 client.js 并跑冒烟断言
-npm pack          # 生成 dsh-cgpt-stream-0.2.0.tgz
-dsh plugin add ./dsh-cgpt-stream-0.2.0.tgz
+npm pack          # 生成 dsh-cgpt-stream-0.2.1.tgz
+dsh plugin add ./dsh-cgpt-stream-0.2.1.tgz
 ~~~
 
 也可以直接安装目录（开发时）：

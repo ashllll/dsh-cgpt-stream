@@ -82,12 +82,14 @@
       const parts = React.useMemo(() => splitUiFences(props.text), [props.text])
       return parts.map((part, index) => part.kind === 'ui'
         ? e(UiFence, { key: 'ui-' + index, lang: part.lang, source: part.source, pending: part.pending })
-        : e(HOST_MARKDOWN, {
-          key: 'md-' + index,
-          text: part.text,
-          streaming: Boolean(props.streaming),
-          labels: MD_LABELS,
-        }))
+        : HOST_MARKDOWN
+          ? e(HOST_MARKDOWN, {
+            key: 'md-' + index,
+            text: part.text,
+            streaming: Boolean(props.streaming),
+            labels: MD_LABELS,
+          })
+          : e('div', { key: 'md-' + index }, part.text))
     }
 
     /* Memoized: settled messages keep the same text and must not re-render. */

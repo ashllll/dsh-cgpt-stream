@@ -95,9 +95,14 @@ window.__ModuleLoader__.load({
     }
 
     /* The Web client's module table already ships the transcript's own renderer
-       and clipboard; re-implementing either is how they drift apart. */
-    const HOST_UI = require('@deepseek-ai/dsh-client-ui-primitives')
-    const HOST_MARKDOWN = HOST_UI.MarkdownText
+       and clipboard; re-implementing either is how they drift apart. A host that
+       dropped or renamed the module degrades to plain text instead of failing. */
+    let HOST_UI = null
+    try { HOST_UI = require('@deepseek-ai/dsh-client-ui-primitives') } catch (error) { HOST_UI = null }
+    const HOST_MARKDOWN = HOST_UI && HOST_UI.MarkdownText
+    const useHostCopy = (HOST_UI && HOST_UI.useClipboardCopy) || function useCopyFallback() {
+      return { copied: false, onCopy() {} }
+    }
     const MD_LABELS = {
       code: {
         copyLabel: '复制',

@@ -44,12 +44,83 @@
      * node order. Context, system prompts, turn process rows, commands and other
      * non-conversation nodes are deliberately skipped.
      */
-    function buildItems(snapshot) {
-      const items = []
+    /**
+     * Project ChatSnapshot nodes into transcript items.
+     *
+     * Assistant steps and tool calls of one turn become one assistant item, in
+     * node order. Context, system prompts, turn process rows, commands and other
+     * non-conversation nodes are deliberately skipped.
+     *
+     * Pass the same `cache` object between renders: an unchanged prefix keeps its
+     * item objects, so a streamed token only re-projects the last turn.
+     */
+    function buildItems(snapshot, cache) {
       const order = snapshot && snapshot.order
       const nodes = snapshot && snapshot.nodes
-      if (!Array.isArray(order) || !nodes || typeof nodes.get !== 'function') return items
+      if (!Array.isArray(order) || !nodes || typeof nodes.get !== 'function') return []
+      const read = (key) => {
+        try { return nodes.get(key) } catch (error) { return undefined }
+      }
+      const prev = cache && Array.isArray(cache.order) && Array.isArray(cache.nodesRef) && Array.isArray(cache.raw) ? cache : null
+      if (prev && cache.snapshot === snapshot) return prev.items
 
+      /* Find the first order slot whose node object changed: everything before it
+         is settled history whose projected items can be reused as they are. */
+      let start = 0
+      let carry = []
+      let carryMarks = []
+      let carryOut = []
+      if (prev) {
+        const common = Math.min(order.length, prev.order.length)
+        let diff = common
+        /* One tight loop with the accessor hoisted: this runs on every stream
+           chunk, and a megabyte thread holds thousands of keys. */
+        try {
+          const getNode = nodes.get
+          for (let index = 0; index < common; index++) {
+            if (order[index] !== prev.order[index] || getNode.call(nodes, order[index]) !== prev.nodesRef[index]) {
+              diff = index
+              break
+            }
+          }
+        } catch (error) {
+          diff = 0
+        }
+        if (diff === common && order.length === prev.order.length) return prev.items
+        if (diff > 0) {
+          if (diff >= prev.order.length) {
+            /* Appended rows only: everything before them is final. */
+            start = diff
+            carry = prev.raw.slice()
+            carryMarks = prev.marks.slice()
+            carryOut = prev.out.slice()
+          } else {
+            /* Re-project from the last user row at or before the change. */
+            let mark = null
+            for (const entry of prev.marks) if (entry.index <= diff) mark = entry
+            if (mark && mark.after <= prev.raw.length) {
+              if (diff > mark.index) {
+                /* The user row itself is unchanged; keep it and its prefix. */
+                start = mark.index + 1
+                carry = prev.raw.slice(0, mark.after)
+                carryMarks = prev.marks.filter((entry) => entry.index <= mark.index)
+                carryOut = prev.out.slice(0, mark.outAfter)
+              } else {
+                /* The user row changed too; rebuild the turn from it. */
+                start = mark.index
+                carry = prev.raw.slice(0, mark.before)
+                carryMarks = prev.marks.filter((entry) => entry.index < mark.index)
+                carryOut = prev.out.slice(0, mark.outAfter - mark.pushed)
+              }
+            }
+          }
+        }
+      }
+
+      const items = carry
+      const marks = carryMarks
+      const rawBase = items.length
+      const markBase = marks.length
       let current = null
       const flush = () => {
         /* A later turn-tail can still close an empty row across an error or note. */
@@ -57,14 +128,15 @@
         current = null
       }
 
-      for (const key of order) {
-        let node
-        try { node = nodes.get(key) } catch (error) { continue }
+      for (let index = start; index < order.length; index++) {
+        const key = order[index]
+        const node = read(key)
         if (!node || node.visibility === 'hidden') continue
         const data = node.data || {}
 
         if (node.kind === 'user' || node.kind === 'steering') {
           flush()
+          const before = items.length
           const text = textOf(data.content)
           const attachments = attachmentCount(data.content)
           if (text || attachments > 0) {
@@ -78,6 +150,7 @@
               seq: data.seq,
             })
           }
+          marks.push({ index, before, after: items.length, pushed: items.length - before })
           continue
         }
 
@@ -175,9 +248,31 @@
       }
 
       flush()
-      return items.filter((item) => item.kind !== 'assistant' || item.parts.length || item.running || item.interrupted || item.tail).map(markItem)
+      /* Filter the reused prefix once, then only the rebuilt tail: an empty
+         assistant row can still gain a tail later, so this runs after the loop. */
+      const out = carryOut
+      let cursor = markBase
+      for (let position = rawBase; position <= items.length; position++) {
+        while (cursor < marks.length && marks[cursor].after <= position) {
+          marks[cursor].outAfter = out.length
+          cursor++
+        }
+        const item = items[position]
+        if (item && (item.kind !== 'assistant' || item.parts.length || item.running || item.interrupted || item.tail)) out.push(markItem(item))
+      }
+      if (cache) {
+        cache.order = order
+        cache.snapshot = snapshot
+        cache.nodesRef = prev && start > 0
+          ? prev.nodesRef.slice(0, start).concat(order.slice(start).map(read))
+          : order.map(read)
+        cache.raw = items
+        cache.out = out
+        cache.items = out
+        cache.marks = marks
+      }
+      return out
     }
-
     /** A running turn with no assistant row yet still needs a visible thinking row. */
     function withPending(items, snapshot) {
       const timeline = snapshot && snapshot.timeline
@@ -216,8 +311,7 @@
         usage: null,
         attachments: 0,
       }
-      items.push(markItem(placeholder))
-      return items
+      return items.concat(markItem(placeholder))
     }
 
     /** Text a user can copy from one assistant item. */

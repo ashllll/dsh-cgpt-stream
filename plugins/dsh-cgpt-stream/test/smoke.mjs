@@ -175,6 +175,19 @@ assert.equal(retryNote('started', 'open'), '模型请求重试中…')
 assert.equal(retryNote('cancelled', 'closed'), '模型请求重试已取消')
 assert.equal(retryNote('started', 'closed'), '模型请求已重试')
 
+/* An interrupted stream keeps its partial text and says so. */
+{
+  const snap = () => ({ order: ['u', 'a'], nodes: { get: (key) => key === 'u'
+    ? node('user', { seq: 1, content: [{ type: 'text', text: '问' }] })
+    : node('assistant-step', { status: 'interrupted', turn: 1, blocks: [{ kind: 'text', text: '半截回答' }] }, 1) } })
+  const items = buildItems(snap(), {})
+  const row = AssistantMessage({ item: items[1], variant: 'B' })
+  assert.ok(collectText(row).join(' ').includes('半截回答'), 'interrupted row keeps partial output')
+  assert.ok(collectText(row).join(' ').includes('生成被中断'), 'interrupted row reports the interruption')
+  const chip = AssistantMessage({ item: items[1], variant: 'C' })
+  assert.ok(collectText(chip).join(' ').includes('已中断'), 'the variant C chip names the interruption')
+}
+
 const renderMarkdown = (text) => MarkdownBody({ text })
 /* Markdown belongs to the host renderer; our only job is the hand-off. */
 const passed = JSON.stringify(renderMarkdown('**hi** <img src=x onerror=alert(1)>'))
@@ -210,6 +223,69 @@ const emptyClasses = viewClasses({ order: [], nodes: { get() {} }, timeline: { t
 assert.ok(emptyClasses.includes('cgpt-empty-A'), 'empty snapshot renders the fallback empty state')
 const fullClasses = viewClasses(snapshot)
 assert.ok(fullClasses.includes('cgpt-msg-user') && fullClasses.includes('cgpt-msg-assistant'), 'message snapshot renders user and assistant rows')
+
+/* Incremental projection: a streamed token must not rebuild settled rows. */
+const incNodes = new Map()
+const incSnapshot = () => ({ order: [...incNodes.keys()], nodes: incNodes, timeline: { turnOrder: [], turns: { get() {} } } })
+incNodes.set('u1', node('user', { seq: 1, content: [{ type: 'text', text: '一' }] }))
+incNodes.set('a1', node('assistant-step', { status: 'running', turn: 1, blocks: [{ kind: 'text', text: 'A' }] }, 1))
+const cache = {}
+const firstItems = buildItems(incSnapshot(), cache)
+assert.equal(buildItems(incSnapshot(), cache), firstItems, 'an unchanged snapshot returns the cached array')
+incNodes.set('a1', node('assistant-step', { status: 'running', turn: 1, blocks: [{ kind: 'text', text: 'AB' }] }, 1))
+const grownItems = buildItems(incSnapshot(), cache)
+assert.equal(grownItems[0], firstItems[0], 'a settled user row keeps its identity across a streamed token')
+assert.equal(grownItems[1].key, firstItems[1].key, 'the re-projected row keeps its key and DOM')
+assert.equal(grownItems[1].parts[0].text, 'AB', 'the re-projected row carries the new text')
+assert.equal(JSON.stringify(grownItems.map((item) => item.kind)), JSON.stringify(['user', 'assistant']), 'incremental projection matches the full shape')
+incNodes.set('u2', node('user', { seq: 2, content: [{ type: 'text', text: '二' }] }))
+const appendedItems = buildItems(incSnapshot(), cache)
+assert.equal(appendedItems[0], firstItems[0], 'a new turn keeps earlier rows untouched')
+assert.equal(appendedItems.length, 3)
+
+/* Windowed DOM: a long thread mounts only the newest rows. */
+const longNodes = new Map()
+const longOrder = []
+for (let index = 0; index < 120; index++) {
+  const key = 'w' + index
+  longOrder.push(key)
+  longNodes.set(key, node('user', { seq: index, content: [{ type: 'text', text: 'm' + index }] }))
+}
+const longSnapshot = { order: longOrder, nodes: longNodes, timeline: { turnOrder: [], turns: { get() {} } } }
+const longView = StreamView({ useChat: (select) => select(longSnapshot) })
+assert.ok(collectClassNames(longView).join(' ').includes('cgpt-more'), 'a long thread shows the load-earlier control')
+assert.ok(collectText(longView).join(' ').includes('加载更早的 40 条消息'), 'the control reports how many rows are hidden')
+assert.equal(collectClassNames(longView).filter((name) => name.includes('cgpt-msg-user')).length, 80, 'only the newest window of rows is mounted')
+
+/* Long session with tools: the cached projection must match a cold full rebuild. */
+const heavyNodes = new Map()
+const heavyOrder = []
+for (let turn = 1; turn <= 300; turn++) {
+  for (const [suffix, kind, data] of [
+    ['u', 'user', { seq: turn, content: [{ type: 'text', text: '问题 ' + turn }] }],
+    ['a', 'assistant-step', { status: 'settled', turn, blocks: [{ kind: 'text', text: '回答 ' + turn }] }],
+    ['t', 'tool-call', { root: { phase: 'settled', name: 'mcp__demo__run', argsRaw: '{}', resultRaw: '{"n":' + turn + '}' } }],
+  ]) {
+    const key = 'h' + turn + suffix
+    heavyOrder.push(key)
+    heavyNodes.set(key, node(kind, data, turn))
+  }
+}
+const heavySnapshot = () => ({ order: [...heavyOrder], nodes: heavyNodes, timeline: { turnOrder: [], turns: { get() {} } } })
+const heavyCache = {}
+buildItems(heavySnapshot(), heavyCache)
+for (let turn = 1; turn <= 300; turn++) {
+  const key = 'h' + turn + 'a'
+  heavyNodes.set(key, node('assistant-step', { status: 'running', turn, blocks: [{ kind: 'text', text: '回答 ' + turn + '…' }] }))
+  const cached = buildItems(heavySnapshot(), heavyCache)
+  if (turn === 300) {
+    const cold = buildItems(heavySnapshot(), {})
+    assert.equal(JSON.stringify(cached.map((item) => item.key)), JSON.stringify(cold.map((item) => item.key)), 'incremental keys match a cold rebuild on a long threaded session')
+    assert.equal(cached.length, cold.length)
+    assert.equal(cached[cached.length - 1].parts[0].text, '回答 300…')
+  }
+}
+assert.equal(heavyCache.items.length, buildItems(heavySnapshot(), {}).length, 'the cached projection still holds every row')
 
 /* dsh-ui fences: JSON becomes components, never a code block or markup. */
 const uiFence = (payload) => '```dsh-ui\n' + JSON.stringify(payload) + '\n```'
@@ -548,6 +624,18 @@ for (const type of ['collapse', 'card', 'grid', 'row', 'col', 'tags', 'stats', '
     assert.equal(context(host), before)
     assert.notEqual(context({ ...host, ...change }), before)
   }
+}
+
+/* A host without the shared UI module must still load and show text. */
+{
+  const bare = await loadClient(undefined, { withoutHostUi: true })
+  const tree = bare.mod.__test.MarkdownBody({ text: '仍然 **可见**', streaming: false })
+  assert.ok(collectText(tree).join('').includes('仍然'), 'missing host markdown degrades to plain text')
+  const row = bare.mod.__test.AssistantMessage({ item: bare.mod.__test.markItem({
+    kind: 'assistant', key: 'assistant-bare', turn: 1, parts: [{ type: 'text', text: '仍然可见' }],
+    running: false, interrupted: false, settled: true, closed: true, pending: false, time: 1, tail: {}, usage: {}, attachments: 0,
+  }), variant: 'A' })
+  assert.ok(collectText(row).join('').includes('仍然可见'), 'a row renders without the copy hook')
 }
 
 console.log('smoke: ok')

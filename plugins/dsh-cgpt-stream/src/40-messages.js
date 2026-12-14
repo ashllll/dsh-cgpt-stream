@@ -1,6 +1,6 @@
     function CopyAction(props) {
       const text = typeof props.text === 'string' ? props.text : ''
-      const { copied, onCopy } = HOST_UI.useClipboardCopy(text)
+      const { copied, onCopy } = useHostCopy(text)
       return e('button', {
         type: 'button',
         className: cx('cgpt-copy', props.className),

@@ -86,7 +86,7 @@
       const result = toolResultText(tool)
       const duration = toolDuration(tool)
       const [open, setOpen] = React.useState(status === 'error')
-      const { copied, onCopy } = HOST_UI.useClipboardCopy(result)
+      const { copied, onCopy } = useHostCopy(result)
       React.useEffect(() => { if (status === 'error') setOpen(true) }, [status])
       const hasBody = Boolean(args || result)
       const subCalls = tool && Array.isArray(tool.subCalls) ? tool.subCalls : []

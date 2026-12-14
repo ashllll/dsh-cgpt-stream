@@ -199,6 +199,30 @@ body[data-ds-dark-theme] .cgpt-v-B {
   width: 100%;
 }
 
+.cgpt-more {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 22px;
+}
+
+.cgpt-more-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--cgpt-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cgpt-fg-2);
+  font-family: var(--cgpt-font);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cgpt-more-btn:hover,
+.cgpt-more-btn:focus-visible {
+  border-color: var(--cgpt-accent);
+  color: var(--cgpt-fg);
+  outline: none;
+}
+
 .cgpt-msg {
   position: relative;
   margin: 0 0 30px;

@@ -6,6 +6,11 @@
       { id: 'C', name: '工作台', hint: '卡片化' },
     ]
 
+    /* DOM budget: long sessions keep only the newest rows mounted; older rows
+       stay one click away instead of costing layout on every token. */
+    const ROW_WINDOW = 80
+    const ROW_CHUNK = 200
+
     function isVariant(value) {
       return value === 'A' || value === 'B' || value === 'C'
     }
@@ -107,7 +112,13 @@
       const nearBottomRef = React.useRef(true)
       const userIntentRef = React.useRef(false)
       const userCountRef = React.useRef(-1)
-      const items = React.useMemo(() => withPending(buildItems(snapshot), snapshot), [snapshot])
+      const projectionRef = React.useRef(null)
+      if (!projectionRef.current) projectionRef.current = {}
+      const prependRef = React.useRef(null)
+      const [visibleCount, setVisibleCount] = React.useState(ROW_WINDOW)
+      const items = React.useMemo(() => withPending(buildItems(snapshot, projectionRef.current), snapshot), [snapshot])
+      const hiddenCount = Math.max(0, items.length - visibleCount)
+      const rows = hiddenCount ? items.slice(hiddenCount) : items
 
       React.useEffect(() => { writeVariant(variant) }, [variant])
 
@@ -180,6 +191,14 @@
         if (nearBottomRef.current) parent.scrollTop = parent.scrollHeight
       }, [snapshot, items])
 
+      React.useLayoutEffect(() => {
+        const saved = prependRef.current
+        if (!saved) return
+        prependRef.current = null
+        const parent = scrollParentRef.current
+        if (parent) parent.scrollTop = saved.top + (parent.scrollHeight - saved.height)
+      }, [visibleCount])
+
       const jumpToBottom = () => {
         const parent = scrollParentRef.current
         nearBottomRef.current = true
@@ -188,8 +207,19 @@
         try { parent.scrollTo({ top: parent.scrollHeight, behavior: 'smooth' }) } catch (error) { parent.scrollTop = parent.scrollHeight }
       }
 
+      const showEarlier = () => {
+        const parent = scrollParentRef.current
+        prependRef.current = parent ? { top: parent.scrollTop, height: parent.scrollHeight } : null
+        setVisibleCount((count) => count + ROW_CHUNK)
+      }
+
       const children = []
-      for (const item of items) {
+      if (hiddenCount) {
+        children.push(e('div', { key: 'earlier', className: 'cgpt-more' },
+          e('button', { type: 'button', className: 'cgpt-more-btn', onClick: showEarlier }, '加载更早的 ' + hiddenCount + ' 条消息')
+        ))
+      }
+      for (const item of rows) {
         if (item.kind === 'user') children.push(e(MemoUserMessage, { key: item.key, item, variant }))
         else if (item.kind === 'assistant') children.push(e(MemoAssistantMessage, { key: item.key, item, variant }))
         else children.push(e(MemoSystemNote, { key: item.key, item }))

@@ -1,48 +1,38 @@
     /* Markdown belongs to the host: MarkdownText is the same renderer the native
        transcript uses (GFM, KaTeX, footnotes, code toolbars, URL sanitizing,
-       incremental streaming parse). This file only splits out ```dsh-ui fences,
-       which the host cannot know about, and passes every other line through. */
+       incremental streaming parse). This file only splits out generated-UI fences
+       the host cannot know about: ```dsh-ui carries JSON cards, ```openui carries
+       OpenUI Lang (see 24-openui.js). Every other line passes through. */
 
-    const UI_FENCE_OPEN = /^\s*```dsh-ui(?:\s+.*)?$/
-    const FENCE_ANY = /^\s*```/
-    const FENCE_CLOSE = /^\s*```\s*$/
-
-    /** Split assistant text into plain markdown and dsh-ui card segments. */
+    /* A shorter run, or a different marker, cannot close a code example. */
     function splitUiFences(source) {
-      const lines = String(source == null ? '' : source).replace(/\r\n?/g, '\n').split('\n')
+      const lines = String(source ?? '').replace(/\r\n?/g, '\n').split('\n')
       const parts = []
-      let text = []
-      let index = 0
-      let inFence = false
-      while (index < lines.length) {
-        const line = lines[index]
-        if (!inFence && UI_FENCE_OPEN.test(line)) {
-          if (text.length > 0) { parts.push({ kind: 'md', text: text.join('\n') }); text = [] }
-          const body = []
-          index++
-          /* An unterminated fence is mid-stream: keep the body as a pending card. */
-          while (index < lines.length && !FENCE_CLOSE.test(lines[index])) body.push(lines[index++])
-          if (index < lines.length) index++
-          parts.push({ kind: 'ui', source: body.join('\n') })
-          continue
-        }
-        /* A ```dsh-ui line quoted inside another code fence is documentation,
-           not a card: track ordinary fences so those stay markdown. */
-        if (FENCE_ANY.test(line)) {
-          if (!inFence) inFence = true
-          else if (FENCE_CLOSE.test(line)) inFence = false
-        }
-        text.push(line)
-        index++
+      let start = 0
+      for (let i = 0; i < lines.length; i++) {
+        const open = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[i])
+        if (!open || (open[1][0] === '`' && open[2].includes('`'))) continue
+        const marker = open[1]
+        const lang = open[2].trim().split(/\s+/, 1)[0]
+        const body = i + 1
+        const close = new RegExp('^ {0,3}' + marker[0] + '{' + marker.length + ',}[ \t]*$')
+        while (++i < lines.length && !close.test(lines[i])) {}
+        if (marker !== '```' || !['dsh-ui', 'openui', 'openui-lang'].includes(lang)) continue
+        if (body - 1 > start) parts.push({ kind: 'md', text: lines.slice(start, body - 1).join('\n') })
+        parts.push({ kind: 'ui', lang: lang === 'dsh-ui' ? lang : 'openui',
+          source: lines.slice(body, i).join('\n'), pending: i === lines.length })
+        start = i + 1
       }
-      if (text.length > 0) parts.push({ kind: 'md', text: text.join('\n') })
+      if (start < lines.length) parts.push({ kind: 'md', text: lines.slice(start).join('\n') })
       return parts
     }
 
     function MarkdownBody(props) {
       const parts = React.useMemo(() => splitUiFences(props.text), [props.text])
       return parts.map((part, index) => part.kind === 'ui'
-        ? renderUiFence(part.source, 'ui-' + index)
+        ? part.lang === 'openui'
+          ? renderOpenUiFence(part.source, 'ui-' + index, part.pending)
+          : renderUiFence(part.source, 'ui-' + index)
         : e(HOST_MARKDOWN, {
           key: 'md-' + index,
           text: part.text,

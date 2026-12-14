@@ -46,20 +46,38 @@ dsh plugin remove dsh-cgpt-stream
 - **只读**：没有自己的存储、网络请求或工具；刷新后所有状态来自会话日志。
 - **复用宿主输入区**：不复制输入框，也不重写发送状态机。
 - **错误隔离**：视图有 ErrorBoundary；单个节点数据不合法时降级为空，不拖垮整个会话页。
-- **Markdown 用宿主的**：正文交给 `@deepseek-ai/dsh-client-ui-primitives` 的 `MarkdownText`（与原生转录同一渲染器：GFM、公式、脚注、代码卡片、增量流式解析），插件只负责把 ```` ```dsh-ui ```` 围栏切出来。不做 `innerHTML`。
-- **流式安全**：未闭合的围栏按代码块显示；运行中的工具参数不 `JSON.parse`，落定后才展示结果。
+- **Markdown 用宿主的**：正文交给 `@deepseek-ai/dsh-client-ui-primitives` 的 `MarkdownText`（与原生转录同一渲染器：GFM、公式、脚注、代码卡片、增量流式解析），插件只负责把 ```` ```dsh-ui ```` 与 ```` ```openui ```` 围栏切出来。不做 `innerHTML`。
+- **OpenUI Lang 围栏**：` ```openui ` 按 [Thesys OpenUI](https://github.com/thesysdev/openui) 的语言解析静态子集——语句、位置参数、数组/对象字面量、引用、组件调用——再映射到同一套卡片组件。变量、函数、三元与运算符等超集语法不猜，显示原始源码。解析器内置：`@openuidev/lang-core` 的 dist 强制 `import zod/v4`，本次试打包约 494 KB，故未作为运行依赖引入。
+- **流式安全**：未闭合的 OpenUI 围栏不执行解析；运行中的工具参数不 `JSON.parse`，落定后才展示结果。
 - **样式隔离**：所有选择器都在 `.cgpt-` 命名空间下，主题色走 `--dsw-alias-*` token，深色模式跟随 `body[data-ds-dark-theme]`。
+
+## OpenUI Lang 示例
+
+在助手消息中使用三个反引号标记的 `openui` 或 `openui-lang` 围栏。每行一条赋值，从 `root` 开始显示；可以先引用、后定义。
+
+~~~text
+```openui
+root = Card("发布状态", [status, Stats([Stat("通过", 12)]), detail])
+status = Callout("全部通过", "success")
+detail = Table(["环境", "状态"], [["prod", "ok"]])
+```
+~~~
+
+这是插件自带的静态组件表，不是完整的 OpenUI 运行时。`Table` 也接受前置标题；其他位置参数见 `src/24-openui.js` 的 `OPENUI_PARAMS`。未闭合的 OpenUI 围栏显示等待提示；不支持的语法、缺失引用、循环或超限会显示原因，可展开查看源码。每段源码最多 65,536 个 UTF-16 码元，最多展开 4,096 个表达式、同时跟随 64 层引用。卡片渲染复用每段 200 个节点、深度 0–8 的限制。
 
 ## 已验证 / 未验证
 
-已验证（0.2.2-rc.5 客户端源码 + 虚拟 DSH 真实模型会话）：
+本次在虚拟 DSH 0.3.0-rc.1 和 Chrome 验证：原包加载并注入样式；另用仅限浏览器测试的临时插槽传入固定会话快照，实际 `RootView` 的 A/B/C 样式、表头与数据行、统计值、图表/数据切换、原始代码展开均正常。未用真实模型生成本次 OpenUI 示例，也未更新桌面端安装包。
+
+冒烟断言覆盖快照分组、pending 行、工具状态、dsh-ui 围栏切分（含未闭合围栏）、OpenUI Lang 组件映射（嵌套、前向引用、环检测、超集语法降级、未闭合围栏）与整视图渲染（空态与消息态）。
+
+历史验证（0.2.2-rc.5 客户端源码 + 虚拟 DSH 真实模型会话）：
 
 - `conversation.view` 注册、标签切换、真实会话消息与工具结果渲染。
 - 逐字流式：同一条助手回复在约 4 秒内从 26 字增长到 660 字，光标与「生成中」同步出现；工具结果落定后可展开查看参数（含 `PartialArguments` 惰性读取）。
 - 自动贴底：126 个流式采样点距底均为 0；内容增长时跟随，上滚后出现「回到底部」，点击后距离回到 0。
 - 三种风格在 1153px 宽度下贴底、无横向溢出；深色 token 可读。
 - 390px 窄屏下插件根宽度 383px、自身无横向溢出；原生 Chat 与插件视图都会有宿主 composer 的 73px 溢出，后者不是本插件引入。
-- 冒烟断言覆盖快照分组、pending 行、工具状态、dsh-ui 围栏切分（含未闭合围栏）与整视图渲染（空态与消息态）。
 - 可访问性树：A/B/C 三种样式下，样式切换、复制、工具调用按钮与对话记录区域都有角色和可访问名称，无未命名交互元素。
 - 生命周期边界回归：工具完成但下一段助手未开始时显示「思考中」而非「已完成」；错误/输出上限后的轮次尾仍保留 token 用量，全空轮次的尾同样保留用量（空行显示终态而非「正在生成」）；取消或关闭的重试显示终态；跨轮尾不会污染上一轮助手。
 
@@ -69,8 +87,9 @@ dsh plugin remove dsh-cgpt-stream
 - A 变体的页脚在无 hover 设备上通过 `@media (hover: none)` 常显；已在 Chrome 触屏模拟上下文（`hover: none` 命中）验证页脚无需 hover 即可见，尚未在真实触屏硬件上复验（B/C 始终显示）。
 - 附件/图片只显示数量，不渲染缩略图；不做代码高亮。
 - 不覆盖 `conversation.chat.markdown.fence`，因此不会改变主 Chat 视图中的 Mermaid/数学/自定义围栏。
-- 只在 0.2.2-rc.5 实机验证；设计稿 0.2.3-alpha.4 的接口形态一致但未回归。
-- 已通过桌面端的本地目录市场（`~/.dsh/local-plugins/cgpt-market-catalog`）安装到当前 desktop profile，宿主热加载成功（274 个插件条目，235 个激活，0 失败）；GUI 中「流式对话」标签的外观尚未截图复验。
+- OpenUI Lang 只实现静态子集：`$变量`、`@函数`、三元、算术/比较以及组件库 schema（LibraryJSONSchema）都不解析，整段按原始代码显示；组件参数按内置参数表映射，未知组件按「标题 + 子节点」的常见形状降级为卡片。
+- 0.2.3-alpha.4 及其他 0.3 版本未回归。
+- 此前版本已通过桌面端的本地目录市场（`~/.dsh/local-plugins/cgpt-market-catalog`）安装到当前 desktop profile，宿主热加载成功（274 个插件条目，235 个激活，0 失败）；GUI 中「流式对话」标签的外观尚未截图复验。
 
 ## 开发
 
@@ -79,7 +98,7 @@ npm run build     # src/*.js + src/styles.css -> client.js
 npm test          # build + test/smoke.mjs
 ~~~
 
-源码顺序固定为 `00-head`（加载器与工具函数）、`10-data`（快照投影）、`20-markdown`、`25-ui`（dsh-ui 卡片）、`30-tools`、`40-messages`、`50-view`。`build.mjs` 只做拼接和 CSS 注入。
+源码顺序固定为 `00-head`（加载器与工具函数）、`10-data`（快照投影）、`20-markdown`（围栏切分）、`24-openui`（OpenUI Lang 静态子集）、`25-ui`（卡片组件）、`30-tools`、`40-messages`、`50-view`。`build.mjs` 只做拼接和 CSS 注入。
 
 `src/50-view.js` 末尾的 `exports.__test` 是给冒烟测试用的纯函数出口，正式版应删除。
 

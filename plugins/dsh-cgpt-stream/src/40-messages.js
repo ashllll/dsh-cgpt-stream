@@ -15,58 +15,35 @@
       return e('div', { className: cx('cgpt-avatar', user && 'cgpt-avatar-user') }, user ? '你' : 'AI')
     }
 
-    /** FNV-1a: a content fingerprint for the memo, so an equal-length rewrite never slips through. */
-    function fingerprint(text) {
-      let hash = 0x811c9dc5
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i)
-        hash = Math.imul(hash, 0x01000193)
-      }
-      return hash >>> 0
-    }
-
     function markItem(item) {
-      let live = false
-      let sig = ''
-      if (item.kind === 'user') {
-        sig = 'u:' + (item.text ? item.text.length : 0) + ':' + (item.attachments || 0) + ':' + String(item.time)
-      } else if (item.kind === 'assistant') {
-        live = Boolean(item.running || item.pending)
-        sig = 'a:' + String(item.turn) + ':' + String(item.time) + ':' + (item.running ? 1 : 0) + (item.interrupted ? 1 : 0) + (item.closed ? 1 : 0) + (item.pending ? 1 : 0) + ':' + item.parts.length
+      item.live = Boolean(item.running || item.pending)
+      if (item.kind === 'assistant') {
         const usage = item.usage
-        if (usage) sig += ':u' + (usage.totalTokens || 0) + '/' + (usage.uncachedInputTokens || 0)
+        item.sig = [item.turn, item.time, item.interrupted, item.closed, usage?.totalTokens, usage?.uncachedInputTokens, usage?.outputTokens].join(':')
         for (const part of item.parts) {
           if (part.type === 'tool') {
-            const tool = part.tool
-            const status = toolStatus(tool)
-            if (status !== 'done' && status !== 'error') live = true
-            const content = tool && 'kind' in tool && Array.isArray(tool.content) ? tool.content.length : 0
-            const subs = tool && Array.isArray(tool.subCalls) ? tool.subCalls.length : 0
-            sig += '|t' + status + content + 's' + subs
-          } else {
-            sig += '|' + part.type + (part.text ? part.text.length + ':' + fingerprint(part.text) : 0)
+            const status = toolStatus(part.tool)
+            if (status !== 'done' && status !== 'error') item.live = true
           }
         }
       } else {
-        /* Notes are rare, so their short fields go in whole: an equal-length
-           rewrite (3/10 -> 4/10) used to compare equal and freeze the row. */
-        sig = 'n:' + (item.text || '') + '|' + (item.message || '') + '|' + (item.code || '') + '|' + (item.summary ? item.summary.length : 0)
+        item.sig = JSON.stringify([item.kind, item.role, item.time, item.attachments, item.text, item.message, item.code, item.summary])
       }
-      item.sig = sig
-      item.live = live
       return item
     }
 
-    /** React.memo comparator for one row: only a live row or a new fingerprint re-renders. */
+    /* Compare actual content, not lengths or hashes. Tool payloads may be lazy;
+       do not read their arguments during comparison. */
     function sameMessage(prev, next) {
-      if (prev === next) return true
-      if (!prev || !next) return false
-      if (prev.variant !== next.variant) return false
+      if (!prev || !next || prev.variant !== next.variant) return false
       const a = prev.item
       const b = next.item
-      if (!a || !b) return a === b
-      if (b.live) return false
-      return a.key === b.key && a.sig === b.sig
+      if (!a || !b || a.live || b.live || a.key !== b.key || a.sig !== b.sig) return false
+      if (a.kind !== 'assistant') return true
+      return a.parts.length === b.parts.length && a.parts.every((part, i) => {
+        const other = b.parts[i]
+        return part.type === other.type && part.text === other.text && part.key === other.key && part.tool === other.tool
+      })
     }
 
     function UserMessage(props) {

@@ -1249,6 +1249,18 @@ body[data-ds-dark-theme] .cgpt-v-B {
   color: var(--cgpt-fg-3);
 }
 
+.cgpt-ui-text {
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.cgpt-ui-note {
+  margin-top: 4px;
+  color: var(--cgpt-fg-3);
+  font-family: var(--cgpt-mono);
+  font-size: 12px;
+}
+
 .cgpt-ui-pending {
   margin: 12px 0;
   padding: 10px 12px;

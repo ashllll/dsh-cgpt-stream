@@ -248,7 +248,7 @@
 
     exports.apply = apply
     exports.inject = ['slots']
-    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, StreamView, markItem, sameMessage, UserMessage, AssistantMessage, SystemNote }
+    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, openuiProgram, renderOpenUiFence, StreamView, markItem, sameMessage, UserMessage, AssistantMessage, SystemNote }
     module.exports = exports
     return module.exports
   },

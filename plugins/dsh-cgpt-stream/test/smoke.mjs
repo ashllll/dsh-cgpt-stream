@@ -284,13 +284,14 @@ assert.equal(sameMessage(view(settle()), view(settle(), 'C')), false, 'variant s
 assert.equal(sameMessage(view(settle({ running: true, closed: false })), view(settle({ running: true, closed: false }))), false, 'live row always re-renders')
 assert.equal(sameMessage(view(settle({ usage: { totalTokens: 9 } })), view(settle())), false, 'usage change re-renders')
 assert.equal(sameMessage(view(settle({ parts: [{ type: 'text', text: 'ok' }] })), view(settle({ parts: [{ type: 'text', text: 'OK' }] }))), false, 'an equal-length assistant rewrite re-renders')
-/* Property: two different same-length strings must never share a fingerprint (deterministic sampling). */
+/* Property: different same-length strings must invalidate memoization (deterministic sampling). */
 for (let i = 0; i < 32; i++) {
   const pick = (salt) => String.fromCharCode(0x4e00 + ((i * 2654435761 + salt * 40503) % 0x5000))
-  assert.notEqual(
-    settle({ parts: [{ type: 'text', text: pick(1) + '尾' }] }).sig,
-    settle({ parts: [{ type: 'text', text: pick(2) + '尾' }] }).sig,
-    'same-length assistant rewrites differ in fingerprint (i=' + i + ')'
+  assert.equal(sameMessage(
+    view(settle({ parts: [{ type: 'text', text: pick(1) + '尾' }] })),
+    view(settle({ parts: [{ type: 'text', text: pick(2) + '尾' }] })),
+  ), false,
+    'same-length assistant rewrites render (i=' + i + ')'
   )
 }
 
@@ -313,5 +314,105 @@ const built = buildItems(twoTurns)
 assert.equal(built.length, 4)
 assert.equal(built[0].live, false)
 assert.equal(built[3].live, true, 'streaming row stays live')
+
+/* OpenUI Lang fences: the static subset renders through the same card items. */
+const openuiFence = (source) => '```openui\n' + source + '\n```'
+const openuiSource = [
+  'root = Card("发布状态", [c1, t1, text1])',
+  'c1 = Callout("全部通过", "success")',
+  't1 = Table(["环境", "状态"], [["prod", "ok"]])',
+  'text1 = Text("补充说明")',
+].join('\n')
+const openuiParts = splitUiFences('前\n' + openuiFence(openuiSource) + '\n后')
+assert.equal(openuiParts.length, 3, 'an openui fence splits the markdown in two')
+assert.equal(openuiParts[1].lang, 'openui')
+assert.equal(openuiParts[1].pending, false)
+const openuiRow = renderMarkdown(openuiFence(openuiSource))
+const openuiTextAll = collectText(openuiRow).join(' ')
+const openuiClasses = collectClassNames(openuiRow).join(' ')
+assert.ok(openuiTextAll.includes('发布状态') && openuiTextAll.includes('全部通过'), 'openui components reach the card')
+assert.ok(openuiTextAll.includes('prod') && openuiTextAll.includes('补充说明'))
+assert.ok(openuiClasses.includes('cgpt-ui-callout') && openuiClasses.includes('cgpt-ui-table'), 'openui props map onto card components')
+assert.ok(!openuiClasses.includes('cgpt-code'), 'an openui fence is not dumped as code')
+
+/* Objects, nesting and forward references: the rest of the static grammar. */
+const nested = mod.__test.openuiProgram([
+  'root = Stack([header, grid1])',
+  'header = Text("概览")',
+  'grid1 = Grid(2, [s1, s2])',
+  's1 = Stat("服务", 12, "+2", "success")',
+  's2 = Stat("延迟", "38ms")',
+].join('\n'))
+assert.equal(nested.items[0].type, 'card')
+assert.equal(nested.items[0].items[1].type, 'grid')
+assert.equal(nested.items[0].items[1].cols, 2)
+assert.equal(nested.items[0].items[1].items[0].value, 12)
+
+/* Anything beyond the static subset keeps its source instead of guessing. */
+const unsupported = collectText(renderMarkdown(openuiFence('root = $card'))).join(' ')
+assert.ok(unsupported.includes('OpenUI 内容无法渲染'))
+const cycle = collectText(renderMarkdown(openuiFence('root = Card("a", [root])'))).join(' ')
+assert.ok(cycle.includes('引用成环'), 'a self reference reports a cycle')
+const unterminated = collectText(renderMarkdown('```openui\nroot = Card("标题")')).join(' ')
+assert.ok(unterminated.includes('OpenUI 内容未完整'), 'a mid-stream fence shows a pending placeholder')
+const unknown = collectText(renderMarkdown(openuiFence('root = Mystery("未知组件", [Callout("子节点")])'))).join(' ')
+assert.ok(unknown.includes('子节点'), 'an unknown component keeps its children')
+const quotedOpenui = splitUiFences('```markdown\n```openui\nroot = Card("x")\n```\n```')
+assert.equal(quotedOpenui.length, 1, 'an openui fence quoted inside markdown stays text')
+
+/* A table's columns and body must stay distinct, with or without a title. */
+for (const title of ['', '"概览", ']) {
+  for (let n = 1; n <= 4; n++) {
+    const columns = Array.from({ length: n }, (_, i) => '列' + i)
+    const rows = [columns.map((_, i) => i), columns.map(() => '值')]
+    const table = mod.__test.openuiProgram(`root = Table(${title}${JSON.stringify(columns)}, ${JSON.stringify(rows)})`).items[0]
+    assert.equal(JSON.stringify([table.columns, table.rows]), JSON.stringify([columns, rows]))
+  }
+}
+
+for (const n of [1, 2, 5]) {
+  const stats = Array.from({ length: n }, (_, i) => `Stat("指标${i}", ${i})`)
+  const text = collectText(renderMarkdown(openuiFence(`root = Stats([${stats}])`)))
+  for (let i = 0; i < n; i++) assert.ok(text.includes('指标' + i) && text.includes(String(i)))
+}
+
+/* A short program may reuse references, but expansion is bounded before rendering. */
+for (const count of [2, 3, 4]) {
+  const lines = ['x0 = Text("ok")']
+  for (let i = 1; i <= 13; i++) lines.push(`x${i} = Stack([${Array(count).fill('x' + (i - 1))}])`)
+  assert.doesNotThrow(() => mod.__test.openuiProgram([...lines, 'root = x1'].join('\n')))
+  assert.throws(() => mod.__test.openuiProgram([...lines, 'root = x13'].join('\n')), /超出/)
+}
+
+/* Equal-length changes in displayed content must invalidate settled rows. */
+for (const text of ['甲', '乙', '丙']) {
+  for (const make of [
+    (s) => markItem({ kind: 'user', key: 'u', text: s }),
+    (s) => markItem({ kind: 'note', key: 'n', summary: s }),
+    (s) => settle({ parts: [{ type: 'tool', tool: { kind: 'tool-result', content: [{ type: 'text', text: s }] } }] }),
+  ]) assert.equal(sameMessage(view(make(text)), view(make('改'))), false)
+}
+
+/* Examples inside longer backtick and tilde fences stay literal; the next card does not. */
+for (const marker of ['~~~~', '~~~', '````', '`````']) {
+  const example = [marker + 'md', openuiFence(openuiSource), uiFence({ items: [] }), marker].join('\n')
+  const parts = splitUiFences(example + '\n' + openuiFence(openuiSource))
+  assert.equal(parts[0].text, example)
+  assert.equal(parts[1].lang, 'openui')
+  assert.equal(parts.length, 2)
+}
+
+/* Malformed scalar fields must not take down adjacent cards or the whole view. */
+for (const value of [{ toString: null }, [{ toString: 'x' }], { valueOf: 3, toString: 0 }]) {
+  for (const item of [{ type: 'callout', content: value }, { type: 'progress', items: [{ value }] }, { type: 'chart', data: [{ value }] }]) {
+    const fields = collectText(renderMarkdown(uiFence({ items: [item, { type: 'text', content: '保留' }] })))
+    assert.ok(fields.includes('保留'))
+  }
+}
+
+for (const src of ['{}', '{type: "not-a-component"}', '[]', 'Missing(1, 2, 3)', 'Card("x", [undefinedName])']) {
+  const text = collectText(renderMarkdown(openuiFence('root = ' + src)))
+  assert.ok(text.includes('OpenUI 内容无法渲染') && text.includes('root = ' + src))
+}
 
 console.log('smoke: ok')

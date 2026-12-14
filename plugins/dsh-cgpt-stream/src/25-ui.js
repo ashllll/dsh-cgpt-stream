@@ -3,7 +3,7 @@
        model output can never inject markup. */
 
     function uiText(value) {
-      if (value === null || value === undefined) return ''
+      if (value === undefined || typeof value === 'object') return ''
       return typeof value === 'string' ? value : String(value)
     }
 
@@ -12,6 +12,7 @@
     }
 
     function uiNumber(value, fallback) {
+      if (typeof value !== 'number' && typeof value !== 'string') return fallback
       const number = Number(value)
       return Number.isFinite(number) ? number : fallback
     }
@@ -230,6 +231,8 @@
               e('span', { className: 'cgpt-ui-kv-value' }, uiText(pair && pair.value))
             )
           ))
+        case 'text':
+          return e('div', { key, className: 'cgpt-ui-text' }, uiText(item.content))
         case 'card':
           return e('div', { key, className: 'cgpt-ui-card' },
             item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,

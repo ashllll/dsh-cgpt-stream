@@ -1,4 +1,4 @@
-<!-- deep-ptc:project-cards v1 next=R1,F1,Q1,T16 -->
+<!-- deep-ptc:project-cards v1 next=R1,F2,Q1,T16 -->
 # Project cards
 
 > Maintained by Deep PTC in DeepSeek Harness: edit in a Deep PTC conversation, view 特点卡片 / Project cards.
@@ -22,3 +22,9 @@
 - **T13** [done] 用真实浏览器的可访问性树（AX tree）检查流式对话视图 A/B/C 的交互元素名称与角色，若有真实缺陷则修复 — AX 树检查：A/B/C 下样式切换、复制、工具按钮与对话记录区域均有角色和可访问名称，无未命名交互元素；README 记录证据，npm test 通过。 (12/08)
 - **T14** [done] 继续完善 dsh-cgpt-stream 插件，主动发现真实缺陷或体验问题并修复 — 修复 3 项生命周期缺陷，补充回归断言，并在隔离 DSH 中完成真实场景与 6 项边界诊断验证。 (12/08)
 - **T15** [done] 查看 /Volumes/U/CODE/聊天图标实现方式（dsh-cgpt-stream 插件仓库）的最新变更并汇报 — 只读梳理 dsh-cgpt-stream 仓库：12 条提交（最近 2026-12-08）＋工作区未提交的 dsh-ui 卡片渲染/宿主渲染器复用/性能与生命周期修复（14 文件，+1378/−746，另 3 个未跟踪新文件）；未运行测试。 (12/14)
+
+
+## Implemented features / 已实现功能
+<!-- card id=features kind=features rev=1 updated=2026-12-14T15:19:20.809Z -->
+
+- **F1** 流式对话：普通正文交给宿主 MarkdownText；dsh-ui JSON 与 openui/openui-lang 静态围栏复用卡片。OpenUI 从 root 解析，未闭合、循环和超限可查看源码。入口为插件 src/20-markdown.js、24-openui.js、25-ui.js；在 plugins/dsh-cgpt-stream 执行 npm test。

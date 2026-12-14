@@ -1,11 +1,11 @@
-<!-- deep-ptc:project-cards v1 next=R1,F2,Q1,T16 -->
+<!-- deep-ptc:project-cards v1 next=R1,F4,Q1,T17 -->
 # Project cards
 
 > Maintained by Deep PTC in DeepSeek Harness: edit in a Deep PTC conversation, view 特点卡片 / Project cards.
 > User-approved settings guide this project. Features and requirements are records that can be checked and corrected.
 
 ## Completed tasks / 已完成任务
-<!-- card id=tasks kind=tasks rev=15 updated=2026-12-14T14:51:38.387Z -->
+<!-- card id=tasks kind=tasks rev=16 updated=2026-12-14T15:24:23.226Z -->
 
 - **T1** [done] 按 DSH 官方插件创作要求，创建一个类似 ChatGPT 的聊天流式对话框原型：先做二次补充审核调研，再开始原型设计； — 已交付独立插件 dsh-cgpt-stream 原型；虚拟 DSH 实测逐字流式、贴底/回底、工具参数、A/B/C、深色与窄屏；未安装到 desktop profile，空态与附件未覆盖。 (12/08)
 - **T2** [done] 审查当前 diff 中是否存在可删除或简化的过度设计，仅报告有代码证据且保持所需行为的建议。 — 完成当前 diff 的 Ponytail 审查；差异仅为代理配置/文档，未发现可证明的过度设计，未修改代码。 (12/08)
@@ -22,9 +22,12 @@
 - **T13** [done] 用真实浏览器的可访问性树（AX tree）检查流式对话视图 A/B/C 的交互元素名称与角色，若有真实缺陷则修复 — AX 树检查：A/B/C 下样式切换、复制、工具按钮与对话记录区域均有角色和可访问名称，无未命名交互元素；README 记录证据，npm test 通过。 (12/08)
 - **T14** [done] 继续完善 dsh-cgpt-stream 插件，主动发现真实缺陷或体验问题并修复 — 修复 3 项生命周期缺陷，补充回归断言，并在隔离 DSH 中完成真实场景与 6 项边界诊断验证。 (12/08)
 - **T15** [done] 查看 /Volumes/U/CODE/聊天图标实现方式（dsh-cgpt-stream 插件仓库）的最新变更并汇报 — 只读梳理 dsh-cgpt-stream 仓库：12 条提交（最近 2026-12-08）＋工作区未提交的 dsh-ui 卡片渲染/宿主渲染器复用/性能与生命周期修复（14 文件，+1378/−746，另 3 个未跟踪新文件）；未运行测试。 (12/14)
+- **T16** [done] 接入 OpenUI 静态围栏并全量复核后推送 main — 三次提交至 70cb0fef；完整审查 18 个文件，修复静默丢失和轮次用量，冒烟、打包及虚拟 DSH Chrome 快照验证通过。 (12/14)
 
 
 ## Implemented features / 已实现功能
-<!-- card id=features kind=features rev=1 updated=2026-12-14T15:19:20.809Z -->
+<!-- card id=features kind=features rev=2 updated=2026-12-14T16:15:39.541Z -->
 
-- **F1** 流式对话：普通正文交给宿主 MarkdownText；dsh-ui JSON 与 openui/openui-lang 静态围栏复用卡片。OpenUI 从 root 解析，未闭合、循环和超限可查看源码。入口为插件 src/20-markdown.js、24-openui.js、25-ui.js；在 plugins/dsh-cgpt-stream 执行 npm test。
+- **F1** 流式对话：正文用宿主 MarkdownText；dsh-ui 和 openui/openui-lang 静态子集共用卡片。未闭合时渐进预览完整子项、禁止回填；异常、循环、未支持和超限保留原文。图表支持键盘切换。入口 src/20-markdown.js、24-openui.js、25-ui.js；在 plugins/dsh-cgpt-stream 执行 npm test。
+- **F2** 卡片支持 Choices、Select、Input、Collapse 和 Button(..., "draft")。预览并确认后通过宿主修订号校验，仅回填当前会话空闲、无附件的空草稿，不自动发送。切换会话重置表单。入口 src/25-ui.js、50-view.js；npm test 及隔离 DSH Chrome 实测。
+- **F3** 流式性能：已完成的普通工具结果在快照重建后按可见字段比较，嵌套、惰性参数和运行中条目保守刷新。未变化的闭合围栏可复用。入口 src/40-messages.js、20-markdown.js；npm test 和 node test/bench.mjs 1000。

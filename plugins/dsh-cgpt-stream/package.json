@@ -1,6 +1,6 @@
 {
   "name": "dsh-cgpt-stream",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ChatGPT 风格的 DSH 会话视图原型：三种可切换的流式转录样式，复用官方会话数据、工具结果与原生输入区。",
   "type": "module",
   "main": "index.js",

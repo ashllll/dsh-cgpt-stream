@@ -12,6 +12,9 @@ export async function loadClient() {
   const window = { __ModuleLoader__: { load(definition) { entry = definition } } }
   const ReactStub = {
     Component: class {},
+    createContext() { return {} },
+    useContext() { return null },
+    useId() { return 'test-id' },
     createElement(type, props) {
       return { type, props: props || {}, children: Array.prototype.slice.call(arguments, 2) }
     },

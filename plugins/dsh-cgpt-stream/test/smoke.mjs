@@ -263,11 +263,9 @@ for (let i = 0; i < 40; i++) deep = { type: 'card', items: [deep] }
 const deepUi = collectClassNames(renderMarkdown(uiFence({ items: [deep] }))).join(' ')
 assert.ok((deepUi.match(/cgpt-ui-card/g) || []).length <= 9, 'nested cards stop at the depth cap')
 
-assert.notEqual(
-  mod.__test.markItem({ kind: 'note', key: 'note-1', text: '3/10', summary: '' }).sig,
-  mod.__test.markItem({ kind: 'note', key: 'note-1', text: '4/10', summary: '' }).sig,
-  'an equal-length note rewrite still changes the fingerprint'
-)
+const note = (text) => ({ item: mod.__test.markItem({ kind: 'note', key: 'note-1', text, summary: '' }) })
+assert.equal(mod.__test.sameMessage(note('3/10'), note('4/10')), false, 'an equal-length note rewrite renders')
+assert.equal(mod.__test.sameMessage(note('3/10'), note('3/10')), true, 'unchanged note skips')
 
 const injected = collectText(renderMarkdown(uiFence({ items: [{ type: 'callout', content: '<img src=x onerror=alert(1)>' }] }))).join(' ')
 assert.ok(injected.includes('<img src=x onerror=alert(1)>'), 'component text is never parsed as markup')
@@ -460,5 +458,67 @@ for (const n of [1, 2, 4]) {
   }
 }
 assert.ok(!collectText(openuiRow).join('').includes('查看完整原文'), 'complete cards need no truncation notice')
+
+/* Incomplete fences may preview whole children, never turn on draft actions. */
+for (const text of ['首项', '{}]) "\\', "中\n文"]) {
+  const quoted = JSON.stringify(text)
+  const inputs = [
+    '```openui\nroot = Card("卡", [Text(' + quoted + '), Text("半',
+    '```openui\nroot = Stack([a, b])\na = Text(' + quoted + ')\nb = Text(',
+    '```dsh-ui\n{"items":[{"type":"text","content":' + quoted + '},{"type":"text","content":"未',
+  ]
+  for (const prefix of inputs) {
+    const tree = renderMarkdown(prefix)
+    assert.ok(collectText(tree).includes(text), prefix)
+    assert.ok(collectClassNames(tree).includes('cgpt-ui-pending'))
+  }
+}
+
+/* Exactly one chart view is pressed, independent of chart type. */
+for (const kind of ['bars', 'line', 'donut']) {
+  const tree = renderMarkdown(uiFence([{ type: 'chart', kind, data: [] }]))
+  const states = []
+  function visit(node) {
+    if (Array.isArray(node)) return node.forEach(visit)
+    if (!node || typeof node !== 'object') return
+    if (typeof node.type === 'function') return visit(node.type(node.props))
+    if (node.type === 'button') states.push(node.props['aria-pressed'])
+    visit(node.children)
+  }
+  visit(tree)
+  assert.deepEqual(states, [true, false])
+}
+
+/* A fresh plain result object can be equal. Any visible change must invalidate it. */
+for (const s of ['甲', '🚲', 'x'.repeat(300)]) {
+  const row = (extra = {}) => view(settle({ parts: [{ type: 'tool', tool: {
+    kind: 'tool-result', name: 'demo', argsRaw: s, content: [{ type: 'text', text: s }], ...extra,
+  } }] }))
+  assert.ok(sameMessage(row(), row()))
+  for (const change of [{ argsRaw: '改' }, { name: 'changed' }, { callTime: 0, time: 5 },
+    { isError: true }, { content: [{ type: 'text', text: '改' }] }, { subCalls: [{}] }]) {
+    assert.equal(sameMessage(row(), row(change)), false)
+  }
+}
+
+/* Only an empty, idle, attachment-free host draft admits a preview. */
+for (const rev of [0, 1, 275]) {
+  const state = { draftRev: rev, draft: '', attachmentIds: [], phase: 'plain' }
+  assert.equal(mod.__test.draftRevision(state), rev)
+  for (const change of [{ draft: ' ' }, { draft: '已有' }, { attachmentIds: ['id'] }, { phase: 'sending' }]) {
+    assert.equal(mod.__test.draftRevision({ ...state, ...change }), null)
+  }
+}
+const uiForm = 'root = Card("配置", [Choices("选项", ["A", "B"]), Select("版本", ["v1"]), Input("备注"), Collapse("更多", [Text("提示")]), Button("应用", "draft")])'
+for (const fence of [openuiFence(uiForm), uiFence(mod.__test.openuiProgram(uiForm))]) {
+  const classes = collectClassNames(renderMarkdown(fence)).flatMap((value) => value.split(' '))
+  for (const name of ['choices', 'field', 'collapse', 'action']) assert.ok(classes.includes('cgpt-ui-' + name))
+  assert.ok(!collectClassNames(renderMarkdown(fence.slice(0, -3))).includes('cgpt-ui-action'))
+}
+for (const action of ['send', 'run', { command: 'x' }, null]) {
+  const tree = renderMarkdown(uiFence([{ type: 'button', label: 'Go', action }]))
+  assert.ok(!collectClassNames(tree).includes('cgpt-ui-action'))
+  assert.ok(collectText(tree).join('').includes('查看完整原文'))
+}
 
 console.log('smoke: ok')

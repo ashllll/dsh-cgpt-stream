@@ -1,6 +1,6 @@
 # dsh-cgpt-stream
 
-一个 **一次性原型**：把当前 DSH 会话渲染成 ChatGPT 风格的流式转录，并提供三种可切换的视觉方案。它不修改会话数据，不接管输入区，也不改变 Agent 行为。
+一个 **一次性原型**：把当前 DSH 会话渲染成 ChatGPT 风格的流式转录，并提供三种可切换的视觉方案。它不修改会话历史，不接管输入区；确认后可将卡片回复回填到当前空草稿。
 
 > 这个包用于回答「聊天流式对话在 DSH 里应该长什么样」。它不是正式产品，样式、slot 顺序和调试出口都按原型对待。
 
@@ -25,8 +25,8 @@
 
 ~~~bash
 npm test          # 构建 client.js 并跑冒烟断言
-npm pack          # 生成 dsh-cgpt-stream-0.1.0.tgz
-dsh plugin add ./dsh-cgpt-stream-0.1.0.tgz
+npm pack          # 生成 dsh-cgpt-stream-0.2.0.tgz
+dsh plugin add ./dsh-cgpt-stream-0.2.0.tgz
 ~~~
 
 也可以直接安装目录（开发时）：
@@ -43,12 +43,12 @@ dsh plugin remove dsh-cgpt-stream
 
 ## 设计约束
 
-- **只读**：没有自己的存储、网络请求或工具；刷新后所有状态来自会话日志。
+- **会话历史只读**：表单只保留在当前视图，确认回填使用宿主带修订号检查的 `inputActions.insertText`，不调用发送接口。
 - **复用宿主输入区**：不复制输入框，也不重写发送状态机。
 - **错误隔离**：视图有 ErrorBoundary；单个节点数据不合法时降级为空，不拖垮整个会话页。
 - **Markdown 用宿主的**：正文交给 `@deepseek-ai/dsh-client-ui-primitives` 的 `MarkdownText`（与原生转录同一渲染器：GFM、公式、脚注、代码卡片、增量流式解析），插件只负责把 ```` ```dsh-ui ```` 与 ```` ```openui ```` 围栏切出来。不做 `innerHTML`。
-- **OpenUI Lang 围栏**：` ```openui ` 按 [Thesys OpenUI](https://github.com/thesysdev/openui) 的语言解析静态子集——语句、位置参数、数组/对象字面量、引用、组件调用——再映射到同一套卡片组件。变量、函数、三元与运算符等超集语法不猜，显示原始源码。解析器内置：`@openuidev/lang-core` 的 dist 强制 `import zod/v4`，本次试打包约 494 KB，故未作为运行依赖引入。
-- **流式安全**：未闭合的 OpenUI 围栏不执行解析；运行中的工具参数不 `JSON.parse`，落定后才展示结果。
+- **OpenUI Lang 围栏**：` ```openui ` 按 [Thesys OpenUI](https://github.com/thesysdev/openui) 的语言解析静态子集——语句、位置参数、数组/对象字面量、引用、组件调用——再映射到同一套卡片组件。变量、函数、三元与运算符等超集语法不猜，显示原始源码。解析器内置，取舍见下。
+- **流式预览**：在 65,536 码元和 64 层嵌套内，按完整子项预览，未闭合的围栏可以展开原文，但不能回填。闭合后严格按完整源码重新解析。对已闭合且未变化的卡片，后续流式文本不重建卡片。
 - **样式隔离**：所有选择器都在 `.cgpt-` 命名空间下，主题色走 `--dsw-alias-*` token，深色模式跟随 `body[data-ds-dark-theme]`。
 
 ## OpenUI Lang 示例
@@ -63,11 +63,32 @@ detail = Table(["环境", "状态"], [["prod", "ok"]])
 ```
 ~~~
 
-这是插件自带的静态组件表，不是完整的 OpenUI 运行时。`Table` 也接受前置标题；其他位置参数见 `src/24-openui.js` 的 `OPENUI_PARAMS`。未闭合的 OpenUI 围栏显示等待提示；不支持的语法、缺失引用、循环或超限会显示原因，可展开查看源码。每段源码最多 65,536 个 UTF-16 码元，最多展开 4,096 个表达式、同时跟随 64 层引用。卡片渲染复用每段 200 个节点、深度 0–8 的限制。表格最多展示 8 列、60 行，图表最多 12 项；超出显示上限或遇到不支持的 dsh-ui 组件时，可展开「查看完整原文」。视图只读，不执行卡片动作。
+这是插件自带的静态组件表，不是完整的 OpenUI 运行时。`Table` 也接受前置标题；其他位置参数见 `src/24-openui.js` 的 `OPENUI_PARAMS`。未闭合的 OpenUI 围栏保留预览提示；不支持的语法、缺失引用、循环或超限会显示原因，可展开查看源码。每段源码最多 65,536 个 UTF-16 码元，最多展开 4,096 个表达式、同时跟随 64 层引用。卡片渲染复用每段 200 个节点、深度 0–8 的限制。表格最多展示 8 列、60 行，图表最多 12 项；超出显示上限或遇到不支持的 dsh-ui 组件时，可展开「查看完整原文」。无法完整展示时不允许回填。
+
+## 交互卡片与草稿
+
+~~~text
+```openui
+root = Card("发布确认", [channel, area, note, more, reply])
+channel = Choices("通道", ["正式", "测试"])
+area = Select("地区", ["东区", "西区"])
+note = Input("备注", "可选")
+more = Collapse("说明", [Text("请在发送前检查通道。")])
+reply = Button("预览回复", "draft")
+```
+~~~
+
+`dsh-ui` 亦可使用 `choices` / `select`（`label`、`options` 字符串列表）、`input`（`label`、`placeholder`）、`collapse`（`title`、`items`）、`button`（`label`、`action: "draft"`）。同一围栏的非空值与按钮标签一起生成纯文本预览。选项只取显示文字，不执行动作。最多 24 个选项、标签和选项各 120 字、单个文本框 1,024 字、回填 4,096 字（按 UTF-16 计）。
+
+点按钮预览 → 核对全文 → 确认回填 → 在原生输入区手动发送。已有草稿、附件、输入忙碌或没有宿主接口时拒绝写入。确认期间编辑草稿或切换会话会使旧确认失效。无持久化表单、网络请求、自动发送或命令执行。
+
+## 为什么不直接打包官方运行时
+
+虚拟 DSH 0.3.0-rc.1 未直接提供 `@openuidev/lang-core` / `react-lang`。实测官方 1.3.0 浏览器产物（esbuild minify、React 外置）仅 `createParser` 就有 500,059 B，`Renderer` 为 526,358 B。相同 150 个 Text 的 Node 解析中位数为 0.118 ms，原有静态解析器为 0.085 ms；在当前组件 schema 下，官方解析器不接受数组根，双参数 Table 也无法与带标题形式共用同一位置签名。保留有界静态解析，不引入第二份运行时。
 
 ## 已验证 / 未验证
 
-本次在虚拟 DSH 0.3.0-rc.1 和 Chrome 验证：原包加载并注入样式；另用仅限浏览器测试的临时插槽传入固定会话快照，实际 `RootView` 的 A/B/C 样式、表头与数据行、统计值、图表/数据切换、原始代码展开均正常。未用真实模型生成本次 OpenUI 示例，也未更新桌面端安装包。
+本次使用无凭据虚拟 DSH 0.3.0-rc.1 和 Chrome，测试插槽提供固定快照，使用真实 `RootView`、宿主 React 和原生输入区。覆盖增量与完整显示、预览、取消、已占用草稿、编辑冲突、双击保护、图表和键盘操作。A/B/C 在明暗主题与 1200 / 390 px 视口均无插件横向溢出。未实发模型请求，也未更换桌面安装包。
 
 冒烟断言覆盖快照分组、pending 行、工具状态、dsh-ui 围栏切分（含未闭合围栏）、OpenUI Lang 组件映射（嵌套、前向引用、环检测、超集语法降级、未闭合围栏）与整视图渲染（空态与消息态）。
 
@@ -95,6 +116,7 @@ detail = Table(["环境", "状态"], [["prod", "ok"]])
 
 ~~~bash
 npm run build     # src/*.js + src/styles.css -> client.js
+node test/bench.mjs 1000  # 模拟快照投影与行复用，不含真实浏览器布局
 npm test          # build + test/smoke.mjs
 ~~~
 
@@ -104,4 +126,4 @@ npm test          # build + test/smoke.mjs
 
 ## 归属
 
-原型归属、是否并入正式插件、以及最终视觉方案，均由后续评审决定。当前作为独立包放在工作区 `plugins/dsh-cgpt-stream`，不写入任何 DSH 会话。
+原型归属、是否并入正式插件、以及最终视觉方案，均由后续评审决定。当前作为独立包放在工作区 `plugins/dsh-cgpt-stream`，不向 DSH 会话自动发送消息。

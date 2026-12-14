@@ -48,7 +48,7 @@
         return e('div', { className: 'cgpt-empty cgpt-empty-B' },
           e('div', { className: 'cgpt-empty-line' }, e('span', { className: 'cgpt-empty-prompt' }, '$ '), 'dsh-cgpt-stream --ready'),
           e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '› 等待输入…'),
-          e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '读取当前会话事件流，只读渲染；输入区使用 Harness 原生 composer。')
+          e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '读取当前会话事件流，确认后可回填原生输入区。')
         )
       }
       if (variant === 'C') {
@@ -60,7 +60,7 @@
             e('div', { className: 'cgpt-empty-tags' },
               e('span', { className: 'cgpt-chip' }, '流式'),
               e('span', { className: 'cgpt-chip' }, '工具可见'),
-              e('span', { className: 'cgpt-chip' }, '只读原型')
+              e('span', { className: 'cgpt-chip' }, '确认回填')
             )
           )
         )
@@ -212,7 +212,7 @@
               title: entry.hint,
             }, e('b', null, entry.id), e('span', null, entry.name)))
           ),
-          e('span', { className: 'cgpt-proto-meta' }, (HOST_VERSION ? 'DSH ' + HOST_VERSION + ' · ' : '') + '只读渲染')
+          e('span', { className: 'cgpt-proto-meta' }, (HOST_VERSION ? 'DSH ' + HOST_VERSION + ' · ' : '') + '原生输入区')
         ),
         e('div', { className: 'cgpt-stage' },
           e('main', { className: 'cgpt-thread', ref: threadRef, 'aria-label': '对话记录' },
@@ -226,7 +226,8 @@
     }
 
     function RootView(props) {
-      return e(ErrorBoundary, null, e(StreamView, props))
+      return e(ErrorBoundary, { key: props.sessionId },
+        e(DraftContext.Provider, { value: props }, e(StreamView, props)))
     }
 
     function apply(ctx) {
@@ -248,7 +249,7 @@
 
     exports.apply = apply
     exports.inject = ['slots']
-    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, openuiProgram, renderOpenUiFence, StreamView, markItem, sameMessage, UserMessage, AssistantMessage, SystemNote }
+    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, openuiProgram, draftRevision, StreamView, markItem, sameMessage, UserMessage, AssistantMessage, SystemNote }
     module.exports = exports
     return module.exports
   },

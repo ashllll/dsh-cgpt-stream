@@ -27,12 +27,61 @@
       return parts
     }
 
+    /* For previews only: close the containers around the last complete child.
+       Never guess a string/number, and never use repaired data for actions. */
+    function previewPrefix(source, lang) {
+      if (source.length > 65536) return ''
+      const openui = lang === 'openui'
+      const stack = []
+      let quote = ''
+      let end = 0
+      let suffix = ''
+      for (let i = 0; i < source.length; i++) {
+        const c = source[i]
+        if (quote) {
+          if (c === '\\') i++
+          else if (c === quote) quote = ''
+        } else if (c === '"' || (openui && c === "'")) quote = c
+        else if (openui && (c === '#' || (c === '/' && source[i + 1] === '/'))) {
+          while (i < source.length && source[i] !== '\n') i++
+        } else if (c === '(' || c === '[' || c === '{') {
+          if (stack.length >= 64) break
+          stack.push(c === '(' ? ')' : c === '[' ? ']' : '}')
+        } else if (c === ')' || c === ']' || c === '}') {
+          if (stack.pop() !== c) break
+          if (c === (openui ? ')' : '}') || !stack.length) {
+            end = i + 1
+            suffix = stack.slice().reverse().join('')
+          }
+        }
+      }
+      return source.slice(0, end) + suffix
+    }
+
+    const UiFence = React.memo(function UiFence({ lang, source, pending }) {
+      const data = pending ? previewPrefix(source, lang) : source
+      let items
+      let detail
+      let reason = lang === 'openui' ? 'OpenUI 内容未完整' : '组件数据不完整'
+      if (lang === 'openui') {
+        try { items = openuiProgram(data, pending).items } catch (error) {
+          if (!pending) {
+            reason = 'OpenUI 内容无法渲染'
+            detail = error.message
+          }
+        }
+      } else items = parseUiItems(data)
+      if (!items) return e('div', { className: 'cgpt-ui-pending' },
+        e('div', null, reason),
+        detail ? e('div', { className: 'cgpt-ui-note' }, detail) : null,
+        e('details', null, e('summary', null, '原始代码'), e('pre', null, source)))
+      return renderUiItems(items, source, pending ? reason : '')
+    })
+
     function MarkdownBody(props) {
       const parts = React.useMemo(() => splitUiFences(props.text), [props.text])
       return parts.map((part, index) => part.kind === 'ui'
-        ? part.lang === 'openui'
-          ? renderOpenUiFence(part.source, 'ui-' + index, part.pending)
-          : renderUiFence(part.source, 'ui-' + index)
+        ? e(UiFence, { key: 'ui-' + index, lang: part.lang, source: part.source, pending: part.pending })
         : e(HOST_MARKDOWN, {
           key: 'md-' + index,
           text: part.text,

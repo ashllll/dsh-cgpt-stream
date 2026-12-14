@@ -18,18 +18,24 @@
     function markItem(item) {
       item.live = Boolean(item.running || item.pending)
       if (item.kind === 'assistant') {
-        const usage = item.usage
-        item.sig = [item.turn, item.time, item.interrupted, item.closed, usage?.totalTokens, usage?.uncachedInputTokens, usage?.outputTokens].join(':')
         for (const part of item.parts) {
           if (part.type === 'tool') {
             const status = toolStatus(part.tool)
             if (status !== 'done' && status !== 'error') item.live = true
           }
         }
-      } else {
-        item.sig = JSON.stringify([item.kind, item.role, item.time, item.attachments, item.text, item.message, item.code, item.summary])
       }
       return item
+    }
+
+    /* Rebuilt snapshots may clone finished tools. Only compare plain results;
+       nested calls and lazy argument readers must still render on a new identity. */
+    function sameTool(a, b) {
+      if (a === b) return true
+      return a?.kind === 'tool-result' && b?.kind === a.kind && !a.subCalls?.length && !b.subCalls?.length &&
+        typeof a.argsRaw === 'string' && a.argsRaw === b.argsRaw && a.isError === b.isError &&
+        a.callTime === b.callTime && a.time === b.time && toolName(a) === toolName(b) &&
+        toolResultText(a) === toolResultText(b)
     }
 
     /* Compare actual content, not lengths or hashes. Tool payloads may be lazy;
@@ -38,11 +44,17 @@
       if (!prev || !next || prev.variant !== next.variant) return false
       const a = prev.item
       const b = next.item
-      if (!a || !b || a.live || b.live || a.key !== b.key || a.sig !== b.sig) return false
-      if (a.kind !== 'assistant') return true
+      if (!a || !b || a.live || b.live || a.key !== b.key || a.kind !== b.kind || a.time !== b.time) return false
+      if (a.kind !== 'assistant') {
+        return a.role === b.role && a.attachments === b.attachments && a.text === b.text &&
+          a.message === b.message && a.code === b.code && a.summary === b.summary
+      }
+      if (a.turn !== b.turn || a.interrupted !== b.interrupted || a.closed !== b.closed ||
+          a.usage?.totalTokens !== b.usage?.totalTokens || a.usage?.outputTokens !== b.usage?.outputTokens ||
+          a.usage?.uncachedInputTokens !== b.usage?.uncachedInputTokens) return false
       return a.parts.length === b.parts.length && a.parts.every((part, i) => {
         const other = b.parts[i]
-        return part.type === other.type && part.text === other.text && part.key === other.key && part.tool === other.tool
+        return part.type === other.type && part.text === other.text && part.key === other.key && sameTool(part.tool, other.tool)
       })
     }
 

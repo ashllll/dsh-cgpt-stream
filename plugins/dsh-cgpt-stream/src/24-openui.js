@@ -8,6 +8,11 @@
    renders through the generic card fallback below. */
 const OPENUI_PARAMS = {
   card: ['title', 'items'],
+  collapse: ['title', 'items'],
+  choices: ['label', 'options'],
+  select: ['label', 'options'],
+  input: ['label', 'placeholder'],
+  button: ['label', 'action'],
   stack: ['items'],
   row: ['items'],
   col: ['items'],
@@ -171,7 +176,7 @@ function openuiStatements(source) {
 
 /* Resolve directly into the card vocabulary. Bound expansion here, before the
    renderer: a small set of shared references can describe a very large tree. */
-function openuiProgram(source) {
+function openuiProgram(source, preview = false) {
   const statements = openuiStatements(source)
   if (!statements.has('root')) throw new Error('缺少 root 语句')
   const stack = new Set()
@@ -189,7 +194,10 @@ function openuiProgram(source) {
       stack.delete(value.name)
       return result
     }
-    if (value.kind === 'array') return value.items.map(resolve)
+    if (value.kind === 'array') {
+      const items = preview ? value.items.filter((v) => v.kind !== 'ref' || statements.has(v.name)) : value.items
+      return items.map(resolve)
+    }
     if (value.kind === 'object') return Object.fromEntries(value.entries.map(([key, item]) => [key, resolve(item)]))
 
     const name = value.name.toLowerCase()
@@ -200,8 +208,9 @@ function openuiProgram(source) {
       : known ? OPENUI_PARAMS[name] : OPENUI_PARAMS.card
     if (value.args.length > params.length) throw new Error('参数过多 ' + value.name)
     const item = { type }
+    if (!known) item.unsupported = true
     value.args.forEach((arg, i) => { item[params[i]] = resolve(arg) })
-    if (['card', 'row', 'col', 'grid'].includes(type)) {
+    if (['card', 'collapse', 'row', 'col', 'grid'].includes(type)) {
       const children = item.items ?? []
       item.items = (Array.isArray(children) ? children : [children]).map((child) =>
         typeof child === 'string' || typeof child === 'number' ? { type: 'text', content: child } : child)
@@ -214,27 +223,4 @@ function openuiProgram(source) {
   const items = Array.isArray(root) ? root : [root]
   if (!items.length || !items.every((item) => components.has(item))) throw new Error('root 必须是组件调用')
   return { items }
-}
-
-/* Mid-stream a fence is still truncated source: show a placeholder with the
-   raw program folded away, same contract as a truncated dsh-ui JSON fence. */
-function renderOpenUiFence(source, key, pending) {
-  let program = null
-  let error = ''
-  if (!pending) {
-    try { program = openuiProgram(source) } catch (reason) {
-      error = reason && reason.message ? reason.message : String(reason)
-    }
-  }
-  if (!program) {
-    return e('div', { key, className: 'cgpt-ui-pending' },
-      e('div', null, pending ? 'OpenUI 内容未完整' : 'OpenUI 内容无法渲染'),
-      error ? e('div', { className: 'cgpt-ui-note' }, error) : null,
-      e('details', null,
-        e('summary', null, '原始代码'),
-        e('pre', null, source)
-      )
-    )
-  }
-  return renderUiItems(program.items, source, key)
 }

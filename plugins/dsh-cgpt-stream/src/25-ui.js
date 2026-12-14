@@ -139,11 +139,13 @@
           e('button', {
             type: 'button',
             className: cx('cgpt-ui-tab', view === 'chart' && 'is-active'),
+            'aria-pressed': view === 'chart',
             onClick: () => setView('chart'),
           }, '图表'),
           e('button', {
             type: 'button',
             className: cx('cgpt-ui-tab', view === 'table' && 'is-active'),
+            'aria-pressed': view === 'table',
             onClick: () => setView('table'),
           }, '数据')
         )
@@ -154,12 +156,70 @@
       return e('div', { className: 'cgpt-ui-card cgpt-ui-chart' }, head, body)
     }
 
+    const DraftContext = React.createContext(null)
+
+    function UiChoices({ label, options }) {
+      const name = React.useId()
+      return e('fieldset', { className: 'cgpt-ui-choices' }, e('legend', null, label),
+        options.map((option, i) => e('label', { key: i },
+          e('input', { type: 'radio', name, value: option, 'data-cgpt-field': label }), option)))
+    }
+
+    function draftRevision(state) {
+      return state?.phase === 'plain' && state.draft === '' && state.attachmentIds?.length === 0
+        ? state.draftRev : null
+    }
+
+    function UiDraft({ content, blocked }) {
+      const host = React.useContext(DraftContext)
+      const actions = host?.inputActions
+      const rev = host?.useInput?.(draftRevision)
+      const [review, setReview] = React.useState(null)
+      const [notice, setNotice] = React.useState('')
+      const cancel = () => { setReview(null); setNotice('') }
+      const preview = (event) => {
+        const button = event.target.closest('[data-cgpt-draft]')
+        if (!button) return
+        cancel()
+        if (blocked || !actions?.captureInsertion || !actions.insertText || !host.sessionId) {
+          setNotice('卡片不完整或此会话不支持回填。')
+          return
+        }
+        if (!Number.isInteger(rev)) { setNotice('请先清空草稿和附件，并等待输入区可用。'); return }
+        const span = actions.captureInsertion()
+        if (span.draftRev !== rev) { setNotice('草稿已变化，请重试。'); return }
+        const lines = ['卡片回复：' + button.dataset.cgptDraft]
+        for (const field of event.currentTarget.querySelectorAll('[data-cgpt-field]')) {
+          if (field.type === 'radio' && !field.checked) continue
+          if (field.value.trim()) lines.push(field.dataset.cgptField + '：' + field.value)
+        }
+        const text = lines.join('\n')
+        if (text.length > 4096) { setNotice('回复超过 4096 字，请缩短后重试。'); return }
+        setReview({ text, span, actions, sessionId: host.sessionId })
+      }
+      const confirm = () => {
+        const ok = actions === review.actions && host.sessionId === review.sessionId &&
+          rev === review.span.draftRev && actions.insertText(review.text, review.span)
+        setReview(null)
+        setNotice(ok ? '已回填到输入区，尚未发送。' : '草稿或会话已变化，未写入。')
+      }
+      return e('div', { className: 'cgpt-ui', onClick: preview, onChange: cancel }, content,
+        review ? e('div', { className: 'cgpt-ui-card cgpt-ui-review', role: 'group', 'aria-label': '回填预览' },
+          e('strong', null, '回填到当前会话草稿？不会自动发送。'),
+          e('pre', null, review.text),
+          e('div', null,
+            e('button', { type: 'button', className: 'cgpt-ui-action', onClick: confirm }, '确认回填'),
+            e('button', { type: 'button', className: 'cgpt-ui-action', onClick: cancel }, '取消'))) : null,
+        e('div', { role: 'status' }, notice))
+    }
+
     function renderUiItem(item, key, depth, budget) {
       if (!item || typeof item !== 'object' || depth > 8 || budget.left <= 0) {
         budget.reason = depth > 8 || budget.left <= 0 ? '超出显示上限' : '组件数据格式不正确'
         return null
       }
       budget.left--
+      if (item.unsupported) budget.reason = '包含不支持的组件'
       const tone = uiTone(item.tone)
       switch (item.type) {
         case 'callout':
@@ -235,6 +295,36 @@
               e('span', { className: 'cgpt-ui-kv-value' }, uiText(pair && pair.value))
             )
           ))
+        case 'collapse':
+          return e('details', { key, className: 'cgpt-ui-card cgpt-ui-collapse' },
+            e('summary', null, uiText(item.title) || '展开详情'),
+            uiList(item.items, 24, budget).map((child, i) => renderUiItem(child, key + '-' + i, depth + 1, budget)))
+        case 'input':
+        case 'select':
+        case 'choices':
+        case 'button': {
+          const label = uiText(item.label).trim()
+          if (!label || label.length > 120 || (item.type === 'button' && item.action !== 'draft')) {
+            budget.reason = '不支持的操作或无效标签'
+            return null
+          }
+          if (budget.pending) return null
+          if (item.type === 'button') {
+            budget.draft = true
+            return e('button', { key, type: 'button', className: 'cgpt-ui-action', 'data-cgpt-draft': label }, label)
+          }
+          const field = { 'data-cgpt-field': label, className: 'cgpt-ui-field' }
+          if (item.type === 'input') return e('label', { key }, label,
+            e('input', { ...field, type: 'text', autoComplete: 'off', maxLength: 1024, placeholder: uiText(item.placeholder) }))
+          const options = uiList(item.options, 24, budget).map((o) => uiText(o?.label ?? o).trim())
+          if (!options.length || options.some((o) => !o || o.length > 120)) {
+            budget.reason = '选项格式不正确'
+            return null
+          }
+          if (item.type === 'choices') return e(UiChoices, { key, label, options })
+          return e('label', { key }, label, e('select', field, e('option', { value: '' }, '请选择'),
+            options.map((o, i) => e('option', { key: i, value: o }, o))))
+        }
         case 'text':
           return e('div', { key, className: 'cgpt-ui-text' }, uiText(item.content))
         case 'card':
@@ -257,22 +347,6 @@
       }
     }
 
-    /* Mid-stream a fence is still truncated JSON. Show a quiet placeholder with
-       the raw text folded away rather than flashing a half-typed code block. */
-    function renderUiFence(source, key) {
-      const items = parseUiItems(source)
-      if (!items) {
-        return e('div', { key, className: 'cgpt-ui-pending' },
-          e('div', null, '组件数据不完整'),
-          e('details', null,
-            e('summary', null, '原始数据'),
-            e('pre', null, source)
-          )
-        )
-      }
-      return renderUiItems(items, source, key)
-    }
-
     function UiOriginal({ source, reason }) {
       const [open, setOpen] = React.useState(false)
       return e('details', { className: 'cgpt-ui-pending', onToggle: (event) => setOpen(event.currentTarget.open) },
@@ -280,9 +354,11 @@
         open ? e('pre', null, source) : null)
     }
 
-    function renderUiItems(items, source, key) {
-      const budget = { left: 200, reason: '' }
+    function renderUiItems(items, source, pending) {
+      const budget = { left: 200, reason: '', pending }
       const children = uiList(items, 24, budget).map((item, i) => renderUiItem(item, 'ui-' + i, 0, budget))
-      return e('div', { key, className: 'cgpt-ui' }, children,
-        budget.reason ? e(UiOriginal, { source, reason: budget.reason }) : null)
+      const reason = pending || budget.reason
+      if (reason) children.push(e(UiOriginal, { key: 'original', source, reason }))
+      if (budget.draft) return e(UiDraft, { key: source, content: children, blocked: !!reason })
+      return e('div', { className: 'cgpt-ui', key: pending ? 'preview' : source }, children)
     }

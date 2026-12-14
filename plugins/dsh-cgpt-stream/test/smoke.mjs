@@ -317,6 +317,20 @@ assert.ok(uiClasses.includes('cgpt-ui-bar-fill'), 'chart renders bars')
 assert.ok(!uiClasses.includes('cgpt-code'), 'dsh-ui fence is not dumped as code')
 assert.ok(uiTextAll.includes('252') && uiTextAll.includes('网络') && uiTextAll.includes('读数据'))
 assert.ok(uiTextAll.includes('数据'), 'chart keeps the local data-table toggle')
+{
+  const buttons = []
+  const walk = (node) => {
+    if (node == null || typeof node !== 'object') return
+    if (Array.isArray(node)) { node.forEach(walk); return }
+    if (node.type === 'button') buttons.push(node.props)
+    if (typeof node.type === 'function') walk(node.type(node.props))
+    walk(node.children)
+  }
+  walk(renderMarkdown(uiFence({ items: [{ type: 'chart', kind: 'bars', data: [{ label: 'A', value: 1 }] }] })))
+  assert.equal(buttons.length, 2, 'chart renders two view toggles')
+  assert.ok(buttons.every((props) => props.type === 'button' && typeof props['aria-pressed'] === 'boolean'), 'view toggles are buttons exposing aria-pressed')
+  assert.deepEqual(buttons.map((props) => props['aria-pressed']), [true, false], 'the active view is pressed')
+}
 
 const partial = renderMarkdown('```dsh-ui\n{"items":[{"type":"stat","label":"总')
 assert.ok(collectClassNames(partial).join(' ').includes('cgpt-ui-pending'), 'truncated fence shows a placeholder')

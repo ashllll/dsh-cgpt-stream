@@ -236,7 +236,5 @@ function renderOpenUiFence(source, key, pending) {
       )
     )
   }
-  const budget = { left: 200 }
-  return e('div', { key, className: 'cgpt-ui' },
-    program.items.slice(0, 24).map((item, i) => renderUiItem(item, 'ui-' + i, 0, budget)))
+  return renderUiItems(program.items, source, key)
 }

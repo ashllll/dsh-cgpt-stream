@@ -7,7 +7,8 @@
       return typeof value === 'string' ? value : String(value)
     }
 
-    function uiList(value, cap) {
+    function uiList(value, cap, budget) {
+      if (budget && Array.isArray(value) && value.length > cap) budget.reason = '超出显示上限'
       return Array.isArray(value) ? value.slice(0, cap) : []
     }
 
@@ -30,16 +31,16 @@
       return null
     }
 
-    function uiTable(props) {
-      const columns = uiList(props.columns, 8).map(uiText)
-      const rows = uiList(props.rows, 60)
+    function uiTable(props, budget) {
+      const columns = uiList(props.columns, 8, budget).map(uiText)
+      const rows = uiList(props.rows, 60, budget)
       return e('div', { className: 'cgpt-ui-table-wrap' },
         e('table', { className: 'cgpt-ui-table' },
           columns.length > 0
             ? e('thead', null, e('tr', null, columns.map((cell, i) => e('th', { key: i }, cell))))
             : null,
           e('tbody', null, rows.map((row, r) => e('tr', { key: r },
-            uiList(row, 8).map((cell, c) => e('td', { key: c }, uiText(cell)))
+            uiList(row, 8, budget).map((cell, c) => e('td', { key: c }, uiText(cell)))
           )))
         )
       )
@@ -126,7 +127,7 @@
     function UiChart(props) {
       const item = props.item
       const unit = uiText(item.unit)
-      const data = uiList(item.data, 12).map((row) => ({
+      const data = props.data.map((row) => ({
         label: uiText(row && row.label),
         value: uiNumber(row && row.value, 0),
       }))
@@ -154,7 +155,10 @@
     }
 
     function renderUiItem(item, key, depth, budget) {
-      if (!item || typeof item !== 'object' || depth > 8 || budget.left <= 0) return null
+      if (!item || typeof item !== 'object' || depth > 8 || budget.left <= 0) {
+        budget.reason = depth > 8 || budget.left <= 0 ? '超出显示上限' : '组件数据格式不正确'
+        return null
+      }
       budget.left--
       const tone = uiTone(item.tone)
       switch (item.type) {
@@ -168,20 +172,20 @@
           )
         case 'stats':
           return e('div', { key, className: 'cgpt-ui-stats' },
-            uiList(item.items, 6).map((stat, i) =>
+            uiList(item.items, 6, budget).map((stat, i) =>
               renderUiItem({ ...(stat || {}), type: 'stat' }, key + '-' + i, depth + 1, budget))
           )
         case 'chart':
-          return e(UiChart, { key, item })
+          return e(UiChart, { key, item, data: uiList(item.data, 12, budget) })
         case 'table':
           return e('div', { key, className: 'cgpt-ui-card' },
             item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,
-            uiTable({ columns: item.columns, rows: item.rows })
+            uiTable(item, budget)
           )
         case 'steps':
           return e('div', { key, className: 'cgpt-ui-card' },
             item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,
-            e('ol', { className: 'cgpt-ui-steps' }, uiList(item.steps, 8).map((step, i) => {
+            e('ol', { className: 'cgpt-ui-steps' }, uiList(item.steps, 8, budget).map((step, i) => {
               const entry = step && typeof step === 'object' ? step : { title: step }
               /* steps carry done/active/todo/failed, the tone classes success/danger. */
               const stepTone = entry.state === 'done' ? 'success' : entry.state === 'failed' ? 'danger' : ''
@@ -197,7 +201,7 @@
         case 'progress':
           return e('div', { key, className: 'cgpt-ui-card' },
             item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,
-            uiList(item.items, 6).map((row, i) => {
+            uiList(item.items, 6, budget).map((row, i) => {
               const value = uiNumber(row && row.value, 0)
               /* An explicitly non-positive max is invalid input, not "unspecified": never fabricate a 100. */
               const given = uiNumber(row && row.max, NaN)
@@ -219,13 +223,13 @@
             })
           )
         case 'tags':
-          return e('div', { key, className: 'cgpt-ui-tags' }, uiList(item.items, 12).map((tag, i) => {
+          return e('div', { key, className: 'cgpt-ui-tags' }, uiList(item.items, 12, budget).map((tag, i) => {
             const entry = tag && typeof tag === 'object' ? tag : { label: tag }
             const tagTone = uiTone(entry.tone)
             return e('span', { key: i, className: cx('cgpt-ui-tag', tagTone && 'cgpt-ui-tone-' + tagTone) }, uiText(entry.label))
           }))
         case 'keyvalue':
-          return e('div', { key, className: 'cgpt-ui-card cgpt-ui-kv' }, uiList(item.pairs, 12).map((pair, i) =>
+          return e('div', { key, className: 'cgpt-ui-card cgpt-ui-kv' }, uiList(item.pairs, 12, budget).map((pair, i) =>
             e('div', { key: i, className: 'cgpt-ui-kv-row' },
               e('span', { className: 'cgpt-ui-kv-key' }, uiText(pair && pair.label)),
               e('span', { className: 'cgpt-ui-kv-value' }, uiText(pair && pair.value))
@@ -236,7 +240,7 @@
         case 'card':
           return e('div', { key, className: 'cgpt-ui-card' },
             item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,
-            uiList(item.items, 24).map((child, i) => renderUiItem(child, key + '-' + i, depth + 1, budget))
+            uiList(item.items, 24, budget).map((child, i) => renderUiItem(child, key + '-' + i, depth + 1, budget))
           )
         case 'row':
         case 'col':
@@ -244,10 +248,11 @@
           const cols = Math.min(4, Math.max(1, uiNumber(item.cols, 2)))
           const layout = item.type === 'grid' ? 'cgpt-ui-grid cgpt-ui-grid-' + cols : 'cgpt-ui-' + item.type
           return e('div', { key, className: layout },
-            uiList(item.items, 24).map((child, i) => renderUiItem(child, key + '-' + i, depth + 1, budget))
+            uiList(item.items, 24, budget).map((child, i) => renderUiItem(child, key + '-' + i, depth + 1, budget))
           )
         }
         default:
+          budget.reason = '包含不支持的组件'
           return null
       }
     }
@@ -265,8 +270,19 @@
           )
         )
       }
-      /* One budget for the whole fence: nested cards must not build an unbounded tree. */
-      const budget = { left: 200 }
-      return e('div', { key, className: 'cgpt-ui' },
-        items.slice(0, 24).map((item, i) => renderUiItem(item, 'ui-' + i, 0, budget)))
+      return renderUiItems(items, source, key)
+    }
+
+    function UiOriginal({ source, reason }) {
+      const [open, setOpen] = React.useState(false)
+      return e('details', { className: 'cgpt-ui-pending', onToggle: (event) => setOpen(event.currentTarget.open) },
+        e('summary', null, reason + ' · 查看完整原文'),
+        open ? e('pre', null, source) : null)
+    }
+
+    function renderUiItems(items, source, key) {
+      const budget = { left: 200, reason: '' }
+      const children = uiList(items, 24, budget).map((item, i) => renderUiItem(item, 'ui-' + i, 0, budget))
+      return e('div', { key, className: 'cgpt-ui' }, children,
+        budget.reason ? e(UiOriginal, { source, reason: budget.reason }) : null)
     }

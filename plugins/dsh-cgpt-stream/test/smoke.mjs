@@ -125,6 +125,22 @@ for (const separatorKind of ['turn-error', 'turn-max-tokens']) {
   assert.equal(separatedItems[0].usage.totalTokens, 15)
 }
 
+/* A same-turn terminal note must not discard an empty reply's usage. */
+for (const kind of ['turn-error', 'turn-max-tokens']) {
+  for (const turn of [1, 2, 9]) {
+    const rows = new Map([
+      ['a', node('assistant-step', { status: 'settled', turn, blocks: [] }, turn)],
+      ['n', node(kind, { turn, message: '结束' }, turn)],
+      ['t', node('turn-tail', { turn, tokenUsage: { totalTokens: turn * 11 } }, turn)],
+    ])
+    const projected = buildItems({ order: [...rows.keys()], nodes: rows })
+    assert.equal(projected.length, 2)
+    assert.equal(projected[0].turn, turn)
+    assert.equal(projected[0].closed, true)
+    assert.equal(projected[0].usage.totalTokens, turn * 11)
+  }
+}
+
 const crossTurn = new Map([
   ['cross-a', node('assistant-step', { status: 'running', turn: 1, blocks: [{ kind: 'text', text: '旧轮回答' }] }, 1)],
   ['cross-tail', node('turn-tail', { turn: 2, seq: 6, tokenUsage: { totalTokens: 99 } }, 2)],
@@ -414,5 +430,35 @@ for (const src of ['{}', '{type: "not-a-component"}', '[]', 'Missing(1, 2, 3)', 
   const text = collectText(renderMarkdown(openuiFence('root = ' + src)))
   assert.ok(text.includes('OpenUI 内容无法渲染') && text.includes('root = ' + src))
 }
+
+/* An omitted component or truncated list must always have an original-data path. */
+for (const type of ['button', 'choices', 'unknown']) {
+  const content = uiFence({ items: [{ type: 'card', items: [{ type }] }] })
+  assert.ok(collectText(renderMarkdown(content)).join('').includes('查看完整原文'))
+}
+
+for (const n of [1, 3, 9]) {
+  const columns = Array(8 + n).fill('列')
+  const rows = Array(60 + n).fill(['行'])
+  const data = Array(12 + n).fill({ label: 'A', value: 2 })
+  for (const content of [uiFence([{ type: 'table', columns }]), uiFence([{ type: 'chart', data }]),
+    openuiFence(`root = Table(["列"], ${JSON.stringify(rows)})`)]) {
+    assert.ok(collectText(renderMarkdown(content)).join('').includes('查看完整原文'))
+  }
+}
+
+for (const n of [1, 2, 4]) {
+  const leaf = 'Text("末尾")'
+  const programs = [
+    '[' + Array(24 + n).fill(leaf).join(',') + ']',
+    'Stack(['.repeat(8 + n) + leaf + '])'.repeat(8 + n),
+    'Stack([' + Array(10 + n).fill('Stack([' + Array(20).fill(leaf).join(',') + '])').join(',') + '])',
+  ]
+  for (const program of programs) {
+    const text = collectText(renderMarkdown(openuiFence('root = ' + program))).join('')
+    assert.match(text, /超出显示上限.*查看完整原文/)
+  }
+}
+assert.ok(!collectText(openuiRow).join('').includes('查看完整原文'), 'complete cards need no truncation notice')
 
 console.log('smoke: ok')

@@ -52,8 +52,8 @@
 
       let current = null
       const flush = () => {
-        /* current.tail: a turn tail landing on an empty assistant still pushes, so the row keeps the turn's usage. */
-        if (current && (current.parts.length > 0 || current.running || current.interrupted || current.tail)) items.push(current)
+        /* A later turn-tail can still close an empty row across an error or note. */
+        if (current) items.push(current)
         current = null
       }
 
@@ -175,8 +175,7 @@
       }
 
       flush()
-      for (const item of items) markItem(item)
-      return items
+      return items.filter((item) => item.kind !== 'assistant' || item.parts.length || item.running || item.interrupted || item.tail).map(markItem)
     }
 
     /** A running turn with no assistant row yet still needs a visible thinking row. */

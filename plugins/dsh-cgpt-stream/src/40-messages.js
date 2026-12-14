@@ -1,10 +1,10 @@
     function CopyAction(props) {
       const text = typeof props.text === 'string' ? props.text : ''
-      const [copied, copy] = useCopy()
+      const { copied, onCopy } = HOST_UI.useClipboardCopy(text)
       return e('button', {
         type: 'button',
         className: cx('cgpt-copy', props.className),
-        onClick: () => copy(text),
+        onClick: onCopy,
         disabled: !text,
         title: props.title || '复制',
       }, copied ? '已复制' : (props.label || '复制'))
@@ -13,6 +13,60 @@
     function Avatar(props) {
       const user = props.role === 'user'
       return e('div', { className: cx('cgpt-avatar', user && 'cgpt-avatar-user') }, user ? '你' : 'AI')
+    }
+
+    /** FNV-1a: a content fingerprint for the memo, so an equal-length rewrite never slips through. */
+    function fingerprint(text) {
+      let hash = 0x811c9dc5
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i)
+        hash = Math.imul(hash, 0x01000193)
+      }
+      return hash >>> 0
+    }
+
+    function markItem(item) {
+      let live = false
+      let sig = ''
+      if (item.kind === 'user') {
+        sig = 'u:' + (item.text ? item.text.length : 0) + ':' + (item.attachments || 0) + ':' + String(item.time)
+      } else if (item.kind === 'assistant') {
+        live = Boolean(item.running || item.pending)
+        sig = 'a:' + String(item.turn) + ':' + String(item.time) + ':' + (item.running ? 1 : 0) + (item.interrupted ? 1 : 0) + (item.closed ? 1 : 0) + (item.pending ? 1 : 0) + ':' + item.parts.length
+        const usage = item.usage
+        if (usage) sig += ':u' + (usage.totalTokens || 0) + '/' + (usage.uncachedInputTokens || 0)
+        for (const part of item.parts) {
+          if (part.type === 'tool') {
+            const tool = part.tool
+            const status = toolStatus(tool)
+            if (status !== 'done' && status !== 'error') live = true
+            const content = tool && 'kind' in tool && Array.isArray(tool.content) ? tool.content.length : 0
+            const subs = tool && Array.isArray(tool.subCalls) ? tool.subCalls.length : 0
+            sig += '|t' + status + content + 's' + subs
+          } else {
+            sig += '|' + part.type + (part.text ? part.text.length + ':' + fingerprint(part.text) : 0)
+          }
+        }
+      } else {
+        /* Notes are rare, so their short fields go in whole: an equal-length
+           rewrite (3/10 -> 4/10) used to compare equal and freeze the row. */
+        sig = 'n:' + (item.text || '') + '|' + (item.message || '') + '|' + (item.code || '') + '|' + (item.summary ? item.summary.length : 0)
+      }
+      item.sig = sig
+      item.live = live
+      return item
+    }
+
+    /** React.memo comparator for one row: only a live row or a new fingerprint re-renders. */
+    function sameMessage(prev, next) {
+      if (prev === next) return true
+      if (!prev || !next) return false
+      if (prev.variant !== next.variant) return false
+      const a = prev.item
+      const b = next.item
+      if (!a || !b) return a === b
+      if (b.live) return false
+      return a.key === b.key && a.sig === b.sig
     }
 
     function UserMessage(props) {
@@ -49,7 +103,7 @@
           e('span', { className: 'cgpt-reason-count' }, fmtCount(text.length) + ' 字'),
           e('span', { className: cx('cgpt-reason-chevron', open && 'is-open') }, '›')
         ),
-        open ? e('div', { className: 'cgpt-reason-body' }, e(Markdown, { text })) : null
+        open ? e('div', { className: 'cgpt-reason-body' }, e(Markdown, { text, streaming: props.streaming })) : null
       )
     }
 
@@ -91,7 +145,7 @@
           body.push(e(ReasoningBlock, { key: 'r' + index, text: part.text, streaming: streaming && index === item.parts.length - 1 }))
         } else if (part.type === 'text') {
           body.push(e('div', { key: 't' + index, className: 'cgpt-prose' },
-            e(Markdown, { text: part.text }),
+            e(Markdown, { text: part.text, streaming: streaming && index === lastText }),
             streaming && index === lastText ? e('span', { className: 'cgpt-cursor', 'aria-hidden': 'true' }) : null
           ))
         } else if (part.type === 'tool') {
@@ -99,7 +153,9 @@
         }
       })
 
-      if (body.length === 0) body.push(e(ThinkingRow, { key: 'thinking', label: item.pending ? '思考中' : '正在生成' }))
+      /* A closed empty turn (tail-only) shows its chip and usage instead of a spinner. */
+      if (isPending) body.push(e(ThinkingRow, { key: 'thinking', label: '思考中' }))
+      else if (body.length === 0 && !item.closed) body.push(e(ThinkingRow, { key: 'thinking', label: '正在生成' }))
 
       return e('article', { className: cx('cgpt-msg', 'cgpt-msg-assistant', 'cgpt-msg-' + variant) },
         variant === 'C' ? e(Avatar, { role: 'assistant' }) : null,
@@ -142,3 +198,9 @@
       }
       return e('div', { className: 'cgpt-system' }, e('span', null, item.text))
     }
+
+    /* Settled rows keep their DOM: a 300-turn thread must not re-render 300
+       message subtrees for one streamed token. */
+    const MemoUserMessage = React.memo(UserMessage, sameMessage)
+    const MemoAssistantMessage = React.memo(AssistantMessage, sameMessage)
+    const MemoSystemNote = React.memo(SystemNote, sameMessage)

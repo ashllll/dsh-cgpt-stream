@@ -52,7 +52,8 @@
 
       let current = null
       const flush = () => {
-        if (current && (current.parts.length > 0 || current.running || current.interrupted)) items.push(current)
+        /* current.tail: a turn tail landing on an empty assistant still pushes, so the row keeps the turn's usage. */
+        if (current && (current.parts.length > 0 || current.running || current.interrupted || current.tail)) items.push(current)
         current = null
       }
 
@@ -113,12 +114,21 @@
         }
 
         if (node.kind === 'turn-tail') {
-          if (current && current.turn === data.turn) {
-            current.tail = data
-            current.usage = data.tokenUsage || null
-            current.running = false
-            current.closed = true
-            flush()
+          let target = current && current.turn === data.turn ? current : null
+          if (!target) {
+            for (let index = items.length - 1; index >= 0; index--) {
+              if (items[index].kind === 'assistant' && items[index].turn === data.turn) {
+                target = items[index]
+                break
+              }
+            }
+          }
+          if (target) {
+            target.tail = data
+            target.usage = data.tokenUsage || null
+            target.running = false
+            target.closed = true
+            if (target === current) flush()
           }
           continue
         }
@@ -154,12 +164,18 @@
 
         if (node.kind === 'model-retry') {
           flush()
-          items.push({ kind: 'note', key: 'note-' + key, text: '模型请求重试中…' })
+          const state = data.current && data.current.retryState
+          const location = node.location
+          const closed = Boolean(location && ((location.step && location.step.status === 'closed') || (location.turn && location.turn.status === 'closed')))
+          const active = !closed && (state === 'scheduled' || state === 'started')
+          const label = active ? '模型请求重试中…' : state === 'cancelled' || (closed && state === 'scheduled') ? '模型请求重试已取消' : '模型请求已重试'
+          items.push({ kind: 'note', key: 'note-' + key, text: label })
           continue
         }
       }
 
       flush()
+      for (const item of items) markItem(item)
       return items
     }
 
@@ -172,9 +188,21 @@
       let location = null
       try { location = timeline.turns && typeof timeline.turns.get === 'function' ? timeline.turns.get(latest) : null } catch (error) { location = null }
       if (!location || location.status === 'closed') return items
-      const last = items[items.length - 1]
-      if (last && last.kind === 'assistant' && last.turn === latest) return items
-      items.push({
+      let assistant = null
+      for (let index = items.length - 1; index >= 0; index--) {
+        if (items[index].kind === 'assistant' && items[index].turn === latest) {
+          assistant = items[index]
+          break
+        }
+      }
+      if (assistant) {
+        if (!assistant.closed && !assistant.running && !assistant.interrupted) {
+          assistant.pending = true
+          markItem(assistant)
+        }
+        return items
+      }
+      const placeholder = {
         kind: 'assistant',
         key: 'pending-' + String(latest),
         turn: latest,
@@ -188,7 +216,8 @@
         tail: null,
         usage: null,
         attachments: 0,
-      })
+      }
+      items.push(markItem(placeholder))
       return items
     }
 

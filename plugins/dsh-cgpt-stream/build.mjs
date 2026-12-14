@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
-const parts = ['00-head.js', '10-data.js', '20-markdown.js', '30-tools.js', '40-messages.js', '50-view.js']
+const parts = ['00-head.js', '10-data.js', '20-markdown.js', '25-ui.js', '30-tools.js', '40-messages.js', '50-view.js']
 const chunks = []
 for (const part of parts) chunks.push(await readFile(new URL(`./src/${part}`, import.meta.url), 'utf8'))
 const css = await readFile(new URL('./src/styles.css', import.meta.url), 'utf8')

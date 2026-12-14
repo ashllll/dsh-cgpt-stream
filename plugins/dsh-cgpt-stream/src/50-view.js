@@ -190,9 +190,9 @@
 
       const children = []
       for (const item of items) {
-        if (item.kind === 'user') children.push(e(UserMessage, { key: item.key, item, variant }))
-        else if (item.kind === 'assistant') children.push(e(AssistantMessage, { key: item.key, item, variant }))
-        else children.push(e(SystemNote, { key: item.key, item }))
+        if (item.kind === 'user') children.push(e(MemoUserMessage, { key: item.key, item, variant }))
+        else if (item.kind === 'assistant') children.push(e(MemoAssistantMessage, { key: item.key, item, variant }))
+        else children.push(e(MemoSystemNote, { key: item.key, item }))
       }
 
       return e('div', { className: cx('cgpt-root', 'cgpt-v-' + variant), ref: rootRef },
@@ -248,7 +248,7 @@
 
     exports.apply = apply
     exports.inject = ['slots']
-    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks, StreamView }
+    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, StreamView, markItem, sameMessage, UserMessage, AssistantMessage, SystemNote }
     module.exports = exports
     return module.exports
   },

@@ -7,7 +7,7 @@ window.__ModuleLoader__.load({
 
     const React = require('react')
     const e = React.createElement
-    const CSS = "/* dsh-cgpt-stream — prototype transcript view. All rules are namespaced. */\n\n.cgpt-root {\n  --cgpt-accent: #10a37f;\n  --cgpt-max: 748px;\n  --cgpt-fg: var(--dsw-alias-label-primary, #1f2328);\n  --cgpt-fg-2: var(--dsw-alias-label-secondary, #5c6470);\n  --cgpt-fg-3: var(--dsw-alias-label-tertiary, #8b929c);\n  --cgpt-surface: var(--dsw-alias-bg-layer-1, #ffffff);\n  --cgpt-surface-2: var(--dsw-alias-bg-layer-2, #f7f8fa);\n  --cgpt-surface-3: var(--dsw-alias-bg-layer-3, #eef0f3);\n  --cgpt-border: var(--dsw-alias-border-l2, rgba(16, 24, 40, 0.12));\n  --cgpt-border-strong: var(--dsw-alias-border-l3, rgba(16, 24, 40, 0.2));\n  --cgpt-code-bg: var(--dsw-alias-markdown-code-block, #f6f8fa);\n  --cgpt-inline-bg: var(--dsw-alias-markdown-inline-code, rgba(16, 24, 40, 0.06));\n  --cgpt-bubble: var(--dsw-specific-bubble, #f1f3f5);\n  --cgpt-link: var(--dsw-alias-link, #0b6bcb);\n  --cgpt-danger: #d1242f;\n  --cgpt-done: var(--dsw-alias-state-done-primary, #1a7f37);\n  --cgpt-font: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif);\n  --cgpt-mono: var(--ds-font-family-code, var(--dsh-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));\n  display: flex;\n  flex: 0 0 auto;\n  flex-direction: column;\n  width: 100%;\n  box-sizing: border-box;\n  padding: 0 24px 40px;\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-font);\n  font-size: 15px;\n  line-height: 1.6;\n  text-align: left;\n}\n\nbody[data-ds-dark-theme] .cgpt-root {\n  --cgpt-accent: #19c37d;\n  --cgpt-danger: #ff7b72;\n  --cgpt-done: #56d364;\n}\n\n.cgpt-v-B {\n  --cgpt-accent: #1a7f37;\n  --cgpt-max: 900px;\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n}\n\nbody[data-ds-dark-theme] .cgpt-v-B {\n  --cgpt-accent: #56d364;\n}\n\n.cgpt-v-C {\n  --cgpt-accent: var(--dsw-alias-brand-primary, #4f6bed);\n  --cgpt-max: 820px;\n}\n\n.cgpt-root *,\n.cgpt-root *::before,\n.cgpt-root *::after {\n  box-sizing: border-box;\n}\n\n.cgpt-root button {\n  font: inherit;\n  color: inherit;\n}\n\n.cgpt-root :focus-visible {\n  outline: 2px solid var(--cgpt-accent);\n  outline-offset: 2px;\n}\n\n/* Prototype banner ------------------------------------------------------- */\n\n.cgpt-proto {\n  position: sticky;\n  top: 0;\n  z-index: 30;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  max-width: var(--cgpt-max);\n  margin: 0 auto;\n  padding: 10px 2px;\n  background: var(--dsw-alias-bg-base, #ffffff);\n  background: color-mix(in srgb, var(--dsw-alias-bg-base, #ffffff) 90%, transparent);\n  border-bottom: 1px solid var(--cgpt-border);\n  backdrop-filter: blur(10px);\n  font-size: 12px;\n  line-height: 1.2;\n  font-family: var(--cgpt-font);\n}\n\n.cgpt-proto-brand {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  color: var(--cgpt-fg-2);\n}\n\n.cgpt-proto-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cgpt-accent) 18%, transparent);\n  flex: none;\n}\n\n.cgpt-proto-name {\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  color: var(--cgpt-fg);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.cgpt-proto-badge {\n  flex: none;\n  padding: 1px 6px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  color: var(--cgpt-fg-3);\n  font-size: 10px;\n  letter-spacing: 0.04em;\n}\n\n.cgpt-proto-switch {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  margin-left: auto;\n  padding: 2px;\n  background: var(--cgpt-surface-2);\n  border: 1px solid var(--cgpt-border);\n  border-radius: 9px;\n}\n\n.cgpt-proto-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 4px 9px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  cursor: pointer;\n  white-space: nowrap;\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n}\n\n.cgpt-proto-btn b {\n  font-family: var(--cgpt-mono);\n  font-weight: 600;\n  font-size: 10.5px;\n  opacity: 0.8;\n}\n\n.cgpt-proto-btn:hover {\n  color: var(--cgpt-fg);\n  background: var(--dsw-alias-interactive-bg-hover, rgba(16, 24, 40, 0.06));\n}\n\n.cgpt-proto-btn.is-active {\n  color: var(--cgpt-fg);\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);\n}\n\n.cgpt-proto-btn.is-active b {\n  color: var(--cgpt-accent);\n  opacity: 1;\n}\n\n.cgpt-proto-meta {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n/* Stage and thread ------------------------------------------------------- */\n\n.cgpt-stage {\n  width: 100%;\n  max-width: var(--cgpt-max);\n  margin: 0 auto;\n  padding-top: 24px;\n}\n\n.cgpt-thread {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n}\n\n.cgpt-msg {\n  position: relative;\n  margin: 0 0 30px;\n}\n\n.cgpt-msg-main {\n  min-width: 0;\n}\n\n.cgpt-msg-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 20px;\n  margin-top: 6px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  line-height: 1.3;\n}\n\n.cgpt-msg-time {\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-msg-turn {\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-live-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  color: var(--cgpt-accent);\n}\n\n.cgpt-live-label i {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-copy {\n  padding: 2px 6px;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  cursor: pointer;\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  line-height: 1.4;\n}\n\n.cgpt-copy:hover {\n  color: var(--cgpt-fg);\n  border-color: var(--cgpt-border);\n  background: var(--cgpt-surface);\n}\n\n.cgpt-copy:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n\n/* User rows -------------------------------------------------------------- */\n\n.cgpt-msg-user {\n  display: flex;\n  justify-content: flex-end;\n}\n\n.cgpt-msg-user .cgpt-msg-main {\n  max-width: 86%;\n}\n\n.cgpt-user-bubble {\n  padding: 10px 16px;\n  border-radius: 20px;\n  background: var(--cgpt-bubble);\n  color: var(--cgpt-fg);\n}\n\n.cgpt-user-text {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font-size: 15px;\n  line-height: 1.65;\n}\n\n.cgpt-msg-user .cgpt-msg-foot {\n  justify-content: flex-end;\n  padding-right: 4px;\n  opacity: 0;\n  transition: opacity 120ms ease;\n}\n\n.cgpt-msg-user:hover .cgpt-msg-foot,\n.cgpt-msg-user:focus-within .cgpt-msg-foot {\n  opacity: 1;\n}\n\n.cgpt-steering-tag {\n  display: inline-block;\n  margin-bottom: 4px;\n  padding: 0 6px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 5px;\n  color: var(--cgpt-fg-3);\n  font-size: 10.5px;\n  line-height: 1.6;\n}\n\n.cgpt-attach {\n  margin-top: 6px;\n  color: var(--cgpt-fg-3);\n  font-size: 11.5px;\n}\n\n/* Assistant rows --------------------------------------------------------- */\n\n.cgpt-msg-assistant .cgpt-msg-main {\n  width: 100%;\n}\n\n.cgpt-msg-body {\n  min-width: 0;\n}\n\n.cgpt-msg-assistant .cgpt-msg-foot {\n  opacity: 0;\n  transition: opacity 120ms ease;\n}\n\n.cgpt-msg-assistant:hover .cgpt-msg-foot,\n.cgpt-msg-assistant:focus-within .cgpt-msg-foot {\n  opacity: 1;\n}\n\n.cgpt-msg-foot .cgpt-usage {\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-interrupted {\n  margin-top: 8px;\n  color: var(--cgpt-fg-3);\n  font-size: 12px;\n  font-style: italic;\n}\n\n/* Prose / markdown ------------------------------------------------------- */\n\n.cgpt-prose {\n  font-size: 15.5px;\n  line-height: 1.75;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-md > *:first-child {\n  margin-top: 0;\n}\n\n.cgpt-md > *:last-child {\n  margin-bottom: 0;\n}\n\n.cgpt-p {\n  margin: 0.72em 0;\n}\n\n.cgpt-h {\n  margin: 1.25em 0 0.5em;\n  font-weight: 650;\n  line-height: 1.35;\n  letter-spacing: -0.01em;\n}\n\n.cgpt-h1 { font-size: 1.5em; }\n.cgpt-h2 { font-size: 1.28em; }\n.cgpt-h3 { font-size: 1.12em; }\n.cgpt-h4 { font-size: 1em; }\n.cgpt-h5 { font-size: 0.94em; color: var(--cgpt-fg-2); }\n.cgpt-h6 { font-size: 0.88em; color: var(--cgpt-fg-2); }\n\n.cgpt-md strong {\n  font-weight: 650;\n}\n\n.cgpt-md a {\n  color: var(--cgpt-link);\n  text-decoration: underline;\n  text-underline-offset: 2px;\n}\n\n.cgpt-md del {\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-inline-code {\n  padding: 0.14em 0.36em;\n  border-radius: 5px;\n  background: var(--cgpt-inline-bg);\n  font-family: var(--cgpt-mono);\n  font-size: 0.88em;\n}\n\n.cgpt-list {\n  margin: 0.65em 0;\n  padding-left: 1.45em;\n}\n\n.cgpt-list li {\n  margin: 0.3em 0;\n  padding-left: 0.1em;\n}\n\n.cgpt-quote {\n  margin: 0.8em 0;\n  padding: 0.1em 0 0.1em 14px;\n  border-left: 3px solid var(--cgpt-border-strong);\n  color: var(--cgpt-fg-2);\n}\n\n.cgpt-quote p {\n  margin: 0.35em 0;\n}\n\n.cgpt-hr {\n  margin: 1.2em 0;\n  border: 0;\n  border-top: 1px solid var(--cgpt-border);\n}\n\n.cgpt-table-wrap {\n  margin: 0.9em 0;\n  overflow-x: auto;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n}\n\n.cgpt-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 13.5px;\n  line-height: 1.5;\n}\n\n.cgpt-table th,\n.cgpt-table td {\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--cgpt-border);\n  text-align: left;\n  vertical-align: top;\n}\n\n.cgpt-table th {\n  background: var(--cgpt-surface-2);\n  font-weight: 600;\n  white-space: nowrap;\n}\n\n.cgpt-table tr:last-child td {\n  border-bottom: 0;\n}\n\n/* Code blocks ------------------------------------------------------------ */\n\n.cgpt-code {\n  margin: 0.9em 0;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 11px;\n  background: var(--cgpt-code-bg);\n  overflow: hidden;\n}\n\n.cgpt-code-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 5px 10px;\n  border-bottom: 1px solid var(--cgpt-border);\n  background: color-mix(in srgb, var(--cgpt-surface-2) 55%, transparent);\n}\n\n.cgpt-code-lang {\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  text-transform: lowercase;\n}\n\n.cgpt-code-copy {\n  padding: 1px 7px;\n  border: 1px solid transparent;\n  border-radius: 5px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  cursor: pointer;\n}\n\n.cgpt-code-copy:hover {\n  color: var(--cgpt-fg);\n  border-color: var(--cgpt-border);\n  background: var(--cgpt-surface);\n}\n\n.cgpt-code-pre {\n  margin: 0;\n  padding: 12px 14px;\n  overflow-x: auto;\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-mono);\n  font-size: 12.5px;\n  line-height: 1.6;\n  tab-size: 2;\n}\n\n/* Reasoning -------------------------------------------------------------- */\n\n.cgpt-reason {\n  margin: 0 0 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--cgpt-surface-2) 62%, transparent);\n  overflow: hidden;\n}\n\n.cgpt-reason-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 7px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-2);\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-reason-head:hover {\n  color: var(--cgpt-fg);\n}\n\n.cgpt-reason-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n  flex: none;\n}\n\n.cgpt-reason-dot.is-live {\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-reason-count {\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-reason-chevron {\n  color: var(--cgpt-fg-3);\n  transition: transform 120ms ease;\n}\n\n.cgpt-reason-chevron.is-open {\n  transform: rotate(90deg);\n}\n\n.cgpt-reason-body {\n  padding: 2px 12px 10px 24px;\n  border-top: 1px solid var(--cgpt-border);\n  color: var(--cgpt-fg-2);\n  font-size: 13px;\n  line-height: 1.65;\n}\n\n/* Tool calls ------------------------------------------------------------- */\n\n.cgpt-tool {\n  margin: 10px 0;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n  background: var(--cgpt-surface);\n  overflow: hidden;\n}\n\n.cgpt-tool-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-tool-head:hover {\n  background: color-mix(in srgb, var(--cgpt-surface-2) 60%, transparent);\n}\n\n.cgpt-tool-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n  flex: none;\n}\n\n.cgpt-tool-running .cgpt-tool-dot,\n.cgpt-tool-preparing .cgpt-tool-dot {\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-tool-done .cgpt-tool-dot {\n  background: var(--cgpt-done);\n}\n\n.cgpt-tool-error .cgpt-tool-dot {\n  background: var(--cgpt-danger);\n}\n\n.cgpt-tool-name {\n  flex: none;\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n.cgpt-tool-arg {\n  min-width: 0;\n  overflow: hidden;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 11px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.cgpt-tool-state {\n  flex: none;\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-size: 10.5px;\n}\n\n.cgpt-tool-error .cgpt-tool-state {\n  color: var(--cgpt-danger);\n}\n\n.cgpt-tool-time {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10px;\n}\n\n.cgpt-tool-chevron {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  transition: transform 120ms ease;\n}\n\n.cgpt-tool-chevron.is-open {\n  transform: rotate(90deg);\n}\n\n.cgpt-tool-body {\n  padding: 8px 10px 10px;\n  border-top: 1px solid var(--cgpt-border);\n}\n\n.cgpt-tool-section + .cgpt-tool-section {\n  margin-top: 8px;\n}\n\n.cgpt-tool-label-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.cgpt-tool-label {\n  margin-bottom: 3px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n}\n\n.cgpt-link-btn {\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  cursor: pointer;\n}\n\n.cgpt-link-btn:hover {\n  color: var(--cgpt-fg);\n}\n\n.cgpt-tool-pre {\n  max-height: 280px;\n  margin: 0;\n  padding: 8px 10px;\n  overflow: auto;\n  border-radius: 7px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  line-height: 1.55;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-tool-pre-error {\n  color: var(--cgpt-danger);\n  background: color-mix(in srgb, var(--cgpt-danger) 7%, var(--cgpt-surface));\n}\n\n.cgpt-tool-subs {\n  margin-top: 8px;\n  padding-left: 10px;\n  border-left: 1px solid var(--cgpt-border);\n}\n\n.cgpt-tool-nested {\n  margin: 6px 0;\n  background: var(--cgpt-surface-2);\n}\n\n/* Thinking and cursor ---------------------------------------------------- */\n\n.cgpt-thinking {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 0;\n  color: var(--cgpt-fg-3);\n  font-size: 13px;\n}\n\n.cgpt-thinking-dots {\n  display: inline-flex;\n  gap: 3px;\n}\n\n.cgpt-thinking-dots i {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  animation: cgpt-bounce 1.1s ease-in-out infinite;\n}\n\n.cgpt-thinking-dots i:nth-child(2) { animation-delay: 0.15s; }\n.cgpt-thinking-dots i:nth-child(3) { animation-delay: 0.3s; }\n\n.cgpt-cursor {\n  display: inline-block;\n  width: 7px;\n  height: 1.05em;\n  margin-left: 3px;\n  border-radius: 1px;\n  background: var(--cgpt-accent);\n  vertical-align: -0.16em;\n  animation: cgpt-blink 1s step-end infinite;\n}\n\n/* System rows ------------------------------------------------------------ */\n\n.cgpt-system {\n  margin: 0 auto 24px;\n  padding: 7px 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 8px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-3);\n  font-size: 12px;\n  text-align: center;\n}\n\n.cgpt-system-error {\n  width: 100%;\n  padding: 12px 14px;\n  border-color: color-mix(in srgb, var(--cgpt-danger) 40%, var(--cgpt-border));\n  background: color-mix(in srgb, var(--cgpt-danger) 6%, var(--cgpt-surface));\n  color: var(--cgpt-fg);\n  text-align: left;\n}\n\n.cgpt-system-title {\n  margin-bottom: 3px;\n  color: var(--cgpt-danger);\n  font-weight: 600;\n}\n\n.cgpt-system-text {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-system-code {\n  margin-top: 4px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-system-compaction {\n  display: block;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-system-summary {\n  max-height: 260px;\n  margin: 8px 0 0;\n  overflow: auto;\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  white-space: pre-wrap;\n}\n\n/* Empty states ----------------------------------------------------------- */\n\n.cgpt-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  min-height: 46vh;\n  padding: 32px 12px;\n  text-align: center;\n}\n\n.cgpt-empty-mark {\n  display: grid;\n  place-items: center;\n  width: 46px;\n  height: 46px;\n  margin-bottom: 18px;\n  border-radius: 50%;\n  background: var(--cgpt-fg);\n  color: var(--dsw-alias-bg-base, #ffffff);\n  font-size: 15px;\n  font-weight: 650;\n  letter-spacing: 0.02em;\n}\n\n.cgpt-empty-title {\n  margin: 0 0 8px;\n  color: var(--cgpt-fg);\n  font-size: 26px;\n  font-weight: 500;\n  letter-spacing: -0.02em;\n}\n\n.cgpt-empty-text {\n  max-width: 420px;\n  margin: 0;\n  color: var(--cgpt-fg-3);\n  font-size: 13.5px;\n  line-height: 1.65;\n}\n\n.cgpt-empty-B {\n  align-items: flex-start;\n  justify-content: flex-start;\n  padding-top: 8vh;\n  color: var(--cgpt-fg-2);\n  text-align: left;\n  font-family: var(--cgpt-mono);\n  font-size: 13px;\n  gap: 6px;\n}\n\n.cgpt-empty-line {\n  line-height: 1.7;\n}\n\n.cgpt-empty-prompt {\n  color: var(--cgpt-accent);\n}\n\n.cgpt-empty-dim {\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-empty-C {\n  align-items: stretch;\n  justify-content: flex-start;\n  padding-top: 5vh;\n  text-align: left;\n}\n\n.cgpt-empty-card {\n  width: 100%;\n  padding: 28px 30px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 16px;\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.cgpt-empty-kicker {\n  margin-bottom: 12px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  letter-spacing: 0.12em;\n}\n\n.cgpt-empty-C .cgpt-empty-title {\n  font-size: 24px;\n}\n\n.cgpt-empty-C .cgpt-empty-text {\n  max-width: 520px;\n}\n\n.cgpt-empty-tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 18px;\n}\n\n/* Chips ------------------------------------------------------------------ */\n\n.cgpt-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 1px 7px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  line-height: 1.6;\n  white-space: nowrap;\n}\n\n.cgpt-chip.is-live {\n  color: var(--cgpt-accent);\n  border-color: color-mix(in srgb, var(--cgpt-accent) 34%, var(--cgpt-border));\n}\n\n.cgpt-chip.is-warn {\n  color: var(--cgpt-danger);\n}\n\n/* Variant B: terminal ---------------------------------------------------- */\n\n.cgpt-v-B .cgpt-stage {\n  padding-top: 18px;\n}\n\n.cgpt-v-B .cgpt-thread {\n  position: relative;\n  padding-left: 22px;\n}\n\n.cgpt-v-B .cgpt-thread::before {\n  content: \"\";\n  position: absolute;\n  top: 4px;\n  bottom: 0;\n  left: 4px;\n  width: 1px;\n  background: var(--cgpt-border);\n}\n\n.cgpt-v-B .cgpt-msg {\n  margin-bottom: 20px;\n}\n\n.cgpt-v-B .cgpt-msg-user {\n  justify-content: flex-start;\n}\n\n.cgpt-v-B .cgpt-msg-user .cgpt-msg-main {\n  max-width: 100%;\n}\n\n.cgpt-v-B .cgpt-user-bubble {\n  padding: 0;\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-user-text {\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n}\n\n.cgpt-v-B .cgpt-user-text::before {\n  content: \"› \";\n  color: var(--cgpt-accent);\n}\n\n.cgpt-v-B .cgpt-msg::before {\n  content: \"\";\n  position: absolute;\n  top: 8px;\n  left: -22px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n}\n\n.cgpt-v-B .cgpt-msg-user::before {\n  background: var(--cgpt-surface);\n  border: 1px solid var(--cgpt-border-strong);\n}\n\n.cgpt-v-B .cgpt-msg-assistant::before {\n  background: var(--cgpt-accent);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cgpt-accent) 14%, transparent);\n}\n\n.cgpt-v-B .cgpt-prose {\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n  line-height: 1.7;\n}\n\n.cgpt-v-B .cgpt-terminal-prefix {\n  position: absolute;\n  left: -22px;\n  top: 26px;\n  color: var(--cgpt-accent);\n  font-family: var(--cgpt-mono);\n  font-size: 13px;\n}\n\n.cgpt-v-B .cgpt-msg-assistant > .cgpt-msg-main {\n  padding-top: 2px;\n}\n\n.cgpt-v-B .cgpt-msg-foot {\n  opacity: 1;\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-v-B .cgpt-copy,\n.cgpt-v-B .cgpt-proto,\n.cgpt-v-B .cgpt-reason,\n.cgpt-v-B .cgpt-tool-head,\n.cgpt-v-B .cgpt-system {\n  font-family: var(--cgpt-mono);\n}\n\n.cgpt-v-B .cgpt-tool {\n  border-radius: 0;\n  border-width: 1px;\n  border-color: var(--cgpt-border);\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-tool-head:hover {\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-B .cgpt-tool-pre {\n  border-radius: 0;\n}\n\n.cgpt-v-B .cgpt-reason {\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-code {\n  border-radius: 0;\n}\n\n.cgpt-v-B .cgpt-table-wrap {\n  border-radius: 0;\n}\n\n.cgpt-v-B .cgpt-empty {\n  font-family: var(--cgpt-mono);\n}\n\n.cgpt-v-B .cgpt-empty-title {\n  font-family: var(--cgpt-mono);\n}\n\n/* Variant C: workspace cards -------------------------------------------- */\n\n.cgpt-v-C .cgpt-stage {\n  padding-top: 20px;\n}\n\n.cgpt-v-C .cgpt-msg {\n  display: flex;\n  gap: 12px;\n  padding: 16px 18px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 14px;\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.cgpt-v-C .cgpt-msg-user {\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-C .cgpt-msg + .cgpt-msg {\n  margin-top: -14px;\n}\n\n.cgpt-v-C .cgpt-msg-user .cgpt-msg-main {\n  max-width: 100%;\n}\n\n.cgpt-v-C .cgpt-user-bubble {\n  padding: 0;\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-C .cgpt-user-text {\n  font-size: 14.5px;\n}\n\n.cgpt-v-C .cgpt-avatar {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  margin-top: 2px;\n  border-radius: 8px;\n  background: var(--cgpt-surface-3);\n  color: var(--cgpt-fg-2);\n  font-size: 10.5px;\n  font-weight: 650;\n  letter-spacing: 0.02em;\n}\n\n.cgpt-v-C .cgpt-avatar-user {\n  background: var(--cgpt-fg);\n  color: var(--dsw-alias-bg-base, #ffffff);\n}\n\n.cgpt-v-C .cgpt-msg-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin-bottom: 7px;\n  color: var(--cgpt-fg-3);\n  font-size: 11.5px;\n}\n\n.cgpt-v-C .cgpt-msg-author {\n  color: var(--cgpt-fg);\n  font-weight: 600;\n}\n\n.cgpt-v-C .cgpt-msg-foot {\n  padding-top: 8px;\n  border-top: 1px solid var(--cgpt-border);\n  opacity: 1;\n}\n\n.cgpt-v-C .cgpt-msg-user .cgpt-msg-foot {\n  justify-content: flex-start;\n  padding-left: 0;\n  border-top: 1px solid var(--cgpt-border);\n  opacity: 1;\n}\n\n.cgpt-v-C .cgpt-prose {\n  font-size: 14.5px;\n  line-height: 1.7;\n}\n\n.cgpt-v-C .cgpt-tool {\n  border-radius: 8px;\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-C .cgpt-reason {\n  background: var(--cgpt-surface-2);\n}\n\n/* Jump button ------------------------------------------------------------ */\n\n.cgpt-jump {\n  position: sticky;\n  bottom: 12px;\n  z-index: 20;\n  display: flex;\n  justify-content: center;\n  margin-top: -38px;\n  pointer-events: none;\n}\n\n.cgpt-jump-btn {\n  padding: 6px 13px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  background: var(--cgpt-surface);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  cursor: pointer;\n  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12);\n  pointer-events: auto;\n}\n\n.cgpt-jump-btn:hover {\n  color: var(--cgpt-fg);\n  border-color: var(--cgpt-border-strong);\n}\n\n/* Crash card ------------------------------------------------------------- */\n\n.cgpt-crash {\n  width: min(720px, 100%);\n  margin: 24px auto;\n  padding: 16px;\n  border: 1px solid color-mix(in srgb, var(--cgpt-danger) 40%, var(--cgpt-border));\n  border-radius: 12px;\n  background: var(--cgpt-surface);\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-font);\n}\n\n.cgpt-crash-title {\n  margin-bottom: 8px;\n  color: var(--cgpt-danger);\n  font-weight: 600;\n}\n\n.cgpt-crash-text {\n  max-height: 220px;\n  margin: 0 0 10px;\n  overflow: auto;\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  white-space: pre-wrap;\n}\n\n.cgpt-crash-btn {\n  padding: 5px 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 7px;\n  background: var(--cgpt-surface-2);\n  cursor: pointer;\n}\n\n/* Motion ----------------------------------------------------------------- */\n\n@keyframes cgpt-pulse {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0.35; }\n}\n\n@keyframes cgpt-bounce {\n  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }\n  40% { transform: translateY(-3px); opacity: 1; }\n}\n\n@keyframes cgpt-blink {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .cgpt-cursor,\n  .cgpt-thinking-dots i,\n  .cgpt-live-label i,\n  .cgpt-tool-dot,\n  .cgpt-reason-dot {\n    animation: none;\n  }\n  .cgpt-cursor {\n    opacity: 0.7;\n  }\n}\n\n/* Touch screens cannot hover: keep message actions reachable. */\n@media (hover: none) {\n  .cgpt-msg-user .cgpt-msg-foot,\n  .cgpt-msg-assistant .cgpt-msg-foot {\n    opacity: 1;\n  }\n}\n\n/* Small screens ---------------------------------------------------------- */\n\n@media (max-width: 720px) {\n  .cgpt-root {\n    padding: 0 14px 32px;\n  }\n  .cgpt-proto {\n    gap: 8px;\n  }\n  .cgpt-proto-name,\n  .cgpt-proto-meta,\n  .cgpt-proto-badge {\n    display: none;\n  }\n  .cgpt-proto-switch {\n    margin-left: 0;\n  }\n  .cgpt-proto-btn span {\n    display: none;\n  }\n  .cgpt-proto-btn b {\n    font-size: 11px;\n  }\n  .cgpt-msg-user .cgpt-msg-main {\n    max-width: 94%;\n  }\n  .cgpt-empty-title {\n    font-size: 23px;\n  }\n  .cgpt-v-C .cgpt-msg {\n    padding: 13px 14px;\n  }\n}\n"
+    const CSS = "/* dsh-cgpt-stream — prototype transcript view. All rules are namespaced. */\n\n.cgpt-root {\n  --cgpt-accent: #10a37f;\n  --cgpt-max: 748px;\n  --cgpt-fg: var(--dsw-alias-label-primary, #1f2328);\n  --cgpt-fg-2: var(--dsw-alias-label-secondary, #5c6470);\n  --cgpt-fg-3: var(--dsw-alias-label-tertiary, #8b929c);\n  --cgpt-surface: var(--dsw-alias-bg-layer-1, #ffffff);\n  --cgpt-surface-2: var(--dsw-alias-bg-layer-2, #f7f8fa);\n  --cgpt-surface-3: var(--dsw-alias-bg-layer-3, #eef0f3);\n  --cgpt-border: var(--dsw-alias-border-l2, rgba(16, 24, 40, 0.12));\n  --cgpt-border-strong: var(--dsw-alias-border-l3, rgba(16, 24, 40, 0.2));\n  --cgpt-code-bg: var(--dsw-alias-markdown-code-block, #f6f8fa);\n  --cgpt-bubble: var(--dsw-specific-bubble, #f1f3f5);\n  --cgpt-link: var(--dsw-alias-link, #0b6bcb);\n  --cgpt-danger: #d1242f;\n  --cgpt-done: var(--dsw-alias-state-done-primary, #1a7f37);\n  --cgpt-font: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif);\n  --cgpt-mono: var(--ds-font-family-code, var(--dsh-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));\n  display: flex;\n  flex: 0 0 auto;\n  flex-direction: column;\n  width: 100%;\n  box-sizing: border-box;\n  padding: 0 24px 40px;\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-font);\n  font-size: 15px;\n  line-height: 1.6;\n  text-align: left;\n}\n\nbody[data-ds-dark-theme] .cgpt-root {\n  --cgpt-accent: #19c37d;\n  --cgpt-danger: #ff7b72;\n  --cgpt-done: #56d364;\n}\n\n.cgpt-v-B {\n  --cgpt-accent: #1a7f37;\n  --cgpt-max: 900px;\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n}\n\nbody[data-ds-dark-theme] .cgpt-v-B {\n  --cgpt-accent: #56d364;\n}\n\n.cgpt-v-C {\n  --cgpt-accent: var(--dsw-alias-brand-primary, #4f6bed);\n  --cgpt-max: 820px;\n}\n\n.cgpt-root *,\n.cgpt-root *::before,\n.cgpt-root *::after {\n  box-sizing: border-box;\n}\n\n.cgpt-root button {\n  font: inherit;\n  color: inherit;\n}\n\n.cgpt-root :focus-visible {\n  outline: 2px solid var(--cgpt-accent);\n  outline-offset: 2px;\n}\n\n/* Prototype banner ------------------------------------------------------- */\n\n.cgpt-proto {\n  position: sticky;\n  top: 0;\n  z-index: 30;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  max-width: var(--cgpt-max);\n  margin: 0 auto;\n  padding: 10px 2px;\n  background: var(--dsw-alias-bg-base, #ffffff);\n  background: color-mix(in srgb, var(--dsw-alias-bg-base, #ffffff) 90%, transparent);\n  border-bottom: 1px solid var(--cgpt-border);\n  backdrop-filter: blur(10px);\n  font-size: 12px;\n  line-height: 1.2;\n  font-family: var(--cgpt-font);\n}\n\n.cgpt-proto-brand {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  color: var(--cgpt-fg-2);\n}\n\n.cgpt-proto-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cgpt-accent) 18%, transparent);\n  flex: none;\n}\n\n.cgpt-proto-name {\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  color: var(--cgpt-fg);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.cgpt-proto-badge {\n  flex: none;\n  padding: 1px 6px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  color: var(--cgpt-fg-3);\n  font-size: 10px;\n  letter-spacing: 0.04em;\n}\n\n.cgpt-proto-switch {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  margin-left: auto;\n  padding: 2px;\n  background: var(--cgpt-surface-2);\n  border: 1px solid var(--cgpt-border);\n  border-radius: 9px;\n}\n\n.cgpt-proto-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 4px 9px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  cursor: pointer;\n  white-space: nowrap;\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n}\n\n.cgpt-proto-btn b {\n  font-family: var(--cgpt-mono);\n  font-weight: 600;\n  font-size: 10.5px;\n  opacity: 0.8;\n}\n\n.cgpt-proto-btn:hover {\n  color: var(--cgpt-fg);\n  background: var(--dsw-alias-interactive-bg-hover, rgba(16, 24, 40, 0.06));\n}\n\n.cgpt-proto-btn.is-active {\n  color: var(--cgpt-fg);\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);\n}\n\n.cgpt-proto-btn.is-active b {\n  color: var(--cgpt-accent);\n  opacity: 1;\n}\n\n.cgpt-proto-meta {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n\n/* Stage and thread ------------------------------------------------------- */\n\n.cgpt-stage {\n  width: 100%;\n  max-width: var(--cgpt-max);\n  margin: 0 auto;\n  padding-top: 24px;\n}\n\n.cgpt-thread {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n}\n\n.cgpt-msg {\n  position: relative;\n  margin: 0 0 30px;\n}\n\n.cgpt-msg-main {\n  min-width: 0;\n}\n\n.cgpt-msg-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 20px;\n  margin-top: 6px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  line-height: 1.3;\n}\n\n.cgpt-msg-time {\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-msg-turn {\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-live-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  color: var(--cgpt-accent);\n}\n\n.cgpt-live-label i {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-copy {\n  padding: 2px 6px;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  cursor: pointer;\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  line-height: 1.4;\n}\n\n.cgpt-copy:hover {\n  color: var(--cgpt-fg);\n  border-color: var(--cgpt-border);\n  background: var(--cgpt-surface);\n}\n\n.cgpt-copy:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n\n/* User rows -------------------------------------------------------------- */\n\n.cgpt-msg-user {\n  display: flex;\n  justify-content: flex-end;\n}\n\n.cgpt-msg-user .cgpt-msg-main {\n  max-width: 86%;\n}\n\n.cgpt-user-bubble {\n  padding: 10px 16px;\n  border-radius: 20px;\n  background: var(--cgpt-bubble);\n  color: var(--cgpt-fg);\n}\n\n.cgpt-user-text {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font-size: 15px;\n  line-height: 1.65;\n}\n\n.cgpt-msg-user .cgpt-msg-foot {\n  justify-content: flex-end;\n  padding-right: 4px;\n  opacity: 0;\n  transition: opacity 120ms ease;\n}\n\n.cgpt-msg-user:hover .cgpt-msg-foot,\n.cgpt-msg-user:focus-within .cgpt-msg-foot {\n  opacity: 1;\n}\n\n.cgpt-steering-tag {\n  display: inline-block;\n  margin-bottom: 4px;\n  padding: 0 6px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 5px;\n  color: var(--cgpt-fg-3);\n  font-size: 10.5px;\n  line-height: 1.6;\n}\n\n.cgpt-attach {\n  margin-top: 6px;\n  color: var(--cgpt-fg-3);\n  font-size: 11.5px;\n}\n\n/* Assistant rows --------------------------------------------------------- */\n\n.cgpt-msg-assistant .cgpt-msg-main {\n  width: 100%;\n}\n\n.cgpt-msg-body {\n  min-width: 0;\n}\n\n.cgpt-msg-assistant .cgpt-msg-foot {\n  opacity: 0;\n  transition: opacity 120ms ease;\n}\n\n.cgpt-msg-assistant:hover .cgpt-msg-foot,\n.cgpt-msg-assistant:focus-within .cgpt-msg-foot {\n  opacity: 1;\n}\n\n.cgpt-msg-foot .cgpt-usage {\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-interrupted {\n  margin-top: 8px;\n  color: var(--cgpt-fg-3);\n  font-size: 12px;\n  font-style: italic;\n}\n\n/* Prose / markdown ------------------------------------------------------- */\n\n.cgpt-prose {\n  font-size: 15.5px;\n  line-height: 1.75;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-md > *:first-child {\n  margin-top: 0;\n}\n\n.cgpt-md > *:last-child {\n  margin-bottom: 0;\n}\n\n.cgpt-md strong {\n  font-weight: 650;\n}\n\n.cgpt-md a {\n  color: var(--cgpt-link);\n  text-decoration: underline;\n  text-underline-offset: 2px;\n}\n\n.cgpt-md del {\n  color: var(--cgpt-fg-3);\n}\n\n/* Reasoning -------------------------------------------------------------- */\n\n.cgpt-reason {\n  margin: 0 0 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--cgpt-surface-2) 62%, transparent);\n  overflow: hidden;\n}\n\n.cgpt-reason-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  padding: 7px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-2);\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-reason-head:hover {\n  color: var(--cgpt-fg);\n}\n\n.cgpt-reason-dot {\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n  flex: none;\n}\n\n.cgpt-reason-dot.is-live {\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-reason-count {\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-reason-chevron {\n  color: var(--cgpt-fg-3);\n  transition: transform 120ms ease;\n}\n\n.cgpt-reason-chevron.is-open {\n  transform: rotate(90deg);\n}\n\n.cgpt-reason-body {\n  padding: 2px 12px 10px 24px;\n  border-top: 1px solid var(--cgpt-border);\n  color: var(--cgpt-fg-2);\n  font-size: 13px;\n  line-height: 1.65;\n}\n\n/* Tool calls ------------------------------------------------------------- */\n\n.cgpt-tool {\n  margin: 10px 0;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n  background: var(--cgpt-surface);\n  overflow: hidden;\n}\n\n.cgpt-tool-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 12px;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-tool-head:hover {\n  background: color-mix(in srgb, var(--cgpt-surface-2) 60%, transparent);\n}\n\n.cgpt-tool-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n  flex: none;\n}\n\n.cgpt-tool-running .cgpt-tool-dot,\n.cgpt-tool-preparing .cgpt-tool-dot {\n  background: var(--cgpt-accent);\n  animation: cgpt-pulse 1.2s ease-in-out infinite;\n}\n\n.cgpt-tool-done .cgpt-tool-dot {\n  background: var(--cgpt-done);\n}\n\n.cgpt-tool-error .cgpt-tool-dot {\n  background: var(--cgpt-danger);\n}\n\n.cgpt-tool-name {\n  flex: none;\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n.cgpt-tool-arg {\n  min-width: 0;\n  overflow: hidden;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 11px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.cgpt-tool-state {\n  flex: none;\n  margin-left: auto;\n  color: var(--cgpt-fg-3);\n  font-size: 10.5px;\n}\n\n.cgpt-tool-error .cgpt-tool-state {\n  color: var(--cgpt-danger);\n}\n\n.cgpt-tool-time {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10px;\n}\n\n.cgpt-tool-chevron {\n  flex: none;\n  color: var(--cgpt-fg-3);\n  transition: transform 120ms ease;\n}\n\n.cgpt-tool-chevron.is-open {\n  transform: rotate(90deg);\n}\n\n.cgpt-tool-body {\n  padding: 8px 10px 10px;\n  border-top: 1px solid var(--cgpt-border);\n}\n\n.cgpt-tool-section + .cgpt-tool-section {\n  margin-top: 8px;\n}\n\n.cgpt-tool-label-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.cgpt-tool-label {\n  margin-bottom: 3px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n}\n\n.cgpt-link-btn {\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  cursor: pointer;\n}\n\n.cgpt-link-btn:hover {\n  color: var(--cgpt-fg);\n}\n\n.cgpt-tool-pre {\n  max-height: 280px;\n  margin: 0;\n  padding: 8px 10px;\n  overflow: auto;\n  border-radius: 7px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  line-height: 1.55;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-tool-pre-error {\n  color: var(--cgpt-danger);\n  background: color-mix(in srgb, var(--cgpt-danger) 7%, var(--cgpt-surface));\n}\n\n.cgpt-tool-subs {\n  margin-top: 8px;\n  padding-left: 10px;\n  border-left: 1px solid var(--cgpt-border);\n}\n\n.cgpt-tool-nested {\n  margin: 6px 0;\n  background: var(--cgpt-surface-2);\n}\n\n/* Thinking and cursor ---------------------------------------------------- */\n\n.cgpt-thinking {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 0;\n  color: var(--cgpt-fg-3);\n  font-size: 13px;\n}\n\n.cgpt-thinking-dots {\n  display: inline-flex;\n  gap: 3px;\n}\n\n.cgpt-thinking-dots i {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: var(--cgpt-accent);\n  animation: cgpt-bounce 1.1s ease-in-out infinite;\n}\n\n.cgpt-thinking-dots i:nth-child(2) { animation-delay: 0.15s; }\n.cgpt-thinking-dots i:nth-child(3) { animation-delay: 0.3s; }\n\n.cgpt-cursor {\n  display: inline-block;\n  width: 7px;\n  height: 1.05em;\n  margin-left: 3px;\n  border-radius: 1px;\n  background: var(--cgpt-accent);\n  vertical-align: -0.16em;\n  animation: cgpt-blink 1s step-end infinite;\n}\n\n/* System rows ------------------------------------------------------------ */\n\n.cgpt-system {\n  margin: 0 auto 24px;\n  padding: 7px 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 8px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-3);\n  font-size: 12px;\n  text-align: center;\n}\n\n.cgpt-system-error {\n  width: 100%;\n  padding: 12px 14px;\n  border-color: color-mix(in srgb, var(--cgpt-danger) 40%, var(--cgpt-border));\n  background: color-mix(in srgb, var(--cgpt-danger) 6%, var(--cgpt-surface));\n  color: var(--cgpt-fg);\n  text-align: left;\n}\n\n.cgpt-system-title {\n  margin-bottom: 3px;\n  color: var(--cgpt-danger);\n  font-weight: 600;\n}\n\n.cgpt-system-text {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.cgpt-system-code {\n  margin-top: 4px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-system-compaction {\n  display: block;\n  text-align: left;\n  cursor: pointer;\n}\n\n.cgpt-system-summary {\n  max-height: 260px;\n  margin: 8px 0 0;\n  overflow: auto;\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  white-space: pre-wrap;\n}\n\n/* Empty states ----------------------------------------------------------- */\n\n.cgpt-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  min-height: 46vh;\n  padding: 32px 12px;\n  text-align: center;\n}\n\n.cgpt-empty-mark {\n  display: grid;\n  place-items: center;\n  width: 46px;\n  height: 46px;\n  margin-bottom: 18px;\n  border-radius: 50%;\n  background: var(--cgpt-fg);\n  color: var(--dsw-alias-bg-base, #ffffff);\n  font-size: 15px;\n  font-weight: 650;\n  letter-spacing: 0.02em;\n}\n\n.cgpt-empty-title {\n  margin: 0 0 8px;\n  color: var(--cgpt-fg);\n  font-size: 26px;\n  font-weight: 500;\n  letter-spacing: -0.02em;\n}\n\n.cgpt-empty-text {\n  max-width: 420px;\n  margin: 0;\n  color: var(--cgpt-fg-3);\n  font-size: 13.5px;\n  line-height: 1.65;\n}\n\n.cgpt-empty-B {\n  align-items: flex-start;\n  justify-content: flex-start;\n  padding-top: 8vh;\n  color: var(--cgpt-fg-2);\n  text-align: left;\n  font-family: var(--cgpt-mono);\n  font-size: 13px;\n  gap: 6px;\n}\n\n.cgpt-empty-line {\n  line-height: 1.7;\n}\n\n.cgpt-empty-prompt {\n  color: var(--cgpt-accent);\n}\n\n.cgpt-empty-dim {\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-empty-C {\n  align-items: stretch;\n  justify-content: flex-start;\n  padding-top: 5vh;\n  text-align: left;\n}\n\n.cgpt-empty-card {\n  width: 100%;\n  padding: 28px 30px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 16px;\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.cgpt-empty-kicker {\n  margin-bottom: 12px;\n  color: var(--cgpt-fg-3);\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n  letter-spacing: 0.12em;\n}\n\n.cgpt-empty-C .cgpt-empty-title {\n  font-size: 24px;\n}\n\n.cgpt-empty-C .cgpt-empty-text {\n  max-width: 520px;\n}\n\n.cgpt-empty-tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 18px;\n}\n\n/* Chips ------------------------------------------------------------------ */\n\n.cgpt-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 1px 7px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 10.5px;\n  line-height: 1.6;\n  white-space: nowrap;\n}\n\n.cgpt-chip.is-live {\n  color: var(--cgpt-accent);\n  border-color: color-mix(in srgb, var(--cgpt-accent) 34%, var(--cgpt-border));\n}\n\n.cgpt-chip.is-warn {\n  color: var(--cgpt-danger);\n}\n\n/* Variant B: terminal ---------------------------------------------------- */\n\n.cgpt-v-B .cgpt-stage {\n  padding-top: 18px;\n}\n\n.cgpt-v-B .cgpt-thread {\n  position: relative;\n  padding-left: 22px;\n}\n\n.cgpt-v-B .cgpt-thread::before {\n  content: \"\";\n  position: absolute;\n  top: 4px;\n  bottom: 0;\n  left: 4px;\n  width: 1px;\n  background: var(--cgpt-border);\n}\n\n.cgpt-v-B .cgpt-msg {\n  margin-bottom: 20px;\n}\n\n.cgpt-v-B .cgpt-msg-user {\n  justify-content: flex-start;\n}\n\n.cgpt-v-B .cgpt-msg-user .cgpt-msg-main {\n  max-width: 100%;\n}\n\n.cgpt-v-B .cgpt-user-bubble {\n  padding: 0;\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-user-text {\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n}\n\n.cgpt-v-B .cgpt-user-text::before {\n  content: \"› \";\n  color: var(--cgpt-accent);\n}\n\n.cgpt-v-B .cgpt-msg::before {\n  content: \"\";\n  position: absolute;\n  top: 8px;\n  left: -22px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--cgpt-fg-3);\n}\n\n.cgpt-v-B .cgpt-msg-user::before {\n  background: var(--cgpt-surface);\n  border: 1px solid var(--cgpt-border-strong);\n}\n\n.cgpt-v-B .cgpt-msg-assistant::before {\n  background: var(--cgpt-accent);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cgpt-accent) 14%, transparent);\n}\n\n.cgpt-v-B .cgpt-prose {\n  font-family: var(--cgpt-mono);\n  font-size: 13.5px;\n  line-height: 1.7;\n}\n\n.cgpt-v-B .cgpt-terminal-prefix {\n  position: absolute;\n  left: -22px;\n  top: 26px;\n  color: var(--cgpt-accent);\n  font-family: var(--cgpt-mono);\n  font-size: 13px;\n}\n\n.cgpt-v-B .cgpt-msg-assistant > .cgpt-msg-main {\n  padding-top: 2px;\n}\n\n.cgpt-v-B .cgpt-msg-foot {\n  opacity: 1;\n  font-family: var(--cgpt-mono);\n  font-size: 10.5px;\n}\n\n.cgpt-v-B .cgpt-copy,\n.cgpt-v-B .cgpt-proto,\n.cgpt-v-B .cgpt-reason,\n.cgpt-v-B .cgpt-tool-head,\n.cgpt-v-B .cgpt-system {\n  font-family: var(--cgpt-mono);\n}\n\n.cgpt-v-B .cgpt-tool {\n  border-radius: 0;\n  border-width: 1px;\n  border-color: var(--cgpt-border);\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-tool-head:hover {\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-B .cgpt-tool-pre {\n  border-radius: 0;\n}\n\n.cgpt-v-B .cgpt-reason {\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-B .cgpt-empty {\n  font-family: var(--cgpt-mono);\n}\n\n.cgpt-v-B .cgpt-empty-title {\n  font-family: var(--cgpt-mono);\n}\n\n/* Variant C: workspace cards -------------------------------------------- */\n\n.cgpt-v-C .cgpt-stage {\n  padding-top: 20px;\n}\n\n.cgpt-v-C .cgpt-msg {\n  display: flex;\n  gap: 12px;\n  padding: 16px 18px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 14px;\n  background: var(--cgpt-surface);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);\n}\n\n.cgpt-v-C .cgpt-msg-user {\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-C .cgpt-msg + .cgpt-msg {\n  margin-top: -14px;\n}\n\n.cgpt-v-C .cgpt-msg-user .cgpt-msg-main {\n  max-width: 100%;\n}\n\n.cgpt-v-C .cgpt-user-bubble {\n  padding: 0;\n  border-radius: 0;\n  background: transparent;\n}\n\n.cgpt-v-C .cgpt-user-text {\n  font-size: 14.5px;\n}\n\n.cgpt-v-C .cgpt-avatar {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  margin-top: 2px;\n  border-radius: 8px;\n  background: var(--cgpt-surface-3);\n  color: var(--cgpt-fg-2);\n  font-size: 10.5px;\n  font-weight: 650;\n  letter-spacing: 0.02em;\n}\n\n.cgpt-v-C .cgpt-avatar-user {\n  background: var(--cgpt-fg);\n  color: var(--dsw-alias-bg-base, #ffffff);\n}\n\n.cgpt-v-C .cgpt-msg-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin-bottom: 7px;\n  color: var(--cgpt-fg-3);\n  font-size: 11.5px;\n}\n\n.cgpt-v-C .cgpt-msg-author {\n  color: var(--cgpt-fg);\n  font-weight: 600;\n}\n\n.cgpt-v-C .cgpt-msg-foot {\n  padding-top: 8px;\n  border-top: 1px solid var(--cgpt-border);\n  opacity: 1;\n}\n\n.cgpt-v-C .cgpt-msg-user .cgpt-msg-foot {\n  justify-content: flex-start;\n  padding-left: 0;\n  border-top: 1px solid var(--cgpt-border);\n  opacity: 1;\n}\n\n.cgpt-v-C .cgpt-prose {\n  font-size: 14.5px;\n  line-height: 1.7;\n}\n\n.cgpt-v-C .cgpt-tool {\n  border-radius: 8px;\n  background: var(--cgpt-surface-2);\n}\n\n.cgpt-v-C .cgpt-reason {\n  background: var(--cgpt-surface-2);\n}\n\n/* Jump button ------------------------------------------------------------ */\n\n.cgpt-jump {\n  position: sticky;\n  bottom: 12px;\n  z-index: 20;\n  display: flex;\n  justify-content: center;\n  margin-top: -38px;\n  pointer-events: none;\n}\n\n.cgpt-jump-btn {\n  padding: 6px 13px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  background: var(--cgpt-surface);\n  color: var(--cgpt-fg-2);\n  font-family: var(--cgpt-font);\n  font-size: 11.5px;\n  cursor: pointer;\n  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12);\n  pointer-events: auto;\n}\n\n.cgpt-jump-btn:hover {\n  color: var(--cgpt-fg);\n  border-color: var(--cgpt-border-strong);\n}\n\n/* Crash card ------------------------------------------------------------- */\n\n.cgpt-crash {\n  width: min(720px, 100%);\n  margin: 24px auto;\n  padding: 16px;\n  border: 1px solid color-mix(in srgb, var(--cgpt-danger) 40%, var(--cgpt-border));\n  border-radius: 12px;\n  background: var(--cgpt-surface);\n  color: var(--cgpt-fg);\n  font-family: var(--cgpt-font);\n}\n\n.cgpt-crash-title {\n  margin-bottom: 8px;\n  color: var(--cgpt-danger);\n  font-weight: 600;\n}\n\n.cgpt-crash-text {\n  max-height: 220px;\n  margin: 0 0 10px;\n  overflow: auto;\n  font-family: var(--cgpt-mono);\n  font-size: 11.5px;\n  white-space: pre-wrap;\n}\n\n.cgpt-crash-btn {\n  padding: 5px 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 7px;\n  background: var(--cgpt-surface-2);\n  cursor: pointer;\n}\n\n/* Motion ----------------------------------------------------------------- */\n\n@keyframes cgpt-pulse {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0.35; }\n}\n\n@keyframes cgpt-bounce {\n  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }\n  40% { transform: translateY(-3px); opacity: 1; }\n}\n\n@keyframes cgpt-blink {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .cgpt-cursor,\n  .cgpt-thinking-dots i,\n  .cgpt-live-label i,\n  .cgpt-tool-dot,\n  .cgpt-reason-dot {\n    animation: none;\n  }\n  .cgpt-cursor {\n    opacity: 0.7;\n  }\n}\n\n/* Touch screens cannot hover: keep message actions reachable. */\n@media (hover: none) {\n  .cgpt-msg-user .cgpt-msg-foot,\n  .cgpt-msg-assistant .cgpt-msg-foot {\n    opacity: 1;\n  }\n}\n\n/* Small screens ---------------------------------------------------------- */\n\n@media (max-width: 720px) {\n  .cgpt-root {\n    padding: 0 14px 32px;\n  }\n  .cgpt-proto {\n    gap: 8px;\n  }\n  .cgpt-proto-name,\n  .cgpt-proto-meta,\n  .cgpt-proto-badge {\n    display: none;\n  }\n  .cgpt-proto-switch {\n    margin-left: 0;\n  }\n  .cgpt-proto-btn span {\n    display: none;\n  }\n  .cgpt-proto-btn b {\n    font-size: 11px;\n  }\n  .cgpt-msg-user .cgpt-msg-main {\n    max-width: 94%;\n  }\n  .cgpt-empty-title {\n    font-size: 23px;\n  }\n  .cgpt-v-C .cgpt-msg {\n    padding: 13px 14px;\n  }\n}\n\n/* Generated UI -----------------------------------------------------------\n   ```dsh-ui blocks are content-driven: the same rules serve one hero number,\n   a wrapped row of stats, or a wide table. Everything sizes from the column\n   width, so no per-answer styling is needed. Extra tones live on --cgpt-ui-*. */\n\n.cgpt-ui {\n  --cgpt-ui-1: var(--cgpt-accent);\n  --cgpt-ui-2: #4f8dfd;\n  --cgpt-ui-3: #c08a2e;\n  --cgpt-ui-4: #8b5cf6;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  min-width: 0;\n}\n\n.cgpt-ui,\n.cgpt-ui * {\n  overflow-wrap: anywhere;\n}\n\n.cgpt-ui-card {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  min-width: 0;\n  padding: 12px 14px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 12px;\n  background: var(--cgpt-surface);\n}\n\n.cgpt-ui-card-title {\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-ui-pending {\n  margin: 12px 0;\n  padding: 10px 12px;\n  border: 1px dashed var(--cgpt-border-strong);\n  border-radius: 10px;\n  color: var(--cgpt-fg-3);\n  font-size: 12.5px;\n}\n\n.cgpt-ui-pending summary {\n  margin-top: 4px;\n  cursor: pointer;\n}\n\n.cgpt-ui-pending pre {\n  max-height: 200px;\n  overflow: auto;\n  margin: 8px 0 0;\n  padding: 8px;\n  border-radius: 8px;\n  background: var(--cgpt-code-bg);\n  font-family: var(--cgpt-mono);\n  font-size: 12px;\n  white-space: pre-wrap;\n}\n\n/* Layout: column count follows the available width, then content width. */\n.cgpt-ui-row,\n.cgpt-ui-col,\n.cgpt-ui-grid {\n  display: grid;\n  gap: 8px;\n  min-width: 0;\n}\n\n.cgpt-ui-row {\n  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));\n}\n\n.cgpt-ui-col {\n  grid-template-columns: minmax(0, 1fr);\n}\n\n.cgpt-ui-grid-1 { grid-template-columns: minmax(0, 1fr); }\n.cgpt-ui-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n.cgpt-ui-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n.cgpt-ui-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }\n\n.cgpt-ui-row > *,\n.cgpt-ui-col > *,\n.cgpt-ui-grid > * {\n  min-width: 0;\n}\n\n/* Stats: 1 item becomes a hero, 2-4 share a row, more wrap. */\n.cgpt-ui-stats {\n  display: grid;\n  gap: 8px;\n  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));\n}\n\n.cgpt-ui-stat {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 10px 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n  background: var(--cgpt-surface-2);\n  min-width: 0;\n}\n\n.cgpt-ui-stat-value {\n  font-size: 22px;\n  font-weight: 650;\n  line-height: 1.2;\n  letter-spacing: -0.01em;\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-ui-stat-label {\n  font-size: 11.5px;\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-ui-stat-delta {\n  font-size: 11.5px;\n  color: var(--cgpt-fg-2);\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-ui-stats > .cgpt-ui-stat:only-child {\n  grid-column: 1 / -1;\n}\n\n.cgpt-ui-stats > .cgpt-ui-stat:only-child .cgpt-ui-stat-value,\n.cgpt-ui > .cgpt-ui-stat:only-child .cgpt-ui-stat-value {\n  font-size: 30px;\n}\n\n.cgpt-ui > .cgpt-ui-stat:only-child {\n  padding: 14px 16px;\n}\n\n/* Tables: full width, scroll only when columns cannot shrink. */\n.cgpt-ui-table-wrap {\n  min-width: 0;\n  overflow-x: auto;\n}\n\n.cgpt-ui-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 13px;\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-ui-table th,\n.cgpt-ui-table td {\n  padding: 7px 10px;\n  border-bottom: 1px solid var(--cgpt-border);\n  text-align: left;\n  vertical-align: top;\n}\n\n.cgpt-ui-table th {\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-3);\n  font-size: 11.5px;\n  font-weight: 600;\n  white-space: nowrap;\n}\n\n.cgpt-ui-table td {\n  color: var(--cgpt-fg);\n}\n\n.cgpt-ui-table td:first-child {\n  color: var(--cgpt-fg-2);\n}\n\n.cgpt-ui-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n\n/* Charts */\n.cgpt-ui-chart {\n  gap: 10px;\n}\n\n.cgpt-ui-chart-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 10px;\n}\n\n.cgpt-ui-tabs {\n  display: inline-flex;\n  gap: 2px;\n  padding: 2px;\n  border-radius: 8px;\n  background: var(--cgpt-surface-3);\n}\n\n.cgpt-ui-tab {\n  padding: 3px 10px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--cgpt-fg-3);\n  font: inherit;\n  font-size: 11.5px;\n  cursor: pointer;\n}\n\n.cgpt-ui-tab.is-active {\n  background: var(--cgpt-surface);\n  color: var(--cgpt-fg);\n  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);\n}\n\n.cgpt-ui-bars {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.cgpt-ui-bar-row {\n  display: grid;\n  grid-template-columns: minmax(56px, max-content) minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 10px;\n  font-size: 12.5px;\n}\n\n.cgpt-ui-bar-label {\n  overflow: hidden;\n  color: var(--cgpt-fg-2);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.cgpt-ui-bar-track {\n  height: 8px;\n  border-radius: 999px;\n  background: var(--cgpt-surface-3);\n  overflow: hidden;\n}\n\n.cgpt-ui-bar-fill {\n  height: 100%;\n  min-width: 2px;\n  border-radius: 999px;\n  background: var(--cgpt-ui-1);\n  transition: width 0.35s ease;\n}\n\n.cgpt-ui-bar-value {\n  color: var(--cgpt-fg);\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n\n.cgpt-ui-svg {\n  display: block;\n  width: 100%;\n  color: var(--cgpt-ui-1);\n  overflow: visible;\n}\n\n.cgpt-ui-path {\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.75;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  vector-effect: non-scaling-stroke;\n}\n\n.cgpt-ui-svg circle {\n  fill: currentColor;\n}\n\n.cgpt-ui-axis {\n  display: flex;\n  justify-content: space-between;\n  gap: 6px;\n  margin-top: 4px;\n  overflow: hidden;\n  font-size: 11px;\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-ui-axis span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.cgpt-ui-donut {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 14px;\n}\n\n.cgpt-ui-donut svg {\n  flex: none;\n}\n\n.cgpt-ui-legend {\n  display: flex;\n  flex: 1 1 140px;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n\n.cgpt-ui-legend-row {\n  display: grid;\n  grid-template-columns: 8px minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n}\n\n.cgpt-ui-legend-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n}\n\n.cgpt-ui-legend-label {\n  overflow: hidden;\n  color: var(--cgpt-fg-2);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.cgpt-ui-legend-value {\n  color: var(--cgpt-fg);\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-ui-arc {\n  fill: none;\n  stroke-width: 6;\n}\n\n.cgpt-ui-arc-0 { stroke: var(--cgpt-ui-1); }\n.cgpt-ui-arc-1 { stroke: var(--cgpt-ui-2); }\n.cgpt-ui-arc-2 { stroke: var(--cgpt-ui-3); }\n.cgpt-ui-arc-3 { stroke: var(--cgpt-ui-4); }\n\n.cgpt-ui-legend-dot.cgpt-ui-arc-0 { background: var(--cgpt-ui-1); }\n.cgpt-ui-legend-dot.cgpt-ui-arc-1 { background: var(--cgpt-ui-2); }\n.cgpt-ui-legend-dot.cgpt-ui-arc-2 { background: var(--cgpt-ui-3); }\n.cgpt-ui-legend-dot.cgpt-ui-arc-3 { background: var(--cgpt-ui-4); }\n\n/* Steps: desc is optional, so a bare step collapses to one line. */\n.cgpt-ui-steps {\n  display: flex;\n  flex-direction: column;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.cgpt-ui-step {\n  display: grid;\n  grid-template-columns: 20px minmax(0, 1fr);\n  gap: 10px;\n  padding: 8px 0;\n  border-bottom: 1px dashed var(--cgpt-border);\n}\n\n.cgpt-ui-step:first-child { padding-top: 0; }\n.cgpt-ui-step:last-child { padding-bottom: 0; border-bottom: 0; }\n\n.cgpt-ui-step-index {\n  display: grid;\n  place-items: center;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: var(--cgpt-surface-3);\n  color: var(--cgpt-fg-2);\n  font-size: 11px;\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-ui-step.cgpt-ui-tone-success .cgpt-ui-step-index {\n  background: var(--cgpt-done);\n  color: #fff;\n}\n\n.cgpt-ui-step.cgpt-ui-tone-danger .cgpt-ui-step-index {\n  background: var(--cgpt-danger);\n  color: #fff;\n}\n\n.cgpt-ui-step-title {\n  color: var(--cgpt-fg);\n  font-size: 13.5px;\n  line-height: 1.5;\n}\n\n.cgpt-ui-step-desc {\n  color: var(--cgpt-fg-3);\n  font-size: 12.5px;\n  line-height: 1.55;\n}\n\n/* Progress */\n.cgpt-ui-progress {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.cgpt-ui-progress-head {\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  color: var(--cgpt-fg-2);\n  font-size: 12px;\n}\n\n.cgpt-ui-progress-value {\n  color: var(--cgpt-fg-3);\n  font-variant-numeric: tabular-nums;\n}\n\n.cgpt-ui-progress-track {\n  height: 6px;\n  border-radius: 999px;\n  background: var(--cgpt-surface-3);\n  overflow: hidden;\n}\n\n.cgpt-ui-progress-fill {\n  height: 100%;\n  border-radius: 999px;\n  background: var(--cgpt-ui-1);\n  transition: width 0.35s ease;\n}\n\n.cgpt-ui-progress-fill.cgpt-ui-tone-warn { background: var(--cgpt-ui-3); }\n.cgpt-ui-progress-fill.cgpt-ui-tone-danger { background: var(--cgpt-danger); }\n.cgpt-ui-progress-fill.cgpt-ui-tone-success { background: var(--cgpt-done); }\n\n/* Callouts, tags, key/value */\n.cgpt-ui-callout {\n  display: flex;\n  gap: 8px;\n  padding: 10px 12px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 10px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-2);\n  font-size: 13.5px;\n}\n\n.cgpt-ui-callout::before {\n  content: \"\";\n  flex: none;\n  width: 3px;\n  border-radius: 3px;\n  background: var(--cgpt-ui-1);\n}\n\n.cgpt-ui-callout.cgpt-ui-tone-warn::before { background: var(--cgpt-ui-3); }\n.cgpt-ui-callout.cgpt-ui-tone-success::before { background: var(--cgpt-done); }\n.cgpt-ui-callout.cgpt-ui-tone-danger::before { background: var(--cgpt-danger); }\n\n.cgpt-ui-stat.cgpt-ui-tone-danger .cgpt-ui-stat-value { color: var(--cgpt-danger); }\n.cgpt-ui-stat.cgpt-ui-tone-success .cgpt-ui-stat-value { color: var(--cgpt-done); }\n\n.cgpt-ui-tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.cgpt-ui-tag {\n  padding: 2px 9px;\n  border: 1px solid var(--cgpt-border);\n  border-radius: 999px;\n  background: var(--cgpt-surface-2);\n  color: var(--cgpt-fg-2);\n  font-size: 11.5px;\n}\n\n.cgpt-ui-kv {\n  gap: 2px;\n}\n\n.cgpt-ui-kv-row {\n  display: grid;\n  grid-template-columns: minmax(64px, 40%) minmax(0, 1fr);\n  gap: 12px;\n  padding: 4px 0;\n  font-size: 13px;\n}\n\n.cgpt-ui-kv-key {\n  color: var(--cgpt-fg-3);\n}\n\n.cgpt-ui-kv-value {\n  color: var(--cgpt-fg);\n  font-variant-numeric: tabular-nums;\n}\n\n/* Narrow viewports: fold multi-column groups instead of squeezing them. */\n@media (max-width: 600px) {\n  .cgpt-ui-grid-3,\n  .cgpt-ui-grid-4 {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n\n  .cgpt-ui-grid-2 {\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .cgpt-ui-kv-row {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 0;\n  }\n\n  .cgpt-ui-donut {\n    flex-direction: column;\n    align-items: flex-start;\n  }\n}\n"
     const NS = 'dsh-cgpt-stream'
     const STYLE_KEY = 'dsh-cgpt-stream/view.css'
 
@@ -94,46 +94,17 @@ window.__ModuleLoader__.load({
       return dot >= 0 ? name.slice(dot + 1) : name
     }
 
-    function safeUrl(href) {
-      if (typeof href !== 'string') return null
-      const value = href.trim()
-      if (/^https?:\/\//i.test(value) || /^mailto:/i.test(value)) return value
-      return null
-    }
-
-    /** Clipboard with a legacy fallback; the prototype must work on plain http too. */
-    async function writeClipboard(text) {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text)
-        return
-      }
-      if (typeof document === 'undefined') throw new Error('clipboard unavailable')
-      const area = document.createElement('textarea')
-      area.value = text
-      area.setAttribute('readonly', '')
-      area.style.position = 'fixed'
-      area.style.opacity = '0'
-      document.body.appendChild(area)
-      area.select()
-      const ok = document.execCommand && document.execCommand('copy')
-      area.remove()
-      if (!ok) throw new Error('clipboard refused')
-    }
-
-    /** Clipboard copy with a short `copied` flag; shared by every copy button. */
-    function useCopy() {
-      const [copied, setCopied] = React.useState(false)
-      const timer = React.useRef(null)
-      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-      const copy = (text) => {
-        if (!text) return
-        writeClipboard(text).then(() => {
-          setCopied(true)
-          if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => setCopied(false), 1600)
-        }).catch(() => {})
-      }
-      return [copied, copy]
+    /* The Web client's module table already ships the transcript's own renderer
+       and clipboard; re-implementing either is how they drift apart. */
+    const HOST_UI = require('@deepseek-ai/dsh-client-ui-primitives')
+    const HOST_MARKDOWN = HOST_UI.MarkdownText
+    const MD_LABELS = {
+      code: {
+        copyLabel: '复制',
+        copiedLabel: '已复制',
+        toolbarLabels: { codeLabel: '代码', wrapLabel: '自动换行', unwrapLabel: '取消换行' },
+      },
+      footnotes: '脚注',
     }
 
     function installStyles() {
@@ -209,7 +180,8 @@ window.__ModuleLoader__.load({
 
       let current = null
       const flush = () => {
-        if (current && (current.parts.length > 0 || current.running || current.interrupted)) items.push(current)
+        /* current.tail: a turn tail landing on an empty assistant still pushes, so the row keeps the turn's usage. */
+        if (current && (current.parts.length > 0 || current.running || current.interrupted || current.tail)) items.push(current)
         current = null
       }
 
@@ -270,12 +242,21 @@ window.__ModuleLoader__.load({
         }
 
         if (node.kind === 'turn-tail') {
-          if (current && current.turn === data.turn) {
-            current.tail = data
-            current.usage = data.tokenUsage || null
-            current.running = false
-            current.closed = true
-            flush()
+          let target = current && current.turn === data.turn ? current : null
+          if (!target) {
+            for (let index = items.length - 1; index >= 0; index--) {
+              if (items[index].kind === 'assistant' && items[index].turn === data.turn) {
+                target = items[index]
+                break
+              }
+            }
+          }
+          if (target) {
+            target.tail = data
+            target.usage = data.tokenUsage || null
+            target.running = false
+            target.closed = true
+            if (target === current) flush()
           }
           continue
         }
@@ -311,12 +292,18 @@ window.__ModuleLoader__.load({
 
         if (node.kind === 'model-retry') {
           flush()
-          items.push({ kind: 'note', key: 'note-' + key, text: '模型请求重试中…' })
+          const state = data.current && data.current.retryState
+          const location = node.location
+          const closed = Boolean(location && ((location.step && location.step.status === 'closed') || (location.turn && location.turn.status === 'closed')))
+          const active = !closed && (state === 'scheduled' || state === 'started')
+          const label = active ? '模型请求重试中…' : state === 'cancelled' || (closed && state === 'scheduled') ? '模型请求重试已取消' : '模型请求已重试'
+          items.push({ kind: 'note', key: 'note-' + key, text: label })
           continue
         }
       }
 
       flush()
+      for (const item of items) markItem(item)
       return items
     }
 
@@ -329,9 +316,21 @@ window.__ModuleLoader__.load({
       let location = null
       try { location = timeline.turns && typeof timeline.turns.get === 'function' ? timeline.turns.get(latest) : null } catch (error) { location = null }
       if (!location || location.status === 'closed') return items
-      const last = items[items.length - 1]
-      if (last && last.kind === 'assistant' && last.turn === latest) return items
-      items.push({
+      let assistant = null
+      for (let index = items.length - 1; index >= 0; index--) {
+        if (items[index].kind === 'assistant' && items[index].turn === latest) {
+          assistant = items[index]
+          break
+        }
+      }
+      if (assistant) {
+        if (!assistant.closed && !assistant.running && !assistant.interrupted) {
+          assistant.pending = true
+          markItem(assistant)
+        }
+        return items
+      }
+      const placeholder = {
         kind: 'assistant',
         key: 'pending-' + String(latest),
         turn: latest,
@@ -345,7 +344,8 @@ window.__ModuleLoader__.load({
         tail: null,
         usage: null,
         attachments: 0,
-      })
+      }
+      items.push(markItem(placeholder))
       return items
     }
 
@@ -359,231 +359,334 @@ window.__ModuleLoader__.load({
         .trim()
     }
 
-    const TICK = String.fromCharCode(96)
-    const FENCE_RE = new RegExp('^\\s*' + TICK + TICK + TICK + '(\\S*)\\s*$')
-    const HEADING_RE = /^(#{1,6})\s+(.*)$/
-    const HR_RE = /^\s*([-*_])(\s*\1){2,}\s*$/
-    const UL_RE = /^\s*([-*+])\s+(.*)$/
-    const OL_RE = /^\s*(\d+)[.)]\s+(.*)$/
-    const QUOTE_RE = /^\s*>\s?(.*)$/
-    const LINK_RE = /^\[([^\]]+)\]\(([^)\s]+)\)$/
-    const INLINE_RE = new RegExp(
-      TICK + '([^' + TICK + ']+)' + TICK +
-      '|\\*\\*([^*]+)\\*\\*' +
-      '|__([^_]+)__' +
-      '|\\*([^*\\n]+)\\*' +
-      '|_([^_\\n]+)_' +
-      '|\\[([^\\]]+)\\]\\(([^)\\s]+)\\)' +
-      '|~~([^~]+)~~', 'g'
-    )
+    /* Markdown belongs to the host: MarkdownText is the same renderer the native
+       transcript uses (GFM, KaTeX, footnotes, code toolbars, URL sanitizing,
+       incremental streaming parse). This file only splits out ```dsh-ui fences,
+       which the host cannot know about, and passes every other line through. */
 
-    function isTableStart(lines, index) {
-      const line = lines[index]
-      if (!line || line.indexOf('|') < 0) return false
-      const next = lines[index + 1]
-      if (!next || next.indexOf('|') < 0 || next.indexOf('-') < 0) return false
-      return /^\s*\|?[\s:|-]+\|[\s:|-]*\s*$/.test(next)
-    }
+    const UI_FENCE_OPEN = /^\s*```dsh-ui(?:\s+.*)?$/
+    const FENCE_ANY = /^\s*```/
+    const FENCE_CLOSE = /^\s*```\s*$/
 
-    function startsBlock(lines, index) {
-      const line = lines[index]
-      if (line == null) return false
-      return FENCE_RE.test(line) ||
-        HEADING_RE.test(line) ||
-        QUOTE_RE.test(line) ||
-        UL_RE.test(line) ||
-        OL_RE.test(line) ||
-        HR_RE.test(line) ||
-        isTableStart(lines, index)
-    }
-
-    const WORD_RE = /[\p{L}\p{N}]/u
-
-    /**
-     * CommonMark does not read underscores inside a word as emphasis:
-     * snake_case_name and my__init__ stay literal. Asterisks are unaffected.
-     */
-    function underscoreRunsFree(value, match) {
-      const before = match.index > 0 ? value.charAt(match.index - 1) : ''
-      const end = match.index + match[0].length
-      const after = end < value.length ? value.charAt(end) : ''
-      return !WORD_RE.test(before) && !WORD_RE.test(after)
-    }
-
-    /**
-     * Inline markdown -> React children. Plain text only, no innerHTML, so model
-     * output can never inject markup. Links are limited to http(s)/mailto.
-     */
-    function renderInline(text, prefix, depth) {
-      const value = typeof text === 'string' ? text : ''
-      const out = []
-      let last = 0
-      let count = 0
-      /* Local instance: nested emphasis calls must not rewind the outer cursor. */
-      const pattern = new RegExp(INLINE_RE.source, 'g')
-      let match = pattern.exec(value)
-      while (match) {
-        if (match.index > last) out.push(value.slice(last, match.index))
-        const key = prefix + '-i' + count++
-        if (match[1] != null) {
-          out.push(e('code', { key, className: 'cgpt-inline-code' }, match[1]))
-        } else if (match[2] != null || match[3] != null) {
-          const inner = match[2] != null ? match[2] : match[3]
-          if (match[3] != null && !underscoreRunsFree(value, match)) out.push(match[0])
-          else out.push(e('strong', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
-        } else if (match[4] != null || match[5] != null) {
-          const inner = match[4] != null ? match[4] : match[5]
-          if (match[5] != null && !underscoreRunsFree(value, match)) out.push(match[0])
-          else out.push(e('em', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
-        } else if (match[6] != null) {
-          const href = safeUrl(match[7])
-          if (href) out.push(e('a', { key, href, target: '_blank', rel: 'noreferrer noopener' }, match[6]))
-          else out.push(match[6])
-        } else if (match[8] != null) {
-          out.push(e('del', { key }, match[8]))
+    /** Split assistant text into plain markdown and dsh-ui card segments. */
+    function splitUiFences(source) {
+      const lines = String(source == null ? '' : source).replace(/\r\n?/g, '\n').split('\n')
+      const parts = []
+      let text = []
+      let index = 0
+      let inFence = false
+      while (index < lines.length) {
+        const line = lines[index]
+        if (!inFence && UI_FENCE_OPEN.test(line)) {
+          if (text.length > 0) { parts.push({ kind: 'md', text: text.join('\n') }); text = [] }
+          const body = []
+          index++
+          /* An unterminated fence is mid-stream: keep the body as a pending card. */
+          while (index < lines.length && !FENCE_CLOSE.test(lines[index])) body.push(lines[index++])
+          if (index < lines.length) index++
+          parts.push({ kind: 'ui', source: body.join('\n') })
+          continue
         }
-        last = match.index + match[0].length
-        match = pattern.exec(value)
+        /* A ```dsh-ui line quoted inside another code fence is documentation,
+           not a card: track ordinary fences so those stay markdown. */
+        if (FENCE_ANY.test(line)) {
+          if (!inFence) inFence = true
+          else if (FENCE_CLOSE.test(line)) inFence = false
+        }
+        text.push(line)
+        index++
       }
-      if (last < value.length) out.push(value.slice(last))
-      return out
+      if (text.length > 0) parts.push({ kind: 'md', text: text.join('\n') })
+      return parts
     }
 
-    function splitRow(line) {
-      let value = line.trim()
-      if (value.charAt(0) === '|') value = value.slice(1)
-      if (value.charAt(value.length - 1) === '|') value = value.slice(0, -1)
-      return value.split('|').map((cell) => cell.trim())
+    function MarkdownBody(props) {
+      const parts = React.useMemo(() => splitUiFences(props.text), [props.text])
+      return parts.map((part, index) => part.kind === 'ui'
+        ? renderUiFence(part.source, 'ui-' + index)
+        : e(HOST_MARKDOWN, {
+          key: 'md-' + index,
+          text: part.text,
+          streaming: Boolean(props.streaming),
+          labels: MD_LABELS,
+        }))
     }
 
-    function CodeBlock(props) {
-      const code = typeof props.code === 'string' ? props.code : ''
-      const [copied, copy] = useCopy()
-      return e('div', { className: 'cgpt-code' },
-        e('div', { className: 'cgpt-code-bar' },
-          e('span', { className: 'cgpt-code-lang' }, props.lang || 'text'),
-          e('button', {
-            type: 'button',
-            className: 'cgpt-code-copy',
-            onClick: () => copy(code),
-            title: '复制代码',
-          }, copied ? '已复制' : '复制')
-        ),
-        e('pre', { className: 'cgpt-code-pre' }, e('code', null, code))
+    /* Memoized: settled messages keep the same text and must not re-render. */
+    const Markdown = React.memo(function Markdown(props) {
+      return e('div', { className: cx('cgpt-md', props.className) },
+        e(MarkdownBody, { text: props.text, streaming: props.streaming }))
+    })
+
+    /* Generated UI: a ```dsh-ui fence carries {"items":[...]} JSON and renders
+       as cards/tables/charts instead of a raw code block. Text nodes only, so
+       model output can never inject markup. */
+
+    function uiText(value) {
+      if (value === null || value === undefined) return ''
+      return typeof value === 'string' ? value : String(value)
+    }
+
+    function uiList(value, cap) {
+      return Array.isArray(value) ? value.slice(0, cap) : []
+    }
+
+    function uiNumber(value, fallback) {
+      const number = Number(value)
+      return Number.isFinite(number) ? number : fallback
+    }
+
+    function uiTone(value) {
+      return value === 'success' || value === 'warn' || value === 'danger' ? value : ''
+    }
+
+    function parseUiItems(source) {
+      try {
+        const value = JSON.parse(source)
+        if (Array.isArray(value)) return value
+        if (value && Array.isArray(value.items)) return value.items
+      } catch (error) {}
+      return null
+    }
+
+    function uiTable(props) {
+      const columns = uiList(props.columns, 8).map(uiText)
+      const rows = uiList(props.rows, 60)
+      return e('div', { className: 'cgpt-ui-table-wrap' },
+        e('table', { className: 'cgpt-ui-table' },
+          columns.length > 0
+            ? e('thead', null, e('tr', null, columns.map((cell, i) => e('th', { key: i }, cell))))
+            : null,
+          e('tbody', null, rows.map((row, r) => e('tr', { key: r },
+            uiList(row, 8).map((cell, c) => e('td', { key: c }, uiText(cell)))
+          )))
+        )
       )
     }
 
-    function renderTable(lines, start) {
-      const header = splitRow(lines[start])
-      const rows = []
-      let index = start + 2
-      while (index < lines.length && lines[index].trim() !== '' && lines[index].indexOf('|') >= 0) {
-        rows.push(splitRow(lines[index]))
-        index++
-      }
-      const children = [
-        e('thead', { key: 'thead' }, e('tr', null, header.map((cell, i) =>
-          e('th', { key: 'h' + i }, renderInline(cell, 'th' + i, 0))
-        ))),
-        e('tbody', { key: 'tbody' }, rows.map((row, r) =>
-          e('tr', { key: 'r' + r }, row.map((cell, c) =>
-            e('td', { key: 'c' + c }, renderInline(cell, 'r' + r + 'c' + c, 0))
-          ))
-        )),
-      ]
-      return { node: e('div', { className: 'cgpt-table-wrap', key: 'table-' + start }, e('table', { className: 'cgpt-table' }, children)), next: index }
+    function uiBars(data, unit) {
+      const max = data.reduce((peak, item) => Math.max(peak, Math.abs(item.value)), 0) || 1
+      return e('div', { className: 'cgpt-ui-bars' }, data.map((item, i) =>
+        e('div', { key: i, className: 'cgpt-ui-bar-row' },
+          e('span', { className: 'cgpt-ui-bar-label' }, item.label),
+          e('div', { className: 'cgpt-ui-bar-track' },
+            e('div', {
+              className: 'cgpt-ui-bar-fill',
+              style: { width: (Math.abs(item.value) / max * 100).toFixed(1) + '%' },
+            })
+          ),
+          e('span', { className: 'cgpt-ui-bar-value' }, uiText(item.value) + unit)
+        )
+      ))
     }
 
-    /** Line-oriented block parser: enough GFM for chat answers, no raw HTML. */
-    function renderBlocks(text) {
-      const source = typeof text === 'string' ? text : ''
-      const lines = source.replace(/\r\n?/g, '\n').split('\n')
-      const out = []
-      let index = 0
-      let count = 0
-
-      while (index < lines.length) {
-        const line = lines[index]
-        if (line.trim() === '') { index++; continue }
-
-        const fence = FENCE_RE.exec(line)
-        if (fence) {
-          const lang = fence[1] || ''
-          const code = []
-          index++
-          while (index < lines.length && !FENCE_RE.test(lines[index])) {
-            code.push(lines[index])
-            index++
-          }
-          if (index < lines.length) index++
-          out.push(e(CodeBlock, { key: 'code-' + count++, code: code.join('\n'), lang }))
-          continue
-        }
-
-        const heading = HEADING_RE.exec(line)
-        if (heading) {
-          const level = Math.min(6, heading[1].length)
-          out.push(e('h' + level, { key: 'h-' + count++, className: 'cgpt-h cgpt-h' + level }, renderInline(heading[2].replace(/\s+#+\s*$/, ''), 'h' + count, 0)))
-          index++
-          continue
-        }
-
-        if (HR_RE.test(line)) {
-          out.push(e('hr', { key: 'hr-' + count++, className: 'cgpt-hr' }))
-          index++
-          continue
-        }
-
-        if (QUOTE_RE.test(line)) {
-          const quoteLines = []
-          while (index < lines.length && QUOTE_RE.test(lines[index])) {
-            quoteLines.push(QUOTE_RE.exec(lines[index])[1])
-            index++
-          }
-          out.push(e('blockquote', { key: 'quote-' + count++, className: 'cgpt-quote' },
-            quoteLines.map((item, i) => e('p', { key: 'p' + i }, renderInline(item, 'quote' + i, 0)))
-          ))
-          continue
-        }
-
-        if (isTableStart(lines, index)) {
-          const table = renderTable(lines, index)
-          out.push(table.node)
-          index = table.next
-          continue
-        }
-
-        if (UL_RE.test(line) || OL_RE.test(line)) {
-          const ordered = OL_RE.test(line)
-          const items = []
-          while (index < lines.length && (ordered ? OL_RE.test(lines[index]) : UL_RE.test(lines[index]))) {
-            const item = ordered ? OL_RE.exec(lines[index])[2] : UL_RE.exec(lines[index])[2]
-            items.push(item)
-            index++
-          }
-          out.push(e(ordered ? 'ol' : 'ul', { key: 'list-' + count++, className: 'cgpt-list' },
-            items.map((item, i) => e('li', { key: 'li' + i }, renderInline(item, 'li' + i, 0)))
-          ))
-          continue
-        }
-
-        const paragraph = [line]
-        index++
-        while (index < lines.length && lines[index].trim() !== '' && !startsBlock(lines, index)) {
-          paragraph.push(lines[index])
-          index++
-        }
-        out.push(e('p', { key: 'p-' + count++, className: 'cgpt-p' }, renderInline(paragraph.join(' '), 'p' + count, 0)))
-      }
-
-      return out
+    function uiLine(data) {
+      const width = 320
+      const height = 96
+      const pad = 8
+      const values = data.map((item) => item.value)
+      const max = Math.max.apply(null, values.concat([1]))
+      const min = Math.min.apply(null, values.concat([0]))
+      const span = max - min || 1
+      const points = data.map((item, i) => {
+        const x = data.length === 1 ? width / 2 : pad + (i / (data.length - 1)) * (width - pad * 2)
+        const y = height - pad - ((item.value - min) / span) * (height - pad * 2)
+        return [x, y]
+      })
+      return e('div', { className: 'cgpt-ui-chart-body' },
+        e('svg', {
+          className: 'cgpt-ui-svg',
+          viewBox: '0 0 ' + width + ' ' + height,
+          preserveAspectRatio: 'none',
+          width: '100%',
+          height: '120',
+          'aria-hidden': 'true',
+        },
+          e('polyline', {
+            className: 'cgpt-ui-path',
+            points: points.map((point) => point[0].toFixed(1) + ',' + point[1].toFixed(1)).join(' '),
+          }),
+          points.map((point, i) => e('circle', { key: i, cx: point[0], cy: point[1], r: 2.5 }))
+        ),
+        e('div', { className: 'cgpt-ui-axis' }, data.map((item, i) => e('span', { key: i }, item.label)))
+      )
     }
 
-    /* Memoized: during streaming every snapshot change re-renders the thread,
-       but settled messages keep the same text and must not be re-parsed. */
-    const Markdown = React.memo(function Markdown(props) {
-      return e('div', { className: cx('cgpt-md', props.className) }, renderBlocks(props.text))
-    })
+    function uiDonut(data) {
+      const total = data.reduce((sum, item) => sum + Math.max(0, item.value), 0) || 1
+      let offset = 25
+      const arcs = data.map((item, i) => {
+        const share = Math.max(0, item.value) / total * 100
+        const arc = e('circle', {
+          key: i,
+          cx: 21,
+          cy: 21,
+          r: 15.9155,
+          strokeDasharray: share + ' ' + (100 - share),
+          strokeDashoffset: offset,
+          className: 'cgpt-ui-arc cgpt-ui-arc-' + (i % 4),
+        })
+        offset -= share
+        return arc
+      })
+      return e('div', { className: 'cgpt-ui-chart-body cgpt-ui-donut' },
+        e('svg', { viewBox: '0 0 42 42', width: '128', height: '128', 'aria-hidden': 'true' }, arcs),
+        e('div', { className: 'cgpt-ui-legend' }, data.map((item, i) =>
+          e('div', { key: i, className: 'cgpt-ui-legend-row' },
+            e('span', { className: 'cgpt-ui-legend-dot cgpt-ui-arc-' + (i % 4) }),
+            e('span', { className: 'cgpt-ui-legend-label' }, item.label),
+            e('span', { className: 'cgpt-ui-legend-value' }, uiText(item.value) + ' · ' +
+              Math.round(Math.max(0, item.value) / total * 100) + '%')
+          )
+        ))
+      )
+    }
+
+    function UiChart(props) {
+      const item = props.item
+      const unit = uiText(item.unit)
+      const data = uiList(item.data, 12).map((row) => ({
+        label: uiText(row && row.label),
+        value: uiNumber(row && row.value, 0),
+      }))
+      const kind = item.kind === 'line' || item.kind === 'donut' ? item.kind : 'bars'
+      const [view, setView] = React.useState('chart')
+      const head = e('div', { className: 'cgpt-ui-chart-head' },
+        e('span', { className: 'cgpt-ui-card-title' }, uiText(item.title)),
+        e('div', { className: 'cgpt-ui-tabs' },
+          e('button', {
+            type: 'button',
+            className: cx('cgpt-ui-tab', view === 'chart' && 'is-active'),
+            onClick: () => setView('chart'),
+          }, '图表'),
+          e('button', {
+            type: 'button',
+            className: cx('cgpt-ui-tab', view === 'table' && 'is-active'),
+            onClick: () => setView('table'),
+          }, '数据')
+        )
+      )
+      const body = view === 'table'
+        ? uiTable({ columns: ['项目', '数值' + unit], rows: data.map((row) => [row.label, row.value]) })
+        : kind === 'line' ? uiLine(data) : kind === 'donut' ? uiDonut(data) : uiBars(data, unit)
+      return e('div', { className: 'cgpt-ui-card cgpt-ui-chart' }, head, body)
+    }
+
+    function renderUiItem(item, key, depth, budget) {
+      if (!item || typeof item !== 'object' || depth > 8 || budget.left <= 0) return null
+      budget.left--
+      const tone = uiTone(item.tone)
+      switch (item.type) {
+        case 'callout':
+          return e('div', { key, className: cx('cgpt-ui-callout', tone && 'cgpt-ui-tone-' + tone) }, uiText(item.content))
+        case 'stat':
+          return e('div', { key, className: cx('cgpt-ui-stat', tone && 'cgpt-ui-tone-' + tone) },
+            e('div', { className: 'cgpt-ui-stat-value' }, uiText(item.value)),
+            e('div', { className: 'cgpt-ui-stat-label' }, uiText(item.label)),
+            item.delta ? e('div', { className: 'cgpt-ui-stat-delta' }, uiText(item.delta)) : null
+          )
+        case 'stats':
+          return e('div', { key, className: 'cgpt-ui-stats' },
+            uiList(item.items, 6).map((stat, i) =>
+              renderUiItem({ ...(stat || {}), type: 'stat' }, key + '-' + i, depth + 1, budget))
+          )
+        case 'chart':
+          return e(UiChart, { key, item })
+        case 'table':
+          return e('div', { key, className: 'cgpt-ui-card' },
+            item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,
+            uiTable({ columns: item.columns, rows: item.rows })
+          )
+        case 'steps':
+          return e('div', { key, className: 'cgpt-ui-card' },
+            item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,
+            e('ol', { className: 'cgpt-ui-steps' }, uiList(item.steps, 8).map((step, i) => {
+              const entry = step && typeof step === 'object' ? step : { title: step }
+              /* steps carry done/active/todo/failed, the tone classes success/danger. */
+              const stepTone = entry.state === 'done' ? 'success' : entry.state === 'failed' ? 'danger' : ''
+              return e('li', { key: i, className: cx('cgpt-ui-step', stepTone && 'cgpt-ui-tone-' + stepTone) },
+                e('span', { className: 'cgpt-ui-step-index' }, String(i + 1)),
+                e('div', { className: 'cgpt-ui-step-body' },
+                  e('div', { className: 'cgpt-ui-step-title' }, uiText(entry.title)),
+                  entry.desc ? e('div', { className: 'cgpt-ui-step-desc' }, uiText(entry.desc)) : null
+                )
+              )
+            }))
+          )
+        case 'progress':
+          return e('div', { key, className: 'cgpt-ui-card' },
+            item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,
+            uiList(item.items, 6).map((row, i) => {
+              const value = uiNumber(row && row.value, 0)
+              /* An explicitly non-positive max is invalid input, not "unspecified": never fabricate a 100. */
+              const given = uiNumber(row && row.max, NaN)
+              const max = Number.isFinite(given) ? Math.max(0, given) : 100
+              const pct = max > 0 ? Math.max(0, Math.min(100, value / max * 100)) : 0
+              const barTone = uiTone(row && row.tone)
+              return e('div', { key: i, className: 'cgpt-ui-progress' },
+                e('div', { className: 'cgpt-ui-progress-head' },
+                  e('span', null, uiText(row && row.label)),
+                  e('span', { className: 'cgpt-ui-progress-value' }, max > 0 ? uiText(value) + ' / ' + uiText(max) : uiText(value))
+                ),
+                max > 0 ? e('div', { className: 'cgpt-ui-progress-track' },
+                  e('div', {
+                    className: cx('cgpt-ui-progress-fill', barTone && 'cgpt-ui-tone-' + barTone),
+                    style: { width: pct.toFixed(1) + '%' },
+                  })
+                ) : null
+              )
+            })
+          )
+        case 'tags':
+          return e('div', { key, className: 'cgpt-ui-tags' }, uiList(item.items, 12).map((tag, i) => {
+            const entry = tag && typeof tag === 'object' ? tag : { label: tag }
+            const tagTone = uiTone(entry.tone)
+            return e('span', { key: i, className: cx('cgpt-ui-tag', tagTone && 'cgpt-ui-tone-' + tagTone) }, uiText(entry.label))
+          }))
+        case 'keyvalue':
+          return e('div', { key, className: 'cgpt-ui-card cgpt-ui-kv' }, uiList(item.pairs, 12).map((pair, i) =>
+            e('div', { key: i, className: 'cgpt-ui-kv-row' },
+              e('span', { className: 'cgpt-ui-kv-key' }, uiText(pair && pair.label)),
+              e('span', { className: 'cgpt-ui-kv-value' }, uiText(pair && pair.value))
+            )
+          ))
+        case 'card':
+          return e('div', { key, className: 'cgpt-ui-card' },
+            item.title ? e('div', { className: 'cgpt-ui-card-title' }, uiText(item.title)) : null,
+            uiList(item.items, 24).map((child, i) => renderUiItem(child, key + '-' + i, depth + 1, budget))
+          )
+        case 'row':
+        case 'col':
+        case 'grid': {
+          const cols = Math.min(4, Math.max(1, uiNumber(item.cols, 2)))
+          const layout = item.type === 'grid' ? 'cgpt-ui-grid cgpt-ui-grid-' + cols : 'cgpt-ui-' + item.type
+          return e('div', { key, className: layout },
+            uiList(item.items, 24).map((child, i) => renderUiItem(child, key + '-' + i, depth + 1, budget))
+          )
+        }
+        default:
+          return null
+      }
+    }
+
+    /* Mid-stream a fence is still truncated JSON. Show a quiet placeholder with
+       the raw text folded away rather than flashing a half-typed code block. */
+    function renderUiFence(source, key) {
+      const items = parseUiItems(source)
+      if (!items) {
+        return e('div', { key, className: 'cgpt-ui-pending' },
+          e('div', null, '组件数据不完整'),
+          e('details', null,
+            e('summary', null, '原始数据'),
+            e('pre', null, source)
+          )
+        )
+      }
+      /* One budget for the whole fence: nested cards must not build an unbounded tree. */
+      const budget = { left: 200 }
+      return e('div', { key, className: 'cgpt-ui' },
+        items.slice(0, 24).map((item, i) => renderUiItem(item, 'ui-' + i, 0, budget)))
+    }
 
     function toolName(root) {
       if (!root) return ''
@@ -673,7 +776,7 @@ window.__ModuleLoader__.load({
       const result = toolResultText(tool)
       const duration = toolDuration(tool)
       const [open, setOpen] = React.useState(status === 'error')
-      const [copied, copy] = useCopy()
+      const { copied, onCopy } = HOST_UI.useClipboardCopy(result)
       React.useEffect(() => { if (status === 'error') setOpen(true) }, [status])
       const hasBody = Boolean(args || result)
       const subCalls = tool && Array.isArray(tool.subCalls) ? tool.subCalls : []
@@ -704,7 +807,7 @@ window.__ModuleLoader__.load({
           result ? e('div', { className: 'cgpt-tool-section' },
             e('div', { className: 'cgpt-tool-label-row' },
               e('span', { className: 'cgpt-tool-label' }, status === 'error' ? '错误' : '结果'),
-              e('button', { type: 'button', className: 'cgpt-link-btn', onClick: () => copy(result) }, copied ? '已复制' : '复制')
+              e('button', { type: 'button', className: 'cgpt-link-btn', onClick: onCopy }, copied ? '已复制' : '复制')
             ),
             e('pre', { className: cx('cgpt-tool-pre', status === 'error' && 'cgpt-tool-pre-error') }, truncate(result, 6000))
           ) : null,
@@ -717,11 +820,11 @@ window.__ModuleLoader__.load({
 
     function CopyAction(props) {
       const text = typeof props.text === 'string' ? props.text : ''
-      const [copied, copy] = useCopy()
+      const { copied, onCopy } = HOST_UI.useClipboardCopy(text)
       return e('button', {
         type: 'button',
         className: cx('cgpt-copy', props.className),
-        onClick: () => copy(text),
+        onClick: onCopy,
         disabled: !text,
         title: props.title || '复制',
       }, copied ? '已复制' : (props.label || '复制'))
@@ -730,6 +833,60 @@ window.__ModuleLoader__.load({
     function Avatar(props) {
       const user = props.role === 'user'
       return e('div', { className: cx('cgpt-avatar', user && 'cgpt-avatar-user') }, user ? '你' : 'AI')
+    }
+
+    /** FNV-1a: a content fingerprint for the memo, so an equal-length rewrite never slips through. */
+    function fingerprint(text) {
+      let hash = 0x811c9dc5
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i)
+        hash = Math.imul(hash, 0x01000193)
+      }
+      return hash >>> 0
+    }
+
+    function markItem(item) {
+      let live = false
+      let sig = ''
+      if (item.kind === 'user') {
+        sig = 'u:' + (item.text ? item.text.length : 0) + ':' + (item.attachments || 0) + ':' + String(item.time)
+      } else if (item.kind === 'assistant') {
+        live = Boolean(item.running || item.pending)
+        sig = 'a:' + String(item.turn) + ':' + String(item.time) + ':' + (item.running ? 1 : 0) + (item.interrupted ? 1 : 0) + (item.closed ? 1 : 0) + (item.pending ? 1 : 0) + ':' + item.parts.length
+        const usage = item.usage
+        if (usage) sig += ':u' + (usage.totalTokens || 0) + '/' + (usage.uncachedInputTokens || 0)
+        for (const part of item.parts) {
+          if (part.type === 'tool') {
+            const tool = part.tool
+            const status = toolStatus(tool)
+            if (status !== 'done' && status !== 'error') live = true
+            const content = tool && 'kind' in tool && Array.isArray(tool.content) ? tool.content.length : 0
+            const subs = tool && Array.isArray(tool.subCalls) ? tool.subCalls.length : 0
+            sig += '|t' + status + content + 's' + subs
+          } else {
+            sig += '|' + part.type + (part.text ? part.text.length + ':' + fingerprint(part.text) : 0)
+          }
+        }
+      } else {
+        /* Notes are rare, so their short fields go in whole: an equal-length
+           rewrite (3/10 -> 4/10) used to compare equal and freeze the row. */
+        sig = 'n:' + (item.text || '') + '|' + (item.message || '') + '|' + (item.code || '') + '|' + (item.summary ? item.summary.length : 0)
+      }
+      item.sig = sig
+      item.live = live
+      return item
+    }
+
+    /** React.memo comparator for one row: only a live row or a new fingerprint re-renders. */
+    function sameMessage(prev, next) {
+      if (prev === next) return true
+      if (!prev || !next) return false
+      if (prev.variant !== next.variant) return false
+      const a = prev.item
+      const b = next.item
+      if (!a || !b) return a === b
+      if (b.live) return false
+      return a.key === b.key && a.sig === b.sig
     }
 
     function UserMessage(props) {
@@ -766,7 +923,7 @@ window.__ModuleLoader__.load({
           e('span', { className: 'cgpt-reason-count' }, fmtCount(text.length) + ' 字'),
           e('span', { className: cx('cgpt-reason-chevron', open && 'is-open') }, '›')
         ),
-        open ? e('div', { className: 'cgpt-reason-body' }, e(Markdown, { text })) : null
+        open ? e('div', { className: 'cgpt-reason-body' }, e(Markdown, { text, streaming: props.streaming })) : null
       )
     }
 
@@ -808,7 +965,7 @@ window.__ModuleLoader__.load({
           body.push(e(ReasoningBlock, { key: 'r' + index, text: part.text, streaming: streaming && index === item.parts.length - 1 }))
         } else if (part.type === 'text') {
           body.push(e('div', { key: 't' + index, className: 'cgpt-prose' },
-            e(Markdown, { text: part.text }),
+            e(Markdown, { text: part.text, streaming: streaming && index === lastText }),
             streaming && index === lastText ? e('span', { className: 'cgpt-cursor', 'aria-hidden': 'true' }) : null
           ))
         } else if (part.type === 'tool') {
@@ -816,7 +973,9 @@ window.__ModuleLoader__.load({
         }
       })
 
-      if (body.length === 0) body.push(e(ThinkingRow, { key: 'thinking', label: item.pending ? '思考中' : '正在生成' }))
+      /* A closed empty turn (tail-only) shows its chip and usage instead of a spinner. */
+      if (isPending) body.push(e(ThinkingRow, { key: 'thinking', label: '思考中' }))
+      else if (body.length === 0 && !item.closed) body.push(e(ThinkingRow, { key: 'thinking', label: '正在生成' }))
 
       return e('article', { className: cx('cgpt-msg', 'cgpt-msg-assistant', 'cgpt-msg-' + variant) },
         variant === 'C' ? e(Avatar, { role: 'assistant' }) : null,
@@ -859,6 +1018,12 @@ window.__ModuleLoader__.load({
       }
       return e('div', { className: 'cgpt-system' }, e('span', null, item.text))
     }
+
+    /* Settled rows keep their DOM: a 300-turn thread must not re-render 300
+       message subtrees for one streamed token. */
+    const MemoUserMessage = React.memo(UserMessage, sameMessage)
+    const MemoAssistantMessage = React.memo(AssistantMessage, sameMessage)
+    const MemoSystemNote = React.memo(SystemNote, sameMessage)
 
     const HOST_VERSION = hostVersion()
 
@@ -1052,9 +1217,9 @@ window.__ModuleLoader__.load({
 
       const children = []
       for (const item of items) {
-        if (item.kind === 'user') children.push(e(UserMessage, { key: item.key, item, variant }))
-        else if (item.kind === 'assistant') children.push(e(AssistantMessage, { key: item.key, item, variant }))
-        else children.push(e(SystemNote, { key: item.key, item }))
+        if (item.kind === 'user') children.push(e(MemoUserMessage, { key: item.key, item, variant }))
+        else if (item.kind === 'assistant') children.push(e(MemoAssistantMessage, { key: item.key, item, variant }))
+        else children.push(e(MemoSystemNote, { key: item.key, item }))
       }
 
       return e('div', { className: cx('cgpt-root', 'cgpt-v-' + variant), ref: rootRef },
@@ -1110,7 +1275,7 @@ window.__ModuleLoader__.load({
 
     exports.apply = apply
     exports.inject = ['slots']
-    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks, StreamView }
+    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, StreamView, markItem, sameMessage, UserMessage, AssistantMessage, SystemNote }
     module.exports = exports
     return module.exports
   },

@@ -13,3 +13,7 @@ Default five triage roles: `needs-triage`, `needs-info`, `ready-for-agent`, `rea
 ### Domain docs
 
 multi-context: root `GLOSSARY-MAP.md` indexes per-context `GLOSSARY.md` files. See `docs/agents/domain.md`.
+
+## 子代理派发规则（本地 Qwen4）
+
+全局规则已移入 `~/.agents/AGENTS.md`（「本地 Qwen4 子代理派发（全局）」一节），所有项目通用，此处不再重复。

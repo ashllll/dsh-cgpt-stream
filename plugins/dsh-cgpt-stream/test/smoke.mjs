@@ -1,46 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
+import { loadClient } from './load.mjs'
 
-const file = new URL('../client.js', import.meta.url)
-const code = await readFile(file, 'utf8')
-assert.ok(!code.includes('__CGPT_CSS__'), 'CSS placeholder must be replaced')
-assert.ok(code.includes('__ModuleLoader__.load'), 'client bundle must self-register')
+const { mod } = await loadClient()
 
-let entry = null
-const window = { __ModuleLoader__: { load(definition) { entry = definition } } }
-const ReactStub = {
-  Component: class {},
-  createElement(type, props) {
-    return { type, props: props || {}, children: Array.prototype.slice.call(arguments, 2) }
-  },
-  useState(value) { return [value, () => {}] },
-  useEffect() {},
-  useLayoutEffect() {},
-  useMemo(fn) { return fn() },
-  useRef(value) { return { current: value } },
-  memo(fn) { return fn },
-}
-vm.runInNewContext(code, {
-  window,
-  console,
-  setTimeout,
-  clearTimeout,
-  URLSearchParams,
-  ResizeObserver: undefined,
-}, { filename: 'client.js' })
-
-assert.ok(entry, 'module loader entry was not registered')
-assert.equal(entry.id, 'dsh-cgpt-stream')
-const mod = entry.factory((name) => {
-  assert.equal(name, 'react')
-  return ReactStub
-})
-assert.equal(typeof mod.apply, 'function')
-assert.equal(JSON.stringify(mod.inject), '["slots"]')
-assert.ok(mod.__test, 'test helpers missing')
-
-const { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks, StreamView } = mod.__test
+const { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, StreamView, AssistantMessage } = mod.__test
 
 function node(kind, data, turn) {
   return {
@@ -113,17 +76,101 @@ assert.equal(pending[1].kind, 'assistant')
 assert.equal(pending[1].pending, true)
 assert.equal(pending[1].running, true)
 
-const markdown = JSON.stringify(renderBlocks('**hi** <img src=x onerror=alert(1)>'))
-assert.ok(markdown.includes('strong'))
-assert.ok(markdown.includes('<img'))
-assert.ok(!markdown.includes('dangerouslySetInnerHTML'))
-assert.ok(!JSON.stringify(renderBlocks('[x](javascript:alert(1))')).includes('javascript:'))
-const underscore = JSON.stringify(renderBlocks('snake_case_name my__init__'))
-assert.ok(!underscore.includes('"em"') && !underscore.includes('"strong"'), 'intraword underscores stay literal')
-assert.ok(JSON.stringify(renderBlocks('_em_ and **bold**')).includes('"em"'), 'spaced emphasis still renders')
-const unclosed = renderBlocks('```js\nconst x = 1')
-assert.equal(unclosed.length, 1)
-assert.equal(unclosed[0].props.code, 'const x = 1', 'unclosed fence renders as code')
+const waitingSnapshot = {
+  order: ['wait-a', 'wait-t'],
+  nodes: {
+    get(key) {
+      if (key === 'wait-a') return node('assistant-step', {
+        status: 'settled', turn: 1,
+        blocks: [{ kind: 'text', text: '先检查项目。' }],
+      }, 1)
+      if (key === 'wait-t') return node('tool-call', {
+        root: { kind: 'tool-result', phase: 'result', name: 'functions.exec_command', argsRaw: '{}', resultText: 'ok' },
+      }, 1)
+    },
+  },
+  timeline: { turnOrder: [1], turns: { get: () => ({ status: 'open' }) } },
+}
+const waiting = withPending(buildItems(waitingSnapshot), waitingSnapshot)
+assert.equal(waiting.length, 1)
+assert.equal(waiting[0].pending, true)
+assert.equal(waiting[0].running, false, 'settled text must not gain a streaming cursor')
+const waitingText = collectText(StreamView({ useChat: (select) => select(waitingSnapshot) })).join('\n')
+assert.match(waitingText, /思考中/)
+assert.ok(!waitingText.includes('已完成'))
+
+const closedWaitingSnapshot = {
+  ...waitingSnapshot,
+  timeline: { turnOrder: [1], turns: { get: () => ({ status: 'closed' }) } },
+}
+assert.equal(withPending(buildItems(closedWaitingSnapshot), closedWaitingSnapshot)[0].pending, false)
+
+for (const separatorKind of ['turn-error', 'turn-max-tokens']) {
+  const separated = new Map([
+    ['sep-a', node('assistant-step', {
+      status: 'running', turn: 1,
+      blocks: [{ kind: 'text', text: '回答' }],
+    }, 1)],
+    ['sep-x', node(separatorKind, separatorKind === 'turn-error' ? { message: 'boom' } : { seq: 4 }, 1)],
+    ['sep-tail', node('turn-tail', {
+      turn: 1, seq: 5,
+      tokenUsage: { uncachedInputTokens: 10, outputTokens: 5, totalTokens: 15 },
+    }, 1)],
+  ])
+  const separatedSnapshot = { order: [...separated.keys()], nodes: { get: (key) => separated.get(key) } }
+  const separatedItems = buildItems(separatedSnapshot)
+  assert.equal(separatedItems[0].kind, 'assistant')
+  assert.equal(separatedItems[0].closed, true, separatorKind + ' must not hide the closing tail')
+  assert.equal(separatedItems[0].running, false)
+  assert.equal(separatedItems[0].usage.totalTokens, 15)
+}
+
+const crossTurn = new Map([
+  ['cross-a', node('assistant-step', { status: 'running', turn: 1, blocks: [{ kind: 'text', text: '旧轮回答' }] }, 1)],
+  ['cross-tail', node('turn-tail', { turn: 2, seq: 6, tokenUsage: { totalTokens: 99 } }, 2)],
+])
+const crossTurnItems = buildItems({ order: [...crossTurn.keys()], nodes: { get: (key) => crossTurn.get(key) } })
+assert.equal(crossTurnItems[0].closed, false, 'a later turn tail must not close an earlier assistant')
+assert.equal(crossTurnItems[0].usage, null)
+
+const emptyTurn = new Map([
+  ['empty-a', node('assistant-step', { status: 'settled', turn: 1, time: 2, blocks: [] }, 1)],
+  ['empty-t', node('turn-tail', { turn: 1, seq: 3, tokenUsage: { totalTokens: 42 } }, 1)],
+])
+const emptySnapshot = {
+  order: [...emptyTurn.keys()],
+  nodes: { get: (key) => emptyTurn.get(key) },
+  timeline: { turnOrder: [1], turns: { get: () => ({ status: 'closed' }) } },
+}
+const emptyItems = buildItems(emptySnapshot)
+assert.equal(emptyItems.length, 1, 'a settled empty turn keeps its closing row instead of vanishing')
+assert.equal(emptyItems[0].usage.totalTokens, 42, 'the empty turn tail keeps its token usage')
+const emptyText = collectText(StreamView({ useChat: (select) => select(emptySnapshot) })).join('\n')
+assert.ok(emptyText.includes('42 tokens'), 'the empty row shows its token usage')
+assert.ok(!emptyText.includes('正在生成'), 'a closed empty row does not claim to be generating')
+
+function retryNote(retryState, status) {
+  const retry = node('model-retry', { turn: 1, current: { retryState, attempts: 1 } }, 1)
+  retry.location = { kind: 'step', step: { number: 1, status }, turn: { turn: 1, status } }
+  return buildItems({ order: ['retry'], nodes: { get: () => retry } })[0].text
+}
+assert.equal(retryNote('scheduled', 'open'), '模型请求重试中…')
+assert.equal(retryNote('started', 'open'), '模型请求重试中…')
+assert.equal(retryNote('cancelled', 'closed'), '模型请求重试已取消')
+assert.equal(retryNote('started', 'closed'), '模型请求已重试')
+
+const renderMarkdown = (text) => MarkdownBody({ text })
+/* Markdown belongs to the host renderer; our only job is the hand-off. */
+const passed = JSON.stringify(renderMarkdown('**hi** <img src=x onerror=alert(1)>'))
+assert.ok(passed.includes('**hi**'), 'markdown text is handed to the host verbatim')
+assert.ok(String(renderMarkdown('**hi**').length) === '1', 'one markdown segment for plain text')
+assert.equal(splitUiFences('a\n```dsh-ui\n{"items":[]}\n```\nb').length, 3, 'card splits the markdown in two')
+assert.equal(splitUiFences('a\n```dsh-ui\n{"items":[]}').length, 2, 'unterminated fence still yields a card')
+assert.equal(splitUiFences('```js\nconst x = 1\n```').length, 1, 'foreign fences stay in the markdown')
+assert.equal(splitUiFences('a\n```dsh-ui json\n{"items":[]}\n```').length, 2, 'a stray word after dsh-ui still opens the card')
+const quoted = splitUiFences('```markdown\n```dsh-ui\n{"items":[]}\n```\n```')
+assert.equal(quoted.length, 1, 'a dsh-ui line quoted inside a code fence stays markdown')
+assert.ok(quoted[0].text.includes('```dsh-ui'), 'the quoted fence keeps its source text')
 
 function collectClassNames(node, out = []) {
   if (node == null) return out
@@ -133,10 +180,138 @@ function collectClassNames(node, out = []) {
   if (node.props && node.props.className) out.push(node.props.className)
   return collectClassNames(node.children, out)
 }
+
+function collectText(node, out = []) {
+  if (node == null || typeof node === 'boolean') return out
+  if (Array.isArray(node)) { for (const child of node) collectText(child, out); return out }
+  if (typeof node === 'string' || typeof node === 'number') { out.push(String(node)); return out }
+  if (typeof node !== 'object') return out
+  if (typeof node.type === 'function') return collectText(node.type(node.props), out)
+  return collectText(node.children, out)
+}
 const viewClasses = (snap) => collectClassNames(StreamView({ useChat: (select) => select(snap) })).join(' ')
 const emptyClasses = viewClasses({ order: [], nodes: { get() {} }, timeline: { turnOrder: [], turns: { get() {} } } })
 assert.ok(emptyClasses.includes('cgpt-empty-A'), 'empty snapshot renders the fallback empty state')
 const fullClasses = viewClasses(snapshot)
 assert.ok(fullClasses.includes('cgpt-msg-user') && fullClasses.includes('cgpt-msg-assistant'), 'message snapshot renders user and assistant rows')
+
+/* dsh-ui fences: JSON becomes components, never a code block or markup. */
+const uiFence = (payload) => '```dsh-ui\n' + JSON.stringify(payload) + '\n```'
+
+/* The split feeds the assistant row end to end: prose stays prose, fence is a card. */
+const mixedText = '第一段\n\n' + uiFence({ items: [{ type: 'callout', content: '卡片结论' }] }) + '\n\n第三段'
+const mixedItem = buildItems({ order: ['mix'], nodes: {
+  get: () => node('assistant-step', { status: 'closed', turn: 1, blocks: [{ kind: 'text', text: mixedText }] }, 1),
+} })[0]
+const mixedRow = AssistantMessage({ item: mixedItem, variant: 'A' })
+assert.ok(collectText(mixedRow).join(' ').includes('卡片结论'), 'card content reaches the assistant row')
+assert.ok(collectText(mixedRow).join(' ').includes('第三段'), 'prose after the card is kept')
+assert.ok(collectClassNames(mixedRow).join(' ').includes('cgpt-ui-callout'), 'the fence renders as a card inside the row')
+
+const uiBlocks = renderMarkdown(uiFence({ items: [
+  { type: 'card', title: '分组', items: [
+    { type: 'stats', items: [{ label: '总数', value: 252 }, { label: '分组', value: 3 }] },
+    { type: 'table', columns: ['通道', '产出'], rows: [['mermaid', '架构图'], ['dsh-ui', '卡片']] },
+    { type: 'chart', kind: 'bars', title: '分布', data: [{ label: '网络', value: 124 }, { label: '系统', value: 86 }] },
+  ] },
+  { type: 'steps', steps: [{ title: '读数据' }, { title: '出结论', desc: '带说明' }] },
+  { type: 'callout', tone: 'info', content: '结论' },
+] }))
+const uiClasses = collectClassNames(uiBlocks).join(' ')
+const uiTextAll = collectText(uiBlocks).join(' ')
+assert.ok(uiClasses.includes('cgpt-ui-card'), 'dsh-ui fence renders a card')
+assert.ok(uiClasses.includes('cgpt-ui-table'), 'table item renders a table')
+assert.ok(uiClasses.includes('cgpt-ui-bar-fill'), 'chart renders bars')
+assert.ok(!uiClasses.includes('cgpt-code'), 'dsh-ui fence is not dumped as code')
+assert.ok(uiTextAll.includes('252') && uiTextAll.includes('网络') && uiTextAll.includes('读数据'))
+assert.ok(uiTextAll.includes('数据'), 'chart keeps the local data-table toggle')
+
+const partial = renderMarkdown('```dsh-ui\n{"items":[{"type":"stat","label":"总')
+assert.ok(collectClassNames(partial).join(' ').includes('cgpt-ui-pending'), 'truncated fence shows a placeholder')
+assert.ok(collectText(partial).join(' ').includes('组件数据不完整'))
+
+assert.doesNotThrow(() => renderMarkdown(uiFence({ items: [{ type: 'nope' }, null, 42, { type: 'chart', data: [] }] })))
+assert.ok(!collectClassNames(renderMarkdown(uiFence({ items: [{ type: 'nope' }] }))).join(' ').includes('cgpt-ui-card'), 'unknown types render nothing')
+
+const stepTones = collectClassNames(renderMarkdown(uiFence({
+  items: [{ type: 'steps', steps: [{ title: 'a', state: 'done' }, { title: 'b', state: 'failed' }, { title: 'c', state: 'todo' }] }],
+}))).join(' ')
+assert.ok(stepTones.includes('cgpt-ui-tone-success') && stepTones.includes('cgpt-ui-tone-danger'), 'step state drives its tone, not the unused tone field')
+
+assert.ok(collectText(renderMarkdown(uiFence({
+  items: [{ type: 'stats', items: [{ type: 'nope', label: 'X', value: 7 }] }],
+}))).join(' ').includes('7'), 'a stats entry cannot override its own type')
+
+let deep = { type: 'card', items: [] }
+for (let i = 0; i < 40; i++) deep = { type: 'card', items: [deep] }
+const deepUi = collectClassNames(renderMarkdown(uiFence({ items: [deep] }))).join(' ')
+assert.ok((deepUi.match(/cgpt-ui-card/g) || []).length <= 9, 'nested cards stop at the depth cap')
+
+assert.notEqual(
+  mod.__test.markItem({ kind: 'note', key: 'note-1', text: '3/10', summary: '' }).sig,
+  mod.__test.markItem({ kind: 'note', key: 'note-1', text: '4/10', summary: '' }).sig,
+  'an equal-length note rewrite still changes the fingerprint'
+)
+
+const injected = collectText(renderMarkdown(uiFence({ items: [{ type: 'callout', content: '<img src=x onerror=alert(1)>' }] }))).join(' ')
+assert.ok(injected.includes('<img src=x onerror=alert(1)>'), 'component text is never parsed as markup')
+
+const manyRows = collectText(renderMarkdown(uiFence({
+  items: [{ type: 'table', columns: ['n'], rows: Array.from({ length: 61 }, (_, i) => ['r' + i]) }],
+}))).join(' ')
+assert.ok(manyRows.includes('r59') && !manyRows.includes('r60'), 'table rows are capped')
+
+const progressText = (row) => collectText(renderMarkdown(uiFence({ items: [{ type: 'progress', items: [row] }] }))).join(' ')
+assert.ok(progressText({ label: 'x', value: 30, max: 60 }).includes('30 / 60'), 'a valid max renders value / max')
+assert.ok(progressText({ label: 'x', value: 40 }).includes('40 / 100'), 'a missing max falls back to the protocol default')
+const zeroMaxText = progressText({ label: 'x', value: 5, max: 0 })
+assert.ok(zeroMaxText.includes('5'), 'an invalid-max row still shows its value')
+assert.ok(!zeroMaxText.includes('100'), 'an invalid max is never replaced by a fabricated 100')
+assert.ok(!collectClassNames(renderMarkdown(uiFence({ items: [{ type: 'progress', items: [{ label: 'x', value: 5, max: 0 }] }] }))).join(' ').includes('cgpt-ui-progress-track'), 'an invalid max drops the bar instead of faking a scale')
+
+/* Row memo: settled rows must be skippable, live rows must never be skipped. */
+const { markItem, sameMessage } = mod.__test
+const settle = (extra) => markItem(Object.assign({
+  kind: 'assistant', key: 'assistant-1', turn: 1, parts: [{ type: 'text', text: 'ok' }],
+  running: false, interrupted: false, settled: true, closed: true, pending: false,
+  time: 2, tail: {}, usage: { totalTokens: 5 }, attachments: 0,
+}, extra))
+const view = (item, variant = 'A') => ({ item, variant })
+
+assert.equal(sameMessage(view(settle()), view(settle())), true, 'identical settled rows skip')
+assert.equal(sameMessage(view(settle()), view(settle({ parts: [{ type: 'text', text: 'ok!' }] }))), false, 'grown text re-renders')
+assert.equal(sameMessage(view(settle()), view(settle(), 'C')), false, 'variant switch re-renders')
+assert.equal(sameMessage(view(settle({ running: true, closed: false })), view(settle({ running: true, closed: false }))), false, 'live row always re-renders')
+assert.equal(sameMessage(view(settle({ usage: { totalTokens: 9 } })), view(settle())), false, 'usage change re-renders')
+assert.equal(sameMessage(view(settle({ parts: [{ type: 'text', text: 'ok' }] })), view(settle({ parts: [{ type: 'text', text: 'OK' }] }))), false, 'an equal-length assistant rewrite re-renders')
+/* Property: two different same-length strings must never share a fingerprint (deterministic sampling). */
+for (let i = 0; i < 32; i++) {
+  const pick = (salt) => String.fromCharCode(0x4e00 + ((i * 2654435761 + salt * 40503) % 0x5000))
+  assert.notEqual(
+    settle({ parts: [{ type: 'text', text: pick(1) + '尾' }] }).sig,
+    settle({ parts: [{ type: 'text', text: pick(2) + '尾' }] }).sig,
+    'same-length assistant rewrites differ in fingerprint (i=' + i + ')'
+  )
+}
+
+const twoTurns = {
+  order: ['u1', 'a1', 'x1', 'u2', 'a2'],
+  nodes: {
+    get(key) {
+      return {
+        u1: { kind: 'user', data: { time: 1, content: [{ type: 'text', text: 'one' }] } },
+        a1: { kind: 'assistant-step', data: { status: 'settled', time: 2, blocks: [{ kind: 'text', text: 'first' }] }, location: { kind: 'turn', turn: { turn: 1 } } },
+        x1: { kind: 'turn-tail', data: { turn: 1, tokenUsage: { totalTokens: 3 } }, location: { kind: 'turn', turn: { turn: 1 } } },
+        u2: { kind: 'user', data: { time: 3, content: [{ type: 'text', text: 'two' }] } },
+        a2: { kind: 'assistant-step', data: { status: 'running', time: 4, blocks: [{ kind: 'text', text: 'sec' }] }, location: { kind: 'turn', turn: { turn: 2 } } },
+      }[key]
+    },
+  },
+  timeline: { turnOrder: [1, 2], turns: { get: () => ({ status: 'open' }) } },
+}
+const built = buildItems(twoTurns)
+assert.equal(built.length, 4)
+assert.equal(built[0].live, false)
+assert.equal(built[3].live, true, 'streaming row stays live')
 
 console.log('smoke: ok')

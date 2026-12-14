@@ -48,6 +48,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node build.mjs && node test/smoke.mjs",
+    "bench": "node test/bench.mjs",
     "prepack": "npm run test"
   }
 }

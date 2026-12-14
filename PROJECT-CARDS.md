@@ -1,11 +1,11 @@
-<!-- deep-ptc:project-cards v1 next=R1,F1,Q1,T12 -->
+<!-- deep-ptc:project-cards v1 next=R1,F1,Q1,T16 -->
 # Project cards
 
 > Maintained by Deep PTC in DeepSeek Harness: edit in a Deep PTC conversation, view 特点卡片 / Project cards.
 > User-approved settings guide this project. Features and requirements are records that can be checked and corrected.
 
 ## Completed tasks / 已完成任务
-<!-- card id=tasks kind=tasks rev=11 updated=2026-12-08T07:58:37.519Z -->
+<!-- card id=tasks kind=tasks rev=15 updated=2026-12-14T14:51:38.387Z -->
 
 - **T1** [done] 按 DSH 官方插件创作要求，创建一个类似 ChatGPT 的聊天流式对话框原型：先做二次补充审核调研，再开始原型设计； — 已交付独立插件 dsh-cgpt-stream 原型；虚拟 DSH 实测逐字流式、贴底/回底、工具参数、A/B/C、深色与窄屏；未安装到 desktop profile，空态与附件未覆盖。 (12/08)
 - **T2** [done] 审查当前 diff 中是否存在可删除或简化的过度设计，仅报告有代码证据且保持所需行为的建议。 — 完成当前 diff 的 Ponytail 审查；差异仅为代理配置/文档，未发现可证明的过度设计，未修改代码。 (12/08)
@@ -18,3 +18,7 @@
 - **T9** [done] 至少一项有证据的改进：用真实 React 渲染长对话快照测量流式视图的热点，若存在明显热点则优化并复测 — fmtTime 每渲染重建 Intl 格式化器（CPU 剖析 32.9% 采样），改为模块级复用；300 条消息渲染 27.8→16.0ms（−42%），生产版约 4.9ms；200 组时间戳输出逐字一致；npm test 通过，CI 48010753234 成功。 (12/08)
 - **T10** [done] 在真实 DSH 运行时验证空态与 A/B/C 切换、触屏（hover:none）下消息页脚可见性，若有问题则修复 — 真实运行时复验：触屏上下文（hover:none）页脚无需 hover 即显示、C 变体页脚分隔线正常、420px 无横向溢出、错误提示可渲染；空态在宿主不可达（README 已记）。更新 README 并提交 497ee8c7，CI 48012833036 成功。 (12/08)
 - **T11** [done] 补齐助手侧运行时验证（选中模型后的流式回复、代码块复制），并检查横幅中硬编码的 DSH 版本号是否可改为宿主真实版本 — 隔离 DSH 选中模型后：助手回复渲染、代码块复制（剪贴板内容一致）、推理块展开、页脚复制均验证；横幅版本改为读取宿主 __DSH_BOOT__.release.version 并在运行时显示 0.2.2-rc.5；npm test 通过，CI 48015188960 成功。 (12/08)
+- **T12** [done] 在真实运行时收集浏览器控制台告警/错误（含 React 警告），覆盖 A/B/C、工具调用与推理块，若有真实问题则修复 — 真实运行时控制台只有宿主自身的 [deepseek-account] 错误，插件无 React 警告（工具调用、推理块、A/B/C 全覆盖）；冒烟测试新增 StreamView 渲染断言（空态与消息态）；npm test 通过，CI 48015782697 成功。 (12/08)
+- **T13** [done] 用真实浏览器的可访问性树（AX tree）检查流式对话视图 A/B/C 的交互元素名称与角色，若有真实缺陷则修复 — AX 树检查：A/B/C 下样式切换、复制、工具按钮与对话记录区域均有角色和可访问名称，无未命名交互元素；README 记录证据，npm test 通过。 (12/08)
+- **T14** [done] 继续完善 dsh-cgpt-stream 插件，主动发现真实缺陷或体验问题并修复 — 修复 3 项生命周期缺陷，补充回归断言，并在隔离 DSH 中完成真实场景与 6 项边界诊断验证。 (12/08)
+- **T15** [done] 查看 /Volumes/U/CODE/聊天图标实现方式（dsh-cgpt-stream 插件仓库）的最新变更并汇报 — 只读梳理 dsh-cgpt-stream 仓库：12 条提交（最近 2026-12-08）＋工作区未提交的 dsh-ui 卡片渲染/宿主渲染器复用/性能与生命周期修复（14 文件，+1378/−746，另 3 个未跟踪新文件）；未运行测试。 (12/14)

@@ -184,6 +184,175 @@ body[data-ds-dark-theme] .cgpt-v-B {
   white-space: nowrap;
 }
 
+
+/* Settings gear and panel ------------------------------------------------ */
+
+.cgpt-proto-gear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--cgpt-border);
+  border-radius: 8px;
+  background: var(--cgpt-surface-2);
+  color: var(--cgpt-fg-2);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+.cgpt-proto-gear:hover {
+  color: var(--cgpt-fg);
+  background: var(--cgpt-surface-3);
+}
+.cgpt-proto-gear.is-active {
+  color: var(--cgpt-accent);
+  border-color: var(--cgpt-accent);
+  background: var(--cgpt-surface);
+}
+.cgpt-settings {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: min(320px, calc(100vw - 28px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--cgpt-border-strong);
+  border-radius: 12px;
+  background: var(--cgpt-surface);
+  color: var(--cgpt-fg);
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16);
+  backdrop-filter: none;
+  text-align: left;
+}
+body[data-ds-dark-theme] .cgpt-settings {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.cgpt-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.cgpt-settings-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cgpt-fg-3);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.cgpt-settings-close:hover {
+  color: var(--cgpt-fg);
+  background: var(--cgpt-surface-2);
+}
+.cgpt-settings-label {
+  margin: 10px 0 6px;
+  color: var(--cgpt-fg-3);
+  font-family: var(--cgpt-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.cgpt-settings-styles {
+  display: flex;
+  gap: 4px;
+}
+.cgpt-settings-style {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border: 1px solid var(--cgpt-border);
+  border-radius: 7px;
+  background: var(--cgpt-surface-2);
+  color: var(--cgpt-fg-2);
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.cgpt-settings-style b {
+  font-family: var(--cgpt-mono);
+  font-size: 10px;
+}
+.cgpt-settings-style.is-active {
+  border-color: var(--cgpt-accent);
+  color: var(--cgpt-fg);
+  background: var(--cgpt-surface);
+}
+.cgpt-settings-style.is-active b {
+  color: var(--cgpt-accent);
+}
+.cgpt-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cgpt-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 2px;
+  cursor: pointer;
+}
+.cgpt-settings-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.cgpt-settings-name {
+  font-size: 12.5px;
+  color: var(--cgpt-fg);
+}
+.cgpt-settings-hint {
+  font-size: 10.5px;
+  color: var(--cgpt-fg-3);
+  line-height: 1.35;
+}
+.cgpt-settings-toggle {
+  flex: none;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--cgpt-accent);
+  cursor: pointer;
+}
+.cgpt-settings-toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cgpt-settings-error {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cgpt-danger) 12%, transparent);
+  color: var(--cgpt-danger);
+  font-size: 11px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.cgpt-settings-note {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cgpt-border);
+  color: var(--cgpt-fg-3);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
 /* Stage and thread ------------------------------------------------------- */
 
 .cgpt-stage {

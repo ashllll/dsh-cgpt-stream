@@ -307,6 +307,7 @@
         case 'select':
         case 'choices':
         case 'button': {
+          if (budget.draftAllowed === false) return null
           const label = uiText(item.label).trim()
           if (!label || label.length > 120 || (item.type === 'button' && item.action !== 'draft')) {
             budget.reason = '不支持的操作或无效标签'
@@ -358,8 +359,8 @@
         open ? e('pre', null, source) : null)
     }
 
-    function renderUiItems(items, source, pendingReason) {
-      const budget = { left: 200, reason: '', pending: !!pendingReason }
+    function renderUiItems(items, source, pendingReason, settings) {
+      const budget = { left: 200, reason: '', pending: !!pendingReason, draftAllowed: !settings || settings.draft !== false }
       const children = uiList(items, 24, budget).map((item, i) => renderUiItem(item, 'ui-' + i, 0, budget))
       const reason = pendingReason || budget.reason
       if (reason) children.push(e(UiOriginal, { key: 'original', source, reason }))

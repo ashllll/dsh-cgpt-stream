@@ -5,7 +5,7 @@
        OpenUI Lang (see 24-openui.js). Every other line passes through. */
 
     /* A shorter run, or a different marker, cannot close a code example. */
-    function splitUiFences(source) {
+    function splitUiFences(source, features) {
       const lines = String(source ?? '').replace(/\r\n?/g, '\n').split('\n')
       const parts = []
       let start = 0
@@ -18,6 +18,7 @@
         const close = new RegExp('^ {0,3}' + marker[0] + '{' + marker.length + ',}[ \t]*$')
         while (++i < lines.length && !close.test(lines[i])) {}
         if (marker !== '```' || !['dsh-ui', 'openui', 'openui-lang'].includes(lang)) continue
+        if (features && ((lang === 'dsh-ui' && features.cards === false) || (lang !== 'dsh-ui' && features.openui === false))) continue
         if (body - 1 > start) parts.push({ kind: 'md', text: lines.slice(start, body - 1).join('\n') })
         parts.push({ kind: 'ui', lang: lang === 'dsh-ui' ? lang : 'openui',
           source: lines.slice(body, i).join('\n'), pending: i === lines.length })
@@ -58,7 +59,7 @@
       return source.slice(0, end) + suffix
     }
 
-    const UiFence = React.memo(function UiFence({ lang, source, pending }) {
+    const UiFence = React.memo(function UiFence({ lang, source, pending, settings }) {
       const data = pending ? previewPrefix(source, lang) : source
       let items
       let detail
@@ -75,13 +76,14 @@
         e('div', null, reason),
         detail ? e('div', { className: 'cgpt-ui-note' }, detail) : null,
         e('details', null, e('summary', null, '原始代码'), e('pre', null, source)))
-      return renderUiItems(items, source, pending ? reason : '')
+      return renderUiItems(items, source, pending ? reason : '', settings)
     })
 
     function MarkdownBody(props) {
-      const parts = React.useMemo(() => splitUiFences(props.text), [props.text])
+      const settings = props.settings || DEFAULT_SETTINGS
+      const parts = React.useMemo(() => splitUiFences(props.text, props.settings), [props.text, props.settings])
       return parts.map((part, index) => part.kind === 'ui'
-        ? e(UiFence, { key: 'ui-' + index, lang: part.lang, source: part.source, pending: part.pending })
+        ? e(UiFence, { key: 'ui-' + index, lang: part.lang, source: part.source, pending: part.pending, settings })
         : HOST_MARKDOWN
           ? e(HOST_MARKDOWN, {
             key: 'md-' + index,
@@ -95,5 +97,5 @@
     /* Memoized: settled messages keep the same text and must not re-render. */
     const Markdown = React.memo(function Markdown(props) {
       return e('div', { className: cx('cgpt-md', props.className) },
-        e(MarkdownBody, { text: props.text, streaming: props.streaming }))
+        e(MarkdownBody, { text: props.text, streaming: props.streaming, settings: props.settings }))
     })

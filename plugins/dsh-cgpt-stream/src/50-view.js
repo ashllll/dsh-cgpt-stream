@@ -116,8 +116,13 @@
       if (!projectionRef.current) projectionRef.current = {}
       const prependRef = React.useRef(null)
       const [visibleCount, setVisibleCount] = React.useState(ROW_WINDOW)
+      const [showSettings, setShowSettings] = React.useState(false)
+      const settings = React.useMemo(() => props.settings ? normalizeSettings(props.settings) : DEFAULT_SETTINGS, [props.settings])
+      const settingsState = props.settingsState || {
+        settings, phase: 'unavailable', supported: false, writable: false, ns: null, revision: null, pending: false, error: '',
+      }
       const items = React.useMemo(() => withPending(buildItems(snapshot, projectionRef.current), snapshot), [snapshot])
-      const hiddenCount = Math.max(0, items.length - visibleCount)
+      const hiddenCount = settings.windowing === false ? 0 : Math.max(0, items.length - visibleCount)
       const rows = hiddenCount ? items.slice(hiddenCount) : items
 
       React.useEffect(() => { writeVariant(variant) }, [variant])
@@ -220,8 +225,8 @@
         ))
       }
       for (const item of rows) {
-        if (item.kind === 'user') children.push(e(MemoUserMessage, { key: item.key, item, variant }))
-        else if (item.kind === 'assistant') children.push(e(MemoAssistantMessage, { key: item.key, item, variant }))
+        if (item.kind === 'user') children.push(e(MemoUserMessage, { key: item.key, item, variant, settings }))
+        else if (item.kind === 'assistant') children.push(e(MemoAssistantMessage, { key: item.key, item, variant, settings }))
         else children.push(e(MemoSystemNote, { key: item.key, item }))
       }
 
@@ -242,7 +247,23 @@
               title: entry.hint,
             }, e('b', null, entry.id), e('span', null, entry.name)))
           ),
-          e('span', { className: 'cgpt-proto-meta' }, (HOST_VERSION ? 'DSH ' + HOST_VERSION + ' · ' : '') + '原生输入区')
+          e('button', {
+            type: 'button',
+            className: cx('cgpt-proto-gear', showSettings && 'is-active'),
+            'aria-label': '视图设置',
+            'aria-expanded': showSettings,
+            'aria-controls': 'cgpt-settings-panel',
+            title: '视图设置',
+            onClick: () => setShowSettings(!showSettings),
+          }, '⚙'),
+          e('span', { className: 'cgpt-proto-meta' }, (HOST_VERSION ? 'DSH ' + HOST_VERSION + ' · ' : '') + '原生输入区'),
+          showSettings ? e(SettingsPanel, {
+            state: { ...settingsState, settings },
+            variant,
+            onVariant: setVariant,
+            onToggle: (key, value) => { if (typeof props.onToggleSetting === 'function') props.onToggleSetting(key, value) },
+            onClose: () => setShowSettings(false),
+          }) : null
         ),
         e('div', { className: 'cgpt-stage' },
           e('main', { className: 'cgpt-thread', ref: threadRef, 'aria-label': '对话记录' },
@@ -255,14 +276,34 @@
       )
     }
 
+    let hostRemote = null
+
     function RootView(props) {
       const { sessionId, useInput, inputActions } = props
       const draft = React.useMemo(() => ({ sessionId, useInput, inputActions }), [sessionId, useInput, inputActions])
+      const storeRef = React.useRef(null)
+      if (!storeRef.current) storeRef.current = createSettingsStore(hostRemote)
+      const store = storeRef.current
+      const [, bump] = React.useState(0)
+      React.useEffect(() => {
+        let alive = true
+        const unsubscribe = store.subscribe(() => { if (alive) bump((value) => value + 1) })
+        store.load()
+        return () => { alive = false; unsubscribe() }
+      }, [])
+      const settingsState = store.getState()
       return e(ErrorBoundary, { key: sessionId },
-        e(DraftContext.Provider, { value: draft }, e(StreamView, props)))
+        e(DraftContext.Provider, { value: draft },
+          e(StreamView, {
+            ...props,
+            settings: settingsState.settings,
+            settingsState,
+            onToggleSetting: (key, value) => { store.toggle(key, value) },
+          })))
     }
 
     function apply(ctx) {
+      hostRemote = ctx && ctx.remote ? ctx.remote : null
       installStyles()
       if (ctx && typeof ctx.effect === 'function') {
         ctx.effect(() => () => {
@@ -280,8 +321,8 @@
     }
 
     exports.apply = apply
-    exports.inject = ['slots']
-    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, openuiProgram, draftRevision, StreamView, markItem, sameMessage, UserMessage, AssistantMessage, SystemNote }
+    exports.inject = ['slots', 'remote', 'remote.settings']
+    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, splitUiFences, MarkdownBody, openuiProgram, draftRevision, StreamView, markItem, sameMessage, UserMessage, AssistantMessage, SystemNote, RootView, SettingsPanel, createSettingsStore, readSettings, writeSettings, normalizeSettings, DEFAULT_SETTINGS, SETTING_DEFS }
     module.exports = exports
     return module.exports
   },

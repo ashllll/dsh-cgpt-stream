@@ -1,6 +1,6 @@
 {
   "name": "dsh-cgpt-stream",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "ChatGPT 风格的 DSH 会话视图原型：三种可切换的流式转录样式，复用官方会话数据、工具结果与原生输入区。",
   "type": "module",
   "main": "index.js",
@@ -38,12 +38,25 @@
     "client": {
       "platform": "web",
       "inject": [
-        "slots"
+        "slots",
+        "remote",
+        "remote.settings"
       ],
       "immediately": true
     }
   },
   "icon": "./icon.png",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ashllll/dsh-cgpt-stream.git"
+  },
+  "homepage": "https://github.com/ashllll/dsh-cgpt-stream#readme",
+  "bugs": {
+    "url": "https://github.com/ashllll/dsh-cgpt-stream/issues"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": ">=3.18.5-rc.1 <4.0.0-0 || >=4.0.0-rc.1 <5.0.0-0"
+  },
   "license": "MIT",
   "scripts": {
     "build": "node build.mjs",

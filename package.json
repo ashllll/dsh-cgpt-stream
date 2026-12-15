@@ -1,0 +1,15 @@
+{
+  "name": "dsh-cgpt-stream",
+  "version": "0.3.0",
+  "description": "ChatGPT-style streaming conversation view and card renderer for DeepSeek Harness.",
+  "license": "MIT",
+  "repository": "git+https://github.com/ashllll/dsh-cgpt-stream.git",
+  "homepage": "https://github.com/ashllll/dsh-cgpt-stream#readme",
+  "bugs": {
+    "url": "https://github.com/ashllll/dsh-cgpt-stream/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness"
+  ]
+}

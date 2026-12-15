@@ -80,7 +80,7 @@ export async function loadClient(file = new URL('../client.js', import.meta.url)
     throw new Error('unexpected require: ' + name)
   })
   assert.equal(typeof mod.apply, 'function')
-  assert.equal(JSON.stringify(mod.inject), '["slots"]')
+  assert.equal(JSON.stringify(mod.inject), '["slots","remote","remote.settings"]')
   assert.ok(mod.__test, 'test helpers missing')
   return { mod, ReactStub, hooks }
 }

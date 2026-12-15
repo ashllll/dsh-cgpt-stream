@@ -1,14 +1,15 @@
 # dsh-cgpt-stream
 
-一个 **一次性原型**：把当前 DSH 会话渲染成 ChatGPT 风格的流式转录，并提供三种可切换的视觉方案。它不修改会话历史，不接管输入区；确认后可将卡片回复回填到当前空草稿。
+一个把当前 DSH 会话渲染成 ChatGPT 风格的流式转录插件，并提供三种可切换的视觉方案。它不修改会话历史，不接管输入区；确认后可将卡片回复回填到当前空草稿。顶部齿轮可即时开关各项功能，设置通过宿主 Host Config 持久化。
 
-> 这个包用于回答「聊天流式对话在 DSH 里应该长什么样」。它不是正式产品，样式、slot 顺序和调试出口都按原型对待。
+> 样式、slot 顺序和调试出口仍按原型阶段约定维护，后续可能调整。
 
 ## 它做什么
 
 - 注册一个名为「流式对话」的 `conversation.view` 标签页（当前排在「对话」之后、「轨迹」之前）。
 - 直接读取宿主 `useChat` 快照：用户消息、助手流式文本、思考片段、工具调用与结果、中断、上下文压缩、token 用量。
 - 复用宿主原生 composer：草稿、上传、发送、排队、停止都由 DSH 负责。
+- 提供齿轮设置面板：切换 A/B/C 风格，并即时开关 `dsh-ui` 卡片、OpenUI 卡片、草稿回填、长会话窗口化、复制按钮、工具调用、思考过程与 token 用量；设置写入插件 Host Config（`cgpt-stream` 命名空间的 volatile 字段），刷新页面或重载插件后保留。
 - 提供三套视觉：
 
 | 参数 | 风格 | 特征 |
@@ -25,20 +26,22 @@
 
 ~~~bash
 npm test          # 构建 client.js 并跑冒烟断言
-npm pack          # 生成 dsh-cgpt-stream-0.2.1.tgz
-dsh plugin add ./dsh-cgpt-stream-0.2.1.tgz
+npm pack          # 生成 dsh-cgpt-stream-0.3.0.tgz
+dsh plugin --profile web add ./dsh-cgpt-stream-0.3.0.tgz
 ~~~
 
 也可以直接安装目录（开发时）：
 
 ~~~bash
-dsh plugin add /绝对路径/plugins/dsh-cgpt-stream
+dsh plugin --profile web add /绝对路径/plugins/dsh-cgpt-stream
 ~~~
 
-装好后重启 DSH，打开任意会话，选择「流式对话」标签。卸载：
+`--profile web` 适用于官方网页版（`dsh web`）；官方桌面版的 `desktop` profile 由应用独占管理，请在应用插件市场或插件管理器中安装同一 tarball。
+
+装好后打开任意会话，选择「流式对话」标签（宿主未热加载时再重启 DSH）。卸载：
 
 ~~~bash
-dsh plugin remove dsh-cgpt-stream
+dsh plugin --profile web remove dsh-cgpt-stream
 ~~~
 
 ## 设计约束
@@ -131,6 +134,10 @@ npm test          # build + test/smoke.mjs
 源码顺序固定为 `00-head`（加载器与工具函数）、`10-data`（快照投影）、`20-markdown`（围栏切分）、`24-openui`（OpenUI Lang 静态子集）、`25-ui`（卡片组件）、`30-tools`、`40-messages`、`50-view`。`build.mjs` 只做拼接和 CSS 注入。
 
 `src/50-view.js` 末尾的 `exports.__test` 是给冒烟测试用的纯函数出口，正式版应删除。
+
+## 收录授权
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
 
 ## 归属
 

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { loadClient } from './load.mjs'
 
 const { mod } = await loadClient()
@@ -650,6 +651,276 @@ for (const type of ['collapse', 'card', 'grid', 'row', 'col', 'tags', 'stats', '
     running: false, interrupted: false, settled: true, closed: true, pending: false, time: 1, tail: {}, usage: {}, attachments: 0,
   }), variant: 'A' })
   assert.ok(collectText(row).join('').includes('仍然可见'), 'a row renders without the copy hook')
+}
+
+/* Feature switches: Host Config declarations, defaults, toggles and persistence. */
+const settingKeys = ['cards', 'openui', 'draft', 'windowing', 'copy', 'tools', 'reasoning', 'usage']
+assert.equal(mod.__test.SETTING_DEFS.map((def) => def.key).join(','), settingKeys.join(','), 'every existing feature has a settings row')
+assert.ok(settingKeys.every((key) => mod.__test.DEFAULT_SETTINGS[key] === true), 'all switches default on')
+assert.equal(JSON.stringify(mod.__test.normalizeSettings({ cards: false })), JSON.stringify({ cards: false, openui: true, draft: true, windowing: true, copy: true, tools: true, reasoning: true, usage: true }))
+assert.ok(settingKeys.every((key) => mod.__test.normalizeSettings({})[key] === true), 'missing fields fall back to on')
+
+const hostIndex = await readFile(new URL('../index.js', import.meta.url), 'utf8')
+assert.match(hostIndex, /export const Config = z\.object\(/)
+for (const key of settingKeys) {
+  assert.match(hostIndex, new RegExp('\\b' + key + ': z\\.boolean\\(\\)\\.default\\(true\\)\\.volatile\\(\\)'), key + ' is a volatile host config field')
+}
+const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+assert.ok(pkg.keywords.includes('dsh-plugin'))
+assert.equal(pkg.repository.url, 'git+https://github.com/ashllll/dsh-cgpt-stream.git')
+assert.ok(pkg.peerDependencies['@deepseek-ai/schemastery'])
+assert.ok(pkg.dsh.client.inject.includes('remote.settings'))
+
+function makeSettingsServer(initial) {
+  let value = { ...mod.__test.DEFAULT_SETTINGS, ...(initial || {}) }
+  let revision = 5
+  let refused = false
+  const updates = []
+  const remote = { settings: {
+    async describe() {
+      return { ok: true, value: { namespaces: [
+        { ns: 'other', value: { enabled: true }, revision: 1 },
+        { ns: 'dsh-cgpt-stream', value: { ...value }, schema: { dict: { cards: {}, windowing: {} } }, revision },
+      ], writable: true } }
+    },
+    async update(ns, patch, rev) {
+      updates.push([ns, patch, rev])
+      if (refused) return { ok: false, error: { message: 'denied' } }
+      value = { ...value, ...patch }
+      revision++
+      return { ok: true, value: { ...value } }
+    },
+  } }
+  return { remote, updates, getValue: () => ({ ...value }), setRefused: (next) => { refused = next } }
+}
+
+/* Namespace preference, defaults, optimistic toggle, persistence and reload. */
+{
+  const server = makeSettingsServer()
+  const store = mod.__test.createSettingsStore(server.remote)
+  assert.equal(store.getState().phase, 'loading')
+  let notified = 0
+  const unsubscribe = store.subscribe(() => { notified++ })
+  const loaded = await store.load()
+  assert.equal(loaded.phase, 'ready')
+  assert.equal(loaded.ns, 'dsh-cgpt-stream', 'exact entry id wins over another namespace')
+  assert.equal(loaded.revision, 5)
+  assert.ok(settingKeys.every((key) => loaded.settings[key] === true))
+  assert.ok(notified >= 1)
+  const saving = store.toggle('cards', false)
+  assert.equal(store.getState().settings.cards, false, 'toggle applies immediately')
+  assert.equal(store.getState().pending, true)
+  const saved = await saving
+  assert.equal(saved.settings.cards, false)
+  assert.equal(saved.pending, false)
+  assert.equal(saved.revision, 6, 'revision follows the persisted write')
+  assert.equal(JSON.stringify(server.updates), JSON.stringify([['dsh-cgpt-stream', { cards: false }, 5]]))
+  assert.ok(notified >= 3)
+  await store.toggle('cards', false)
+  assert.equal(server.updates.length, 1, 'an unchanged toggle does not write')
+  await store.toggle('missing', false)
+  assert.equal(server.updates.length, 1, 'unknown keys are ignored')
+  const reloaded = await mod.__test.createSettingsStore(server.remote).load()
+  assert.equal(reloaded.settings.cards, false, 'settings survive a reload')
+  assert.equal(reloaded.revision, 6)
+  await store.toggle('cards', true)
+  assert.equal(server.updates.at(-1)[2], 6, 'next write carries the refreshed revision')
+  assert.equal((await mod.__test.createSettingsStore(server.remote).load()).settings.cards, true)
+
+  /* A refused write rolls back and keeps the refreshed revision. */
+  server.setRefused(true)
+  const rolled = await store.toggle('openui', false)
+  assert.equal(rolled.settings.openui, true, 'refusal rolls the switch back')
+  assert.equal(rolled.pending, false)
+  assert.match(rolled.error, /denied/)
+  assert.equal(JSON.stringify(server.updates.at(-1)), JSON.stringify(['dsh-cgpt-stream', { openui: false }, 7]))
+  assert.equal(rolled.revision, 7)
+  unsubscribe()
+}
+
+/* Shape fallback finds a renamed mount; missing service and errors stay local. */
+{
+  const renamed = { settings: {
+    async describe() { return { ok: true, value: { namespaces: [{ ns: 'renamed', value: { windowing: false }, schema: { dict: { cards: {}, windowing: {} } }, revision: 2 }], writable: false } } },
+    async update() { throw new Error('must not update when read-only') },
+  } }
+  const read = await mod.__test.readSettings(renamed)
+  assert.equal(read.ns, 'renamed')
+  assert.equal(read.settings.windowing, false)
+  assert.equal(read.writable, false)
+  const store = mod.__test.createSettingsStore(renamed)
+  const state = await store.load()
+  assert.equal(state.writable, false)
+  const local = await store.toggle('draft', false)
+  assert.equal(local.settings.draft, false, 'read-only settings still apply for the session')
+  const offline = await mod.__test.createSettingsStore(null).toggle('usage', false)
+  assert.equal(offline.settings.usage, false)
+  assert.equal(offline.phase, 'unavailable')
+  const broken = { settings: {
+    async describe() { return { ok: false, error: { message: 'settings offline' } } },
+  } }
+  const brokenStore = mod.__test.createSettingsStore(broken)
+  const failed = await brokenStore.load()
+  assert.equal(failed.phase, 'error')
+  assert.match(failed.error, /settings offline/)
+  assert.equal((await brokenStore.toggle('tools', false)).settings.tools, false)
+  let updateArgs = null
+  const recorder = { settings: { async update(...args) { updateArgs = args; return { ok: true, value: {} } } } }
+  await mod.__test.writeSettings(recorder, 'ns', null, { cards: false })
+  assert.equal(updateArgs.length, 2, 'no revision is sent before describe returns one')
+  await mod.__test.writeSettings(recorder, 'ns', 4, { cards: true })
+  assert.equal(updateArgs[2], 4)
+}
+
+/* The panel exposes all switches, style buttons and lock/error states. */
+function collectRaw(node, out = []) {
+  if (node == null || typeof node !== 'object') return out
+  if (Array.isArray(node)) { for (const child of node) collectRaw(child, out); return out }
+  if (typeof node.type === 'function' || typeof node.type === 'string') out.push(node)
+  if (Array.isArray(node.children)) for (const child of node.children) collectRaw(child, out)
+  if (node.props && typeof node.props === 'object') {
+    for (const [key, value] of Object.entries(node.props)) {
+      if (key !== 'children' && Array.isArray(value)) collectRaw(value, out)
+    }
+  }
+  return out
+}
+{
+  const panelState = { settings: { ...mod.__test.DEFAULT_SETTINGS, cards: false }, phase: 'ready', supported: true, writable: true, ns: 'dsh-cgpt-stream', revision: 2, pending: false, error: '' }
+  const toggles = []
+  const variants = []
+  const tree = mod.__test.SettingsPanel({ state: panelState, variant: 'B', onClose() {}, onVariant: (id) => variants.push(id), onToggle: (key, value) => toggles.push([key, value]) })
+  const nodes = collectRaw(tree)
+  const switches = nodes.filter((node) => node.type === 'input' && node.props.role === 'switch')
+  assert.equal(switches.length, 8)
+  assert.equal(switches.map((node) => node.props['data-cgpt-setting']).join(','), settingKeys.join(','))
+  assert.equal(switches.find((node) => node.props['data-cgpt-setting'] === 'cards').props.checked, false)
+  assert.equal(switches.find((node) => node.props['data-cgpt-setting'] === 'openui').props.checked, true)
+  assert.ok(switches.every((node) => node.props.disabled === false))
+  switches.find((node) => node.props['data-cgpt-setting'] === 'cards').props.onChange()
+  assert.equal(JSON.stringify(toggles), JSON.stringify([['cards', true]]))
+  const styleButtons = nodes.filter((node) => node.type === 'button' && String(node.props.className).includes('cgpt-settings-style'))
+  assert.equal(styleButtons.length, 3, 'all three styles stay selectable in the panel')
+  const activeStyle = styleButtons.find((node) => node.props['aria-pressed'] === true)
+  assert.ok(collectText(activeStyle).join(' ').includes('终端'), 'the current variant is marked active')
+  styleButtons.find((node) => node.props.title.includes('卡片化')).props.onClick()
+  assert.equal(variants.at(-1), 'C')
+  assert.ok(collectText(tree).join(' ').includes('设置保存在插件配置中'))
+  const pendingPanel = collectRaw(mod.__test.SettingsPanel({ state: { ...panelState, pending: true }, variant: 'A', onClose() {}, onVariant() {}, onToggle() {} }))
+  assert.ok(pendingPanel.filter((node) => node.props.role === 'switch').every((node) => node.props.disabled === true), 'pending writes lock switches')
+  const readOnlyPanel = collectRaw(mod.__test.SettingsPanel({ state: { ...panelState, writable: false, error: '保存失败' }, variant: 'A', onClose() {}, onVariant() {}, onToggle() {} }))
+  assert.ok(readOnlyPanel.filter((node) => node.props.role === 'switch').every((node) => node.props.disabled === true))
+  assert.ok(collectText(readOnlyPanel).join(' ').includes('设置当前为只读'))
+  assert.ok(readOnlyPanel.some((node) => node.props.role === 'alert'))
+}
+
+/* Off switches take effect in rendering immediately. */
+{
+  const cardFence = uiFence([{ type: 'callout', content: '卡片结论' }])
+  const openuiSource = '```openui\nroot = Card("标题", [Text("内容")])\n```'
+  const plain = splitUiFences('a\n' + cardFence + '\nb\n' + openuiSource)
+  assert.equal(plain.map((part) => part.kind).join(','), 'md,ui,md,ui')
+  assert.equal(splitUiFences(cardFence, { cards: false }).map((part) => part.kind).join(','), 'md', 'cards off leaves the fence to markdown')
+  assert.equal(splitUiFences(openuiSource, { openui: false }).map((part) => part.kind).join(','), 'md', 'openui off leaves the fence to markdown')
+  const cardsOffParts = splitUiFences('a\n' + cardFence + '\n' + openuiSource, { cards: false, openui: true })
+  assert.equal(cardsOffParts.map((part) => part.kind).join(','), 'md,ui')
+  const cardsOffTree = MarkdownBody({ text: 'a\n' + cardFence, settings: { ...mod.__test.DEFAULT_SETTINGS, cards: false } })
+  assert.ok(!collectClassNames(cardsOffTree).includes('cgpt-ui-callout'))
+  assert.ok(collectText(cardsOffTree).join(' ').includes('```dsh-ui'), 'raw fence text remains visible')
+
+  const draftFence = uiFence([{ type: 'text', content: '保留文本' }, { type: 'input', label: '备注' }, { type: 'button', label: '应用', action: 'draft' }])
+  const draftOn = MarkdownBody({ text: draftFence, settings: mod.__test.DEFAULT_SETTINGS })[0]
+  const draftOnInner = draftOn.type(draftOn.props)
+  assert.equal(draftOnInner.type.name, 'UiDraft')
+  assert.ok(collectRaw(draftOnInner).some((node) => node.props['data-cgpt-draft'] === '应用'))
+  const draftOff = MarkdownBody({ text: draftFence, settings: { ...mod.__test.DEFAULT_SETTINGS, draft: false } })[0]
+  const draftOffInner = draftOff.type(draftOff.props)
+  assert.equal(draftOffInner.type, 'div', 'draft off does not wrap the card in UiDraft')
+  const draftOffNodes = collectRaw(draftOffInner)
+  assert.ok(!draftOffNodes.some((node) => node.props['data-cgpt-draft']), 'draft buttons disappear')
+  assert.ok(!draftOffNodes.some((node) => node.props['data-cgpt-field'] || node.type === 'input' || node.type === 'select'), 'input controls disappear')
+  assert.ok(collectText(draftOffInner).join(' ').includes('保留文本'), 'non-draft content stays')
+  assert.ok(!collectText(draftOffInner).join(' ').includes('查看完整原文'), 'disabled controls are not reported as invalid')
+
+  const rowSource = buildItems(snapshot)[1]
+  const hiddenRow = AssistantMessage({ item: rowSource, variant: 'A', settings: { ...mod.__test.DEFAULT_SETTINGS, reasoning: false, tools: false, usage: false, copy: false } })
+  const hiddenClasses = collectClassNames(hiddenRow).join(' ')
+  assert.ok(!hiddenClasses.includes('cgpt-reason'), 'reasoning off hides the block')
+  assert.ok(!hiddenClasses.includes('cgpt-tool'), 'tools off hides tool cards')
+  assert.ok(!hiddenClasses.includes('cgpt-usage'), 'usage off hides token stats')
+  assert.ok(!hiddenClasses.includes('cgpt-copy'), 'copy off hides the copy action')
+  assert.ok(collectText(hiddenRow).join(' ').includes('答案'), 'prose stays visible')
+  const shownClasses = collectClassNames(AssistantMessage({ item: rowSource, variant: 'A' })).join(' ')
+  assert.ok(shownClasses.includes('cgpt-reason') && shownClasses.includes('cgpt-tool') && shownClasses.includes('cgpt-usage') && shownClasses.includes('cgpt-copy'))
+  const userItem = buildItems(snapshot)[0]
+  assert.ok(!collectClassNames(mod.__test.UserMessage({ item: userItem, variant: 'A', settings: { ...mod.__test.DEFAULT_SETTINGS, copy: false } })).join(' ').includes('cgpt-copy'))
+
+  const noWindow = StreamView({ useChat: (select) => select(longSnapshot), settings: { ...mod.__test.DEFAULT_SETTINGS, windowing: false } })
+  assert.ok(!collectClassNames(noWindow).join(' ').includes('cgpt-more'), 'windowing off hides the load-earlier control')
+  assert.equal(collectClassNames(noWindow).filter((name) => name.includes('cgpt-msg-user')).length, 120, 'windowing off mounts every row')
+
+  const settled = buildItems({ order: ['settled'], nodes: { get: () => node('assistant-step', { status: 'settled', turn: 1, blocks: [{ kind: 'text', text: '完成' }] }, 1) } })[0]
+  assert.equal(mod.__test.sameMessage({ item: settled, variant: 'A', settings: mod.__test.DEFAULT_SETTINGS }, { item: settled, variant: 'A', settings: mod.__test.DEFAULT_SETTINGS }), true)
+  assert.equal(mod.__test.sameMessage({ item: settled, variant: 'A', settings: mod.__test.DEFAULT_SETTINGS }, { item: settled, variant: 'A', settings: { ...mod.__test.DEFAULT_SETTINGS, copy: false } }), false, 'a settings change re-renders memoized rows')
+}
+
+/* The gear opens the panel and its switches call the host toggle callback. */
+{
+  const env = await loadClient(undefined, { stateful: true })
+  const emptySnap = { order: [], nodes: { get() {} }, timeline: { turnOrder: [], turns: { get() {} } } }
+  const toggled = []
+  const props = { useChat: (select) => select(emptySnap), settings: env.mod.__test.DEFAULT_SETTINGS, onToggleSetting: (key, value) => toggled.push([key, value]) }
+  env.hooks.reset()
+  let tree = env.mod.__test.StreamView(props)
+  const gear = collectRaw(tree).find((node) => node.type === 'button' && node.props['aria-label'] === '视图设置')
+  assert.ok(gear, 'the gear button is present')
+  assert.equal(gear.props['aria-expanded'], false)
+  assert.ok(!collectRaw(tree).some((node) => typeof node.type === 'function' && node.type.name === 'SettingsPanel'))
+  gear.props.onClick()
+  env.hooks.reset()
+  tree = env.mod.__test.StreamView(props)
+  const panelElement = collectRaw(tree).find((node) => typeof node.type === 'function' && node.type.name === 'SettingsPanel')
+  assert.ok(panelElement, 'clicking the gear opens the settings panel')
+  const dialog = collectRaw(panelElement.type(panelElement.props)).find((node) => node.props.role === 'dialog')
+  assert.ok(dialog, 'the panel renders a dialog')
+  assert.equal(collectRaw(tree).find((node) => node.type === 'button' && node.props['aria-label'] === '视图设置').props['aria-expanded'], true)
+  const switchNodes = collectRaw(dialog).filter((node) => node.props.role === 'switch')
+  assert.equal(switchNodes.length, 8)
+  switchNodes.find((node) => node.props['data-cgpt-setting'] === 'cards').props.onChange()
+  assert.equal(JSON.stringify(toggled), JSON.stringify([['cards', false]]))
+  collectRaw(dialog).find((node) => node.props['aria-label'] === '关闭设置').props.onClick()
+  env.hooks.reset()
+  tree = env.mod.__test.StreamView(props)
+  assert.ok(!collectRaw(tree).some((node) => typeof node.type === 'function' && node.type.name === 'SettingsPanel'))
+}
+
+/* RootView captures ctx.remote, loads persisted switches and feeds the view. */
+{
+  const env = await loadClient(undefined, { stateful: true })
+  const server = makeSettingsServer({ cards: false })
+  let registered = null
+  env.mod.apply({ remote: server.remote, slots: { inject: (_, run) => run(), register: (_, component) => { registered = component } } })
+  let effect = null
+  env.ReactStub.useEffect = (fn) => { effect = fn }
+  const emptySnap = { order: [], nodes: { get() {} }, timeline: { turnOrder: [], turns: { get() {} } } }
+  const props = { sessionId: 's1', useChat: (select) => select(emptySnap), inputActions: {}, useInput: () => {} }
+  env.hooks.reset()
+  registered(props)
+  assert.ok(effect, 'RootView schedules the load effect')
+  const cleanup = effect()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  env.hooks.reset()
+  let tree = registered(props)
+  let stream = tree.children[0].children[0]
+  assert.equal(stream.props.settings.cards, false, 'persisted server value reaches the view')
+  assert.equal(stream.props.settings.openui, true)
+  stream.props.onToggleSetting('openui', false)
+  env.hooks.reset()
+  tree = registered(props)
+  assert.equal(tree.children[0].children[0].props.settings.openui, false, 'toggle applies before the write settles')
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.equal(server.getValue().openui, false, 'toggle is persisted through remote.settings')
+  if (typeof cleanup === 'function') cleanup()
 }
 
 console.log('smoke: ok')

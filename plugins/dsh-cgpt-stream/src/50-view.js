@@ -191,7 +191,7 @@
       const children = []
       for (const item of items) {
         if (item.kind === 'user') children.push(e(UserMessage, { key: item.key, item, variant }))
-        else if (item.kind === 'assistant') children.push(e(AssistantMessage, { key: item.key, item, variant }))
+        else if (item.kind === 'assistant') children.push(e(AssistantMessage, { key: item.key, item, variant, inputActions: props.inputActions }))
         else children.push(e(SystemNote, { key: item.key, item }))
       }
 
@@ -236,6 +236,7 @@
           if (typeof document === 'undefined') return
           const tag = document.querySelector('style[data-dsh-cgpt-stream="' + STYLE_KEY + '"]')
           if (tag) tag.remove()
+          removeOpenUIStyles()
         })
       }
       ctx.slots.inject('conversation.view', () => ctx.slots.register({
@@ -244,11 +245,28 @@
         order: -10,
         label: () => '流式对话',
       }, RootView))
+      ctx.slots.inject('conversation.chat.turnTail', () => ctx.slots.register({
+        name: 'conversation.chat.turnTail',
+        id: 'cgpt-openui',
+        order: 30,
+      }, OpenUITurnTail))
+      ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+        name: 'tool.call.toolview',
+        key: 'openui_generate',
+      }, OpenUIToolStatus))
     }
 
     exports.apply = apply
     exports.inject = ['slots']
-    exports.__test = { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks, StreamView }
+    // Test-only surface, gated so release bundles never expose internals; the
+    // smoke/render tests opt in via window.__CGPT_TEST__.
+    if (typeof window !== 'undefined' && window.__CGPT_TEST__) {
+      exports.__test = {
+        buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw,
+        toolResultText, renderBlocks, StreamView, openuiSource, openuiResultsForTurn,
+        OpenUIAnswer, insertOpenUIFollowUp, handleOpenUIAction,
+      }
+    }
     module.exports = exports
     return module.exports
   },

@@ -2,3 +2,12 @@
 - insert:
     - id: cgpt-stream
       name: dsh-cgpt-stream
+      config:
+        provider: null
+        model: null
+        # null inherits the current DSH conversation and model settings.
+        maxTokens: null
+        temperature: null
+        reasoningEffort: null
+        maxQuestionChars: 8000
+        promptSuffix: null

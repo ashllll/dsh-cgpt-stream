@@ -318,6 +318,17 @@ body[data-ds-dark-theme] .cgpt-v-B {
   line-height: 1.6;
 }
 
+.cgpt-user-command {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #1677ff) 14%, transparent);
+  color: var(--dsw-alias-brand-primary, #1677ff);
+  font: 600 10.5px/1.7 var(--dsw-font-family, system-ui, sans-serif);
+  letter-spacing: 0.02em;
+}
+
 .cgpt-attach {
   margin-top: 6px;
   color: var(--cgpt-fg-3);
@@ -1356,5 +1367,199 @@ body[data-ds-dark-theme] .cgpt-v-B {
   }
   .cgpt-v-C .cgpt-msg {
     padding: 13px 14px;
+  }
+}
+
+/* OpenUI answer ---------------------------------------------------------- */
+
+.cgpt-openui-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  margin: 22px 0 10px;
+}
+
+.cgpt-openui {
+  min-width: 0;
+  margin: 14px 0 4px;
+  color-scheme: light;
+  --openui-font-body: var(--dsw-font-family, system-ui, sans-serif);
+  --openui-font-heading: var(--dsw-font-family, system-ui, sans-serif);
+  --openui-font-label: var(--dsw-font-family, system-ui, sans-serif);
+  --openui-font-numbers: var(--dsw-font-family, system-ui, sans-serif);
+  --openui-radius-3xs: 2px;
+  --openui-radius-2xs: 3px;
+  --openui-radius-xs: 4px;
+  --openui-radius-s: 6px;
+  --openui-radius-m: 8px;
+  --openui-radius-l: 10px;
+  --openui-radius-xl: 12px;
+  --openui-radius-2xl: 14px;
+  --openui-radius-3xl: 16px;
+  --openui-radius-4xl: 20px;
+  --openui-radius-5xl: 24px;
+  --openui-radius-6xl: 28px;
+  --openui-radius-7xl: 32px;
+  --openui-radius-8xl: 40px;
+  --openui-radius-9xl: 48px;
+  --openui-radius-full: 9999px;
+  --openui-background: var(--dsw-alias-bg-base, #ffffff);
+  --openui-foreground: var(--dsw-alias-bg-layer-1, #ffffff);
+  --openui-popover-background: var(--dsw-alias-bg-layer-1, #ffffff);
+  --openui-sunk-light: var(--dsw-alias-bg-layer-1, #f7f9fc);
+  --openui-sunk: var(--dsw-alias-bg-layer-2, #f0f5fc);
+  --openui-sunk-deep: var(--dsw-alias-bg-layer-3, #e7effa);
+  --openui-elevated-light: var(--dsw-alias-bg-layer-1, #ffffff);
+  --openui-elevated: var(--dsw-alias-bg-layer-2, #f5f5f5);
+  --openui-elevated-strong: var(--dsw-alias-bg-layer-3, #eeeeee);
+  --openui-elevated-intense: var(--dsw-alias-border-l2, #dddddd);
+  --openui-highlight-subtle: color-mix(in srgb, var(--dsw-alias-label-primary, #24364b) 2%, transparent);
+  --openui-highlight: color-mix(in srgb, var(--dsw-alias-label-primary, #24364b) 4%, transparent);
+  --openui-highlight-strong: color-mix(in srgb, var(--dsw-alias-label-primary, #24364b) 8%, transparent);
+  --openui-highlight-intense: color-mix(in srgb, var(--dsw-alias-label-primary, #24364b) 30%, transparent);
+  --openui-text-neutral-primary: var(--dsw-alias-label-primary, #24364b);
+  --openui-text-neutral-secondary: var(--dsw-alias-label-secondary, #586b85);
+  --openui-text-neutral-tertiary: var(--dsw-alias-label-tertiary, #8a9bb0);
+  --openui-text-neutral-link: var(--dsw-alias-link, #0966d9);
+  --openui-text-brand: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-text-success-primary: var(--dsw-alias-state-success-primary, #3f8f63);
+  --openui-text-alert-primary: var(--dsw-alias-state-warn-primary, #a06a00);
+  --openui-text-danger-primary: var(--dsw-alias-state-error-primary, #c0392b);
+  --openui-text-info-primary: var(--dsw-alias-state-business-primary, #0966d9);
+  --openui-interactive-accent-default: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-interactive-accent-hover: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-interactive-accent-pressed: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-interactive-accent-disabled: var(--dsw-alias-label-tertiary, #8a9bb0);
+  --openui-inverted-background: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-border-default: var(--dsw-alias-border-l2, #dbe5f1);
+  --openui-border-interactive: var(--dsw-alias-border-l3, #b8c9df);
+  --openui-border-interactive-emphasis: var(--dsw-alias-border-l3, #b8c9df);
+  --openui-border-interactive-selected: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-border-accent-emphasis: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-border-info-emphasis: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-info-background: var(--dsw-alias-bg-layer-2, #eaf2ff);
+  --openui-success-background: color-mix(in srgb, var(--dsw-alias-state-success-primary, #3f8f63) 12%, transparent);
+  --openui-alert-background: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #a06a00) 14%, transparent);
+  --openui-danger-background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #c0392b) 12%, transparent);
+}
+
+.cgpt-openui,
+.cgpt-openui *,
+.cgpt-openui *::before,
+.cgpt-openui *::after {
+  box-sizing: border-box;
+}
+
+.cgpt-openui .openui-card {
+  box-shadow: none;
+}
+
+.cgpt-openui .openui-card-sunk {
+  border: 1px solid var(--openui-border-default);
+}
+
+.cgpt-openui-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+  font: 600 12px/18px var(--dsw-font-family, system-ui, sans-serif);
+}
+
+.cgpt-openui-mark {
+  color: var(--dsw-alias-brand-primary);
+  letter-spacing: 0.03em;
+}
+
+.cgpt-openui-label {
+  font-weight: 400;
+}
+
+.cgpt-openui-copy {
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font: 400 12px/18px var(--dsw-font-family, system-ui, sans-serif);
+  cursor: pointer;
+}
+
+.cgpt-openui-copy:hover,
+.cgpt-openui-copy:focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.cgpt-openui-body {
+  min-width: 0;
+  padding-top: 12px;
+}
+
+.cgpt-openui-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  color: var(--dsw-alias-label-secondary);
+  font: 400 12px/1.6 var(--ds-font-family-code, monospace);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cgpt-openui-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.cgpt-openui-status.is-error {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+body[data-ds-dark-theme] .cgpt-openui {
+  color-scheme: dark;
+  --openui-background: #0f0f0f;
+  --openui-foreground: #161616;
+  --openui-popover-background: #1c1c1c;
+  --openui-sunk-light: #181818;
+  --openui-sunk: #232323;
+  --openui-sunk-deep: #2a2a2a;
+  --openui-elevated-light: #1c1c1c;
+  --openui-elevated: #232323;
+  --openui-elevated-strong: #2a2a2a;
+  --openui-elevated-intense: #3a3a3a;
+  --openui-highlight-subtle: color-mix(in srgb, var(--dsw-alias-label-primary, #f1f1f1) 2%, transparent);
+  --openui-highlight: color-mix(in srgb, var(--dsw-alias-label-primary, #f1f1f1) 4%, transparent);
+  --openui-highlight-strong: color-mix(in srgb, var(--dsw-alias-label-primary, #f1f1f1) 8%, transparent);
+  --openui-highlight-intense: color-mix(in srgb, var(--dsw-alias-label-primary, #f1f1f1) 30%, transparent);
+  --openui-info-background: #1b2a40;
+  --openui-text-neutral-primary: var(--dsw-alias-label-primary, #f1f1f1);
+  --openui-text-neutral-secondary: var(--dsw-alias-label-secondary, #b0b0b0);
+  --openui-text-neutral-tertiary: var(--dsw-alias-label-tertiary, #808080);
+  --openui-text-neutral-link: var(--dsw-alias-link, #91caff);
+  --openui-text-brand: var(--dsw-alias-brand-primary, #91caff);
+  --openui-text-success-primary: var(--dsw-alias-state-success-primary, #8fd3b2);
+  --openui-text-alert-primary: var(--dsw-alias-state-warn-primary, #e6c27c);
+  --openui-text-danger-primary: var(--dsw-alias-state-error-primary, #f0a39b);
+  --openui-border-default: var(--dsw-alias-border-l2, #2e2e2e);
+  --openui-border-interactive: var(--dsw-alias-border-l3, #474747);
+  --openui-border-interactive-emphasis: var(--dsw-alias-border-l3, #5a5a5a);
+  --openui-inverted-background: var(--dsw-alias-brand-primary, #91caff);
+}
+
+@media (max-width: 720px) {
+  .cgpt-openui-turn {
+    margin: 16px 0 6px;
+  }
+  .cgpt-openui {
+    margin-top: 10px;
   }
 }

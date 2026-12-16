@@ -22,12 +22,13 @@ git diff --check
 
 ```sh
 cd plugins/dsh-cgpt-stream
+npm ci
 npm test
-git diff --exit-code -- client.js
+git diff --exit-code -- client.js index.js src/generated/library.js
 npm pack --dry-run --ignore-scripts
 ```
 
-`npm test` 会重建 `client.js` 并运行冒烟断言。`client.js` 是随仓库和 npm 包发布的已构建产物；源码或构建脚本变化后必须提交重建结果，CI 会拒绝未提交的构建差异。
+`npm test` 会重建 Host 与 Client 产物并运行冒烟断言和真实 OpenUI 渲染断言。`client.js`、`index.js` 和 `src/generated/library.js` 都是随仓库和 npm 包发布的已构建产物；源码、依赖或构建脚本变化后必须提交重建结果，CI 会拒绝未提交的构建差异。
 
 ## 提交与推送
 

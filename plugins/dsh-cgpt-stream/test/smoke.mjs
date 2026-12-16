@@ -8,7 +8,7 @@ assert.ok(!code.includes('__CGPT_CSS__'), 'CSS placeholder must be replaced')
 assert.ok(code.includes('__ModuleLoader__.load'), 'client bundle must self-register')
 
 let entry = null
-const window = { __ModuleLoader__: { load(definition) { entry = definition } } }
+const window = { __CGPT_TEST__: true, __ModuleLoader__: { load(definition) { entry = definition } } }
 const ReactStub = {
   Component: class {},
   createElement(type, props) {
@@ -40,7 +40,7 @@ assert.equal(typeof mod.apply, 'function')
 assert.equal(JSON.stringify(mod.inject), '["slots"]')
 assert.ok(mod.__test, 'test helpers missing')
 
-const { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks, StreamView } = mod.__test
+const { buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw, toolResultText, renderBlocks, StreamView, openuiSource, openuiResultsForTurn, insertOpenUIFollowUp, handleOpenUIAction } = mod.__test
 
 function node(kind, data, turn) {
   return {
@@ -138,5 +138,114 @@ const emptyClasses = viewClasses({ order: [], nodes: { get() {} }, timeline: { t
 assert.ok(emptyClasses.includes('cgpt-empty-A'), 'empty snapshot renders the fallback empty state')
 const fullClasses = viewClasses(snapshot)
 assert.ok(fullClasses.includes('cgpt-msg-user') && fullClasses.includes('cgpt-msg-assistant'), 'message snapshot renders user and assistant rows')
+
+const openuiProgram = 'root = Card([t])\nt = TextContent("Hi")'
+const openuiResult = {
+  kind: 'tool-result', name: 'openui_generate', callId: 'call-openui', seq: 8, time: 1,
+  call: { name: 'openui_generate', argsRaw: '{}' }, content: [{ type: 'text', text: openuiProgram }], isError: false,
+}
+assert.equal(openuiSource(openuiResult), openuiProgram)
+assert.equal(openuiSource({ ...openuiResult, isError: true }), '')
+assert.equal(openuiSource({ ...openuiResult, name: 'other_tool' }), '')
+
+const uiNodes = new Map([
+  ['u5', node('user', { seq: 1, time: 1, content: [{ type: 'text', text: '画个图' }] }, 5)],
+  ['a5', node('assistant-step', {
+    status: 'settled', turn: 5, time: 2,
+    blocks: [{ kind: 'tool-call', name: 'openui_generate', callId: 'call-openui' }],
+  }, 5)],
+  ['t5', node('tool-call', { root: openuiResult }, 5)],
+])
+const uiResults = openuiResultsForTurn([...uiNodes.values()], 5, { startSeq: 1, endSeq: 9 })
+assert.equal(uiResults.length, 1, 'one OpenUI result per call id')
+assert.equal(uiResults[0].text, openuiProgram)
+
+const drafts = []
+assert.equal(insertOpenUIFollowUp({ setDraft: text => drafts.push(text) }, '换成真实数据'), true)
+assert.equal(drafts[0], '/openui 换成真实数据')
+assert.equal(insertOpenUIFollowUp(null, 'x'), false)
+
+let formDraft = ''
+handleOpenUIAction({
+  type: 'continue_conversation',
+  humanFriendlyMessage: '提交',
+  params: { message: '提交订单', context: { orderId: 42 } },
+  formState: { email: 'a@b.c' },
+}, { setDraft: text => { formDraft = text } })
+assert.ok(formDraft.startsWith('/openui 提交订单'), 'OpenUI action message is inserted')
+assert.ok(formDraft.includes('"email":"a@b.c"'), 'form values follow the action')
+assert.ok(formDraft.includes('"orderId":42'), 'action context follows the action')
+
+const host = await import('../index.js')
+assert.equal(host.name, 'dsh-cgpt-stream')
+assert.equal(typeof host.apply, 'function')
+assert.ok(host.inject.includes('llm') && host.inject.includes('agentDefaultModel'))
+
+const commands = new Map()
+const tools = new Map()
+const preSteps = []
+const steered = []
+const ctx = {
+  agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm' }) },
+  llm: {
+    stream: () => (async function* () {
+      yield { type: 'text-delta', text: openuiProgram }
+      yield { type: 'finish', reason: { kind: 'stop' } }
+    })(),
+  },
+  inject(_services, callback) { callback(this) },
+  on(name, handler) { if (name === 'agent/pre-step') preSteps.push(handler) },
+  effect(callback) { callback() },
+}
+ctx.commands = { register(definition) { commands.set(definition.name, definition) } }
+ctx.tools = { register(definition) { tools.set(definition.name, definition) } }
+host.apply(ctx, {})
+assert.ok(commands.has('openui'))
+assert.ok(tools.has('openui_generate'))
+
+const agent = {
+  steer(message) { steered.push(message) },
+  session: { requestHeader: () => ({ config: { provider: 'p', model: 'm' } }) },
+}
+const tool = tools.get('openui_generate')
+await assert.rejects(tool.execute({ question: '画个图' }, { agent }), /\/openui/u)
+const command = commands.get('openui').handler({ agent, rawInput: '画个图', attachments: [] })
+assert.equal(command.kind, 'success')
+assert.equal(steered.length, 1)
+assert.ok(steered[0].content.at(-1).text.startsWith('/openui '))
+await preSteps[0]({ agent, turn: 1 }, async () => ({ kind: 'enter', messages: steered }))
+const generated = await tool.execute({ question: '画个图' }, { agent })
+assert.equal(generated, openuiProgram)
+
+const repairCommands = new Map()
+const repairTools = new Map()
+const repairPreSteps = []
+const repairSteered = []
+let streamCalls = 0
+const repairCtx = {
+  agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm' }) },
+  llm: {
+    stream: () => (async function* () {
+      streamCalls++
+      yield { type: 'text-delta', text: streamCalls === 1 ? 'root = Card([t])\nt = Nope("x")' : openuiProgram }
+      yield { type: 'finish', reason: { kind: 'stop' } }
+    })(),
+  },
+  inject(_services, callback) { callback(this) },
+  on(name, handler) { if (name === 'agent/pre-step') repairPreSteps.push(handler) },
+  effect(callback) { callback() },
+}
+repairCtx.commands = { register(definition) { repairCommands.set(definition.name, definition) } }
+repairCtx.tools = { register(definition) { repairTools.set(definition.name, definition) } }
+host.apply(repairCtx, {})
+const repairAgent = {
+  steer(message) { repairSteered.push(message) },
+  session: { requestHeader: () => ({ config: { provider: 'p', model: 'm' } }) },
+}
+repairCommands.get('openui').handler({ agent: repairAgent, rawInput: '画个图', attachments: [] })
+await repairPreSteps[0]({ agent: repairAgent, turn: 1 }, async () => ({ kind: 'enter', messages: repairSteered }))
+const repaired = await repairTools.get('openui_generate').execute({ question: '画个图' }, { agent: repairAgent })
+assert.equal(repaired, openuiProgram)
+assert.equal(streamCalls, 2, 'invalid OpenUI Lang is repaired once before saving')
 
 console.log('smoke: ok')

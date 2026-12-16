@@ -18,17 +18,20 @@
     function UserMessage(props) {
       const item = props.item
       const variant = props.variant
+      const openui = /^\/openui\s+([\s\S]*)$/.exec(item.text)
+      const display = openui ? openui[1] : item.text
       return e('article', { className: cx('cgpt-msg', 'cgpt-msg-user', 'cgpt-msg-' + variant) },
         variant === 'C' ? e(Avatar, { role: 'user' }) : null,
         e('div', { className: 'cgpt-msg-main' },
           e('div', { className: 'cgpt-user-bubble' },
             item.role === 'steering' ? e('div', { className: 'cgpt-steering-tag' }, '补充') : null,
-            e('div', { className: 'cgpt-user-text' }, item.text),
+            openui ? e('div', { className: 'cgpt-user-command' }, 'OpenUI') : null,
+            e('div', { className: 'cgpt-user-text' }, display),
             item.attachments > 0 ? e('div', { className: 'cgpt-attach' }, item.attachments + ' 个附件') : null
           ),
           e('div', { className: 'cgpt-msg-foot' },
             e('span', { className: 'cgpt-msg-time' }, fmtTime(item.time)),
-            e(CopyAction, { text: item.text, label: '复制' })
+            e(CopyAction, { text: display, label: '复制' })
           )
         )
       )
@@ -95,7 +98,9 @@
             streaming && index === lastText ? e('span', { className: 'cgpt-cursor', 'aria-hidden': 'true' }) : null
           ))
         } else if (part.type === 'tool') {
-          body.push(e(ToolCall, { key: part.key || 'tool' + index, tool: part.tool }))
+          const source = openuiSource(part.tool)
+          if (source) body.push(e(OpenUIAnswer, { key: 'ui' + index, source, inputActions: props.inputActions }))
+          else body.push(e(ToolCall, { key: part.key || 'tool' + index, tool: part.tool }))
         }
       })
 

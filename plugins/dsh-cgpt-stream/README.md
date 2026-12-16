@@ -1,6 +1,6 @@
 # dsh-cgpt-stream
 
-一个把当前 DSH 会话渲染成 ChatGPT 风格的流式转录插件，提供三种可切换的视觉方案与齿轮设置面板；渲染 `` ```dsh-ui `` JSON 卡片与 `` ```openui `` OpenUI Lang 卡片（官方 `@openuidev` 运行时），并支持 `/openui <问题>` 由 Host 生成可交互界面。它不修改会话历史，不接管输入区；确认后可将卡片回复回填到当前空草稿。设置通过宿主 Host Config 持久化。
+以 [OpenUI](https://openui.com/) 为核心设计的 DSH 流式对话展示插件：在 DSH 里实现类似 ChatGPT / Codex 的流式展示——把当前会话渲染成流式转录（逐字流式、推理、工具调用、token 用量），提供三种可切换的视觉方案与齿轮设置面板；`` ```dsh-ui `` JSON 卡片与 `` ```openui `` OpenUI Lang 卡片走官方 `@openuidev` 运行时，并支持 `/openui <问题>` 由 Host 生成可交互界面。它不修改会话历史，不接管输入区；确认后可将卡片回复回填到当前空草稿。设置通过宿主 Host Config 持久化。
 
 > 样式、slot 顺序和调试出口仍按原型阶段约定维护，后续可能调整。
 

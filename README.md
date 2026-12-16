@@ -2,9 +2,9 @@
 
 [中文](#中文) | [English](#english)
 
-一个 **DeepSeek Harness（DSH）第三方插件**：把 DSH 会话渲染成 ChatGPT 风格的流式对话转录（三种可切换视觉方案 + 齿轮设置面板），接入 [OpenUI](https://openui.com/)——既渲染消息里的 `` ```openui `` 围栏，也用 `/openui` 命令生成可交互的图表、表格与卡片。
+一个 **DeepSeek Harness（DSH）第三方插件**，以 [OpenUI](https://openui.com/) 为核心设计：在 DSH 里实现类似 ChatGPT / Codex 的流式展示——逐字流式转录、推理与工具调用渲染、三种可切换视觉方案与齿轮设置面板；OpenUI 既渲染消息里的 `` ```openui `` 围栏，也用 `/openui` 命令生成可交互的图表、表格与卡片。
 
-> 定位：回答「聊天式流式对话在 DSH 里应该长什么样」的插件原型。不是正式产品；样式、slot 顺序与调试出口均按原型对待。归属与是否并入正式插件由后续评审决定。
+> 定位：基于 OpenUI 的 DSH 流式对话展示插件。样式、slot 顺序与调试出口仍按原型阶段对待；归属与是否并入正式插件由后续评审决定。
 
 ---
 
@@ -110,7 +110,7 @@ This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repos
 
 ### What this project is
 
-DeepSeek Harness (DSH) is an all-plugin Cordis agent harness. This repository is the plugin package `plugins/dsh-cgpt-stream`, installed into a DSH profile as a bundle, doing three things:
+DeepSeek Harness (DSH) is an all-plugin Cordis agent harness. This repository is the plugin package `plugins/dsh-cgpt-stream`, installed into a DSH profile as a bundle — an OpenUI-centric design bringing a ChatGPT / Codex-like streaming presentation to DSH. It does three things:
 
 1. **Streaming conversation view**: registers the "Streaming chat" `conversation.view` tab (after "Conversation", before "Trace"), reads the host `useChat` snapshot, and renders the session as a ChatGPT-style streaming transcript with three visual variants and a gear settings panel.
 2. **OpenUI card rendering**: `` ```dsh-ui `` (JSON cards) and `` ```openui `` / `` ```openui-lang `` (OpenUI Lang) fences in messages render as cards; OpenUI Lang goes through the official `@openuidev` runtime (lazy-loaded).

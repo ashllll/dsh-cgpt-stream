@@ -6,6 +6,11 @@
       { id: 'C', name: '工作台', hint: '卡片化' },
     ]
 
+    /* DOM budget: long sessions keep only the newest rows mounted; older rows
+       stay one click away instead of costing layout on every token. */
+    const ROW_WINDOW = 80
+    const ROW_CHUNK = 200
+
     function isVariant(value) {
       return value === 'A' || value === 'B' || value === 'C'
     }
@@ -48,7 +53,7 @@
         return e('div', { className: 'cgpt-empty cgpt-empty-B' },
           e('div', { className: 'cgpt-empty-line' }, e('span', { className: 'cgpt-empty-prompt' }, '$ '), 'dsh-cgpt-stream --ready'),
           e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '› 等待输入…'),
-          e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '读取当前会话事件流，只读渲染；输入区使用 Harness 原生 composer。')
+          e('div', { className: 'cgpt-empty-line cgpt-empty-dim' }, '读取当前会话事件流，确认后可回填原生输入区。')
         )
       }
       if (variant === 'C') {
@@ -60,7 +65,7 @@
             e('div', { className: 'cgpt-empty-tags' },
               e('span', { className: 'cgpt-chip' }, '流式'),
               e('span', { className: 'cgpt-chip' }, '工具可见'),
-              e('span', { className: 'cgpt-chip' }, '只读原型')
+              e('span', { className: 'cgpt-chip' }, '确认回填')
             )
           )
         )
@@ -107,7 +112,18 @@
       const nearBottomRef = React.useRef(true)
       const userIntentRef = React.useRef(false)
       const userCountRef = React.useRef(-1)
-      const items = React.useMemo(() => withPending(buildItems(snapshot), snapshot), [snapshot])
+      const projectionRef = React.useRef(null)
+      if (!projectionRef.current) projectionRef.current = {}
+      const prependRef = React.useRef(null)
+      const [visibleCount, setVisibleCount] = React.useState(ROW_WINDOW)
+      const [showSettings, setShowSettings] = React.useState(false)
+      const settings = React.useMemo(() => props.settings ? normalizeSettings(props.settings) : DEFAULT_SETTINGS, [props.settings])
+      const settingsState = props.settingsState || {
+        settings, phase: 'unavailable', supported: false, writable: false, ns: null, revision: null, pending: false, error: '',
+      }
+      const items = React.useMemo(() => withPending(buildItems(snapshot, projectionRef.current), snapshot), [snapshot])
+      const hiddenCount = settings.windowing === false ? 0 : Math.max(0, items.length - visibleCount)
+      const rows = hiddenCount ? items.slice(hiddenCount) : items
 
       React.useEffect(() => { writeVariant(variant) }, [variant])
 
@@ -180,6 +196,14 @@
         if (nearBottomRef.current) parent.scrollTop = parent.scrollHeight
       }, [snapshot, items])
 
+      React.useLayoutEffect(() => {
+        const saved = prependRef.current
+        if (!saved) return
+        prependRef.current = null
+        const parent = scrollParentRef.current
+        if (parent) parent.scrollTop = saved.top + (parent.scrollHeight - saved.height)
+      }, [visibleCount])
+
       const jumpToBottom = () => {
         const parent = scrollParentRef.current
         nearBottomRef.current = true
@@ -188,11 +212,22 @@
         try { parent.scrollTo({ top: parent.scrollHeight, behavior: 'smooth' }) } catch (error) { parent.scrollTop = parent.scrollHeight }
       }
 
+      const showEarlier = () => {
+        const parent = scrollParentRef.current
+        prependRef.current = parent ? { top: parent.scrollTop, height: parent.scrollHeight } : null
+        setVisibleCount((count) => count + ROW_CHUNK)
+      }
+
       const children = []
-      for (const item of items) {
-        if (item.kind === 'user') children.push(e(UserMessage, { key: item.key, item, variant }))
-        else if (item.kind === 'assistant') children.push(e(AssistantMessage, { key: item.key, item, variant, inputActions: props.inputActions }))
-        else children.push(e(SystemNote, { key: item.key, item }))
+      if (hiddenCount) {
+        children.push(e('div', { key: 'earlier', className: 'cgpt-more' },
+          e('button', { type: 'button', className: 'cgpt-more-btn', onClick: showEarlier }, '加载更早的 ' + hiddenCount + ' 条消息')
+        ))
+      }
+      for (const item of rows) {
+        if (item.kind === 'user') children.push(e(MemoUserMessage, { key: item.key, item, variant, settings }))
+        else if (item.kind === 'assistant') children.push(e(MemoAssistantMessage, { key: item.key, item, variant, settings, inputActions: props.inputActions }))
+        else children.push(e(MemoSystemNote, { key: item.key, item }))
       }
 
       return e('div', { className: cx('cgpt-root', 'cgpt-v-' + variant), ref: rootRef },
@@ -212,7 +247,23 @@
               title: entry.hint,
             }, e('b', null, entry.id), e('span', null, entry.name)))
           ),
-          e('span', { className: 'cgpt-proto-meta' }, (HOST_VERSION ? 'DSH ' + HOST_VERSION + ' · ' : '') + '只读渲染')
+          e('button', {
+            type: 'button',
+            className: cx('cgpt-proto-gear', showSettings && 'is-active'),
+            'aria-label': '视图设置',
+            'aria-expanded': showSettings,
+            'aria-controls': 'cgpt-settings-panel',
+            title: '视图设置',
+            onClick: () => setShowSettings(!showSettings),
+          }, '⚙'),
+          e('span', { className: 'cgpt-proto-meta' }, (HOST_VERSION ? 'DSH ' + HOST_VERSION + ' · ' : '') + '原生输入区'),
+          showSettings ? e(SettingsPanel, {
+            state: { ...settingsState, settings },
+            variant,
+            onVariant: setVariant,
+            onToggle: (key, value) => { if (typeof props.onToggleSetting === 'function') props.onToggleSetting(key, value) },
+            onClose: () => setShowSettings(false),
+          }) : null
         ),
         e('div', { className: 'cgpt-stage' },
           e('main', { className: 'cgpt-thread', ref: threadRef, 'aria-label': '对话记录' },
@@ -225,11 +276,34 @@
       )
     }
 
+    let hostRemote = null
+
     function RootView(props) {
-      return e(ErrorBoundary, null, e(StreamView, props))
+      const { sessionId, useInput, inputActions } = props
+      const draft = React.useMemo(() => ({ sessionId, useInput, inputActions }), [sessionId, useInput, inputActions])
+      const storeRef = React.useRef(null)
+      if (!storeRef.current) storeRef.current = createSettingsStore(hostRemote)
+      const store = storeRef.current
+      const [, bump] = React.useState(0)
+      React.useEffect(() => {
+        let alive = true
+        const unsubscribe = store.subscribe(() => { if (alive) bump((value) => value + 1) })
+        store.load()
+        return () => { alive = false; unsubscribe() }
+      }, [])
+      const settingsState = store.getState()
+      return e(ErrorBoundary, { key: sessionId },
+        e(DraftContext.Provider, { value: draft },
+          e(StreamView, {
+            ...props,
+            settings: settingsState.settings,
+            settingsState,
+            onToggleSetting: (key, value) => { store.toggle(key, value) },
+          })))
     }
 
     function apply(ctx) {
+      hostRemote = ctx && ctx.remote ? ctx.remote : null
       installStyles()
       if (ctx && typeof ctx.effect === 'function') {
         ctx.effect(() => () => {
@@ -257,13 +331,16 @@
     }
 
     exports.apply = apply
-    exports.inject = ['slots']
+    exports.inject = ['slots', 'remote', 'remote.settings']
     // Test-only surface, gated so release bundles never expose internals; the
     // smoke/render tests opt in via window.__CGPT_TEST__.
     if (typeof window !== 'undefined' && window.__CGPT_TEST__) {
       exports.__test = {
         buildItems, withPending, assistantText, toolStatus, toolDisplayName, toolArgsRaw,
-        toolResultText, renderBlocks, StreamView, openuiSource, openuiResultsForTurn,
+        toolResultText, splitUiFences, MarkdownBody, draftRevision, markItem, sameMessage,
+        UserMessage, AssistantMessage, SystemNote, RootView, SettingsPanel,
+        createSettingsStore, readSettings, writeSettings, normalizeSettings,
+        DEFAULT_SETTINGS, SETTING_DEFS, StreamView, openuiSource, openuiResultsForTurn,
         OpenUIAnswer, insertOpenUIFollowUp, handleOpenUIAction,
       }
     }

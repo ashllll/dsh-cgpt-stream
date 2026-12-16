@@ -1,225 +1,96 @@
-    const TICK = String.fromCharCode(96)
-    const FENCE_RE = new RegExp('^\\s*' + TICK + TICK + TICK + '(\\S*)\\s*$')
-    const HEADING_RE = /^(#{1,6})\s+(.*)$/
-    const HR_RE = /^\s*([-*_])(\s*\1){2,}\s*$/
-    const UL_RE = /^\s*([-*+])\s+(.*)$/
-    const OL_RE = /^\s*(\d+)[.)]\s+(.*)$/
-    const QUOTE_RE = /^\s*>\s?(.*)$/
-    const LINK_RE = /^\[([^\]]+)\]\(([^)\s]+)\)$/
-    const INLINE_RE = new RegExp(
-      TICK + '([^' + TICK + ']+)' + TICK +
-      '|\\*\\*([^*]+)\\*\\*' +
-      '|__([^_]+)__' +
-      '|\\*([^*\\n]+)\\*' +
-      '|_([^_\\n]+)_' +
-      '|\\[([^\\]]+)\\]\\(([^)\\s]+)\\)' +
-      '|~~([^~]+)~~', 'g'
-    )
+    /* Markdown belongs to the host: MarkdownText is the same renderer the native
+       transcript uses (GFM, KaTeX, footnotes, code toolbars, URL sanitizing,
+       incremental streaming parse). This file only splits out generated-UI fences
+       the host cannot know about: ```dsh-ui carries JSON cards, ```openui carries
+       OpenUI Lang (rendered by 45-openui.js). Every other line passes through. */
 
-    function isTableStart(lines, index) {
-      const line = lines[index]
-      if (!line || line.indexOf('|') < 0) return false
-      const next = lines[index + 1]
-      if (!next || next.indexOf('|') < 0 || next.indexOf('-') < 0) return false
-      return /^\s*\|?[\s:|-]+\|[\s:|-]*\s*$/.test(next)
-    }
-
-    function startsBlock(lines, index) {
-      const line = lines[index]
-      if (line == null) return false
-      return FENCE_RE.test(line) ||
-        HEADING_RE.test(line) ||
-        QUOTE_RE.test(line) ||
-        UL_RE.test(line) ||
-        OL_RE.test(line) ||
-        HR_RE.test(line) ||
-        isTableStart(lines, index)
-    }
-
-    const WORD_RE = /[\p{L}\p{N}]/u
-
-    /**
-     * CommonMark does not read underscores inside a word as emphasis:
-     * snake_case_name and my__init__ stay literal. Asterisks are unaffected.
-     */
-    function underscoreRunsFree(value, match) {
-      const before = match.index > 0 ? value.charAt(match.index - 1) : ''
-      const end = match.index + match[0].length
-      const after = end < value.length ? value.charAt(end) : ''
-      return !WORD_RE.test(before) && !WORD_RE.test(after)
-    }
-
-    /**
-     * Inline markdown -> React children. Plain text only, no innerHTML, so model
-     * output can never inject markup. Links are limited to http(s)/mailto.
-     */
-    function renderInline(text, prefix, depth) {
-      const value = typeof text === 'string' ? text : ''
-      const out = []
-      let last = 0
-      let count = 0
-      /* Local instance: nested emphasis calls must not rewind the outer cursor. */
-      const pattern = new RegExp(INLINE_RE.source, 'g')
-      let match = pattern.exec(value)
-      while (match) {
-        if (match.index > last) out.push(value.slice(last, match.index))
-        const key = prefix + '-i' + count++
-        if (match[1] != null) {
-          out.push(e('code', { key, className: 'cgpt-inline-code' }, match[1]))
-        } else if (match[2] != null || match[3] != null) {
-          const inner = match[2] != null ? match[2] : match[3]
-          if (match[3] != null && !underscoreRunsFree(value, match)) out.push(match[0])
-          else out.push(e('strong', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
-        } else if (match[4] != null || match[5] != null) {
-          const inner = match[4] != null ? match[4] : match[5]
-          if (match[5] != null && !underscoreRunsFree(value, match)) out.push(match[0])
-          else out.push(e('em', { key }, depth < 3 ? renderInline(inner, key, depth + 1) : inner))
-        } else if (match[6] != null) {
-          const href = safeUrl(match[7])
-          if (href) out.push(e('a', { key, href, target: '_blank', rel: 'noreferrer noopener' }, match[6]))
-          else out.push(match[6])
-        } else if (match[8] != null) {
-          out.push(e('del', { key }, match[8]))
-        }
-        last = match.index + match[0].length
-        match = pattern.exec(value)
+    /* A shorter run, or a different marker, cannot close a code example. */
+    function splitUiFences(source, features) {
+      const lines = String(source ?? '').replace(/\r\n?/g, '\n').split('\n')
+      const parts = []
+      let start = 0
+      for (let i = 0; i < lines.length; i++) {
+        const open = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[i])
+        if (!open || (open[1][0] === '`' && open[2].includes('`'))) continue
+        const marker = open[1]
+        const lang = open[2].trim().split(/\s+/, 1)[0]
+        const body = i + 1
+        const close = new RegExp('^ {0,3}' + marker[0] + '{' + marker.length + ',}[ \t]*$')
+        while (++i < lines.length && !close.test(lines[i])) {}
+        if (marker !== '```' || !['dsh-ui', 'openui', 'openui-lang'].includes(lang)) continue
+        if (features && ((lang === 'dsh-ui' && features.cards === false) || (lang !== 'dsh-ui' && features.openui === false))) continue
+        if (body - 1 > start) parts.push({ kind: 'md', text: lines.slice(start, body - 1).join('\n') })
+        parts.push({ kind: 'ui', lang: lang === 'dsh-ui' ? lang : 'openui',
+          source: lines.slice(body, i).join('\n'), pending: i === lines.length })
+        start = i + 1
       }
-      if (last < value.length) out.push(value.slice(last))
-      return out
+      if (start < lines.length) parts.push({ kind: 'md', text: lines.slice(start).join('\n') })
+      return parts
     }
 
-    function splitRow(line) {
-      let value = line.trim()
-      if (value.charAt(0) === '|') value = value.slice(1)
-      if (value.charAt(value.length - 1) === '|') value = value.slice(0, -1)
-      return value.split('|').map((cell) => cell.trim())
-    }
-
-    function CodeBlock(props) {
-      const code = typeof props.code === 'string' ? props.code : ''
-      const [copied, copy] = useCopy()
-      return e('div', { className: 'cgpt-code' },
-        e('div', { className: 'cgpt-code-bar' },
-          e('span', { className: 'cgpt-code-lang' }, props.lang || 'text'),
-          e('button', {
-            type: 'button',
-            className: 'cgpt-code-copy',
-            onClick: () => copy(code),
-            title: '复制代码',
-          }, copied ? '已复制' : '复制')
-        ),
-        e('pre', { className: 'cgpt-code-pre' }, e('code', null, code))
-      )
-    }
-
-    function renderTable(lines, start) {
-      const header = splitRow(lines[start])
-      const rows = []
-      let index = start + 2
-      while (index < lines.length && lines[index].trim() !== '' && lines[index].indexOf('|') >= 0) {
-        rows.push(splitRow(lines[index]))
-        index++
+    /* For previews only: close the containers around the last complete child.
+       Never guess a string/number, and never use repaired data for actions. */
+    function previewPrefix(source, lang) {
+      if (source.length > 65536) return ''
+      const openui = lang === 'openui'
+      const stack = []
+      let quote = ''
+      let end = 0
+      let suffix = ''
+      for (let i = 0; i < source.length; i++) {
+        const c = source[i]
+        if (quote) {
+          if (c === '\\') i++
+          else if (c === quote) quote = ''
+        } else if (c === '"' || (openui && c === "'")) quote = c
+        else if (openui && (c === '#' || (c === '/' && source[i + 1] === '/'))) {
+          while (i < source.length && source[i] !== '\n') i++
+        } else if (c === '(' || c === '[' || c === '{') {
+          if (stack.length >= 64) break
+          stack.push(c === '(' ? ')' : c === '[' ? ']' : '}')
+        } else if (c === ')' || c === ']' || c === '}') {
+          if (stack.pop() !== c) break
+          if (c === (openui ? ')' : '}') || !stack.length) {
+            end = i + 1
+            suffix = stack.slice().reverse().join('')
+          }
+        }
       }
-      const children = [
-        e('thead', { key: 'thead' }, e('tr', null, header.map((cell, i) =>
-          e('th', { key: 'h' + i }, renderInline(cell, 'th' + i, 0))
-        ))),
-        e('tbody', { key: 'tbody' }, rows.map((row, r) =>
-          e('tr', { key: 'r' + r }, row.map((cell, c) =>
-            e('td', { key: 'c' + c }, renderInline(cell, 'r' + r + 'c' + c, 0))
-          ))
-        )),
-      ]
-      return { node: e('div', { className: 'cgpt-table-wrap', key: 'table-' + start }, e('table', { className: 'cgpt-table' }, children)), next: index }
+      return source.slice(0, end) + suffix
     }
 
-    /** Line-oriented block parser: enough GFM for chat answers, no raw HTML. */
-    function renderBlocks(text) {
-      const source = typeof text === 'string' ? text : ''
-      const lines = source.replace(/\r\n?/g, '\n').split('\n')
-      const out = []
-      let index = 0
-      let count = 0
-
-      while (index < lines.length) {
-        const line = lines[index]
-        if (line.trim() === '') { index++; continue }
-
-        const fence = FENCE_RE.exec(line)
-        if (fence) {
-          const lang = fence[1] || ''
-          const code = []
-          index++
-          while (index < lines.length && !FENCE_RE.test(lines[index])) {
-            code.push(lines[index])
-            index++
-          }
-          if (index < lines.length) index++
-          out.push(e(CodeBlock, { key: 'code-' + count++, code: code.join('\n'), lang }))
-          continue
-        }
-
-        const heading = HEADING_RE.exec(line)
-        if (heading) {
-          const level = Math.min(6, heading[1].length)
-          out.push(e('h' + level, { key: 'h-' + count++, className: 'cgpt-h cgpt-h' + level }, renderInline(heading[2].replace(/\s+#+\s*$/, ''), 'h' + count, 0)))
-          index++
-          continue
-        }
-
-        if (HR_RE.test(line)) {
-          out.push(e('hr', { key: 'hr-' + count++, className: 'cgpt-hr' }))
-          index++
-          continue
-        }
-
-        if (QUOTE_RE.test(line)) {
-          const quoteLines = []
-          while (index < lines.length && QUOTE_RE.test(lines[index])) {
-            quoteLines.push(QUOTE_RE.exec(lines[index])[1])
-            index++
-          }
-          out.push(e('blockquote', { key: 'quote-' + count++, className: 'cgpt-quote' },
-            quoteLines.map((item, i) => e('p', { key: 'p' + i }, renderInline(item, 'quote' + i, 0)))
-          ))
-          continue
-        }
-
-        if (isTableStart(lines, index)) {
-          const table = renderTable(lines, index)
-          out.push(table.node)
-          index = table.next
-          continue
-        }
-
-        if (UL_RE.test(line) || OL_RE.test(line)) {
-          const ordered = OL_RE.test(line)
-          const items = []
-          while (index < lines.length && (ordered ? OL_RE.test(lines[index]) : UL_RE.test(lines[index]))) {
-            const item = ordered ? OL_RE.exec(lines[index])[2] : UL_RE.exec(lines[index])[2]
-            items.push(item)
-            index++
-          }
-          out.push(e(ordered ? 'ol' : 'ul', { key: 'list-' + count++, className: 'cgpt-list' },
-            items.map((item, i) => e('li', { key: 'li' + i }, renderInline(item, 'li' + i, 0)))
-          ))
-          continue
-        }
-
-        const paragraph = [line]
-        index++
-        while (index < lines.length && lines[index].trim() !== '' && !startsBlock(lines, index)) {
-          paragraph.push(lines[index])
-          index++
-        }
-        out.push(e('p', { key: 'p-' + count++, className: 'cgpt-p' }, renderInline(paragraph.join(' '), 'p' + count, 0)))
+    const UiFence = React.memo(function UiFence({ lang, source, pending, settings, inputActions }) {
+      /* OpenUI Lang fences render through the official OpenUI runtime (45-openui.js). */
+      if (lang === 'openui') {
+        if (pending) return e('div', { className: 'cgpt-ui-pending' },
+          e('div', null, 'OpenUI 内容未完整'),
+          e('details', null, e('summary', null, '原始代码'), e('pre', null, source)))
+        return e(OpenUIAnswer, { source, inputActions })
       }
+      const items = parseUiItems(pending ? previewPrefix(source, lang) : source)
+      if (!items) return e('div', { className: 'cgpt-ui-pending' },
+        e('div', null, '组件数据不完整'),
+        e('details', null, e('summary', null, '原始代码'), e('pre', null, source)))
+      return renderUiItems(items, source, pending ? '组件数据不完整' : '', settings)
+    })
 
-      return out
+    function MarkdownBody(props) {
+      const settings = props.settings || DEFAULT_SETTINGS
+      const parts = React.useMemo(() => splitUiFences(props.text, props.settings), [props.text, props.settings])
+      return parts.map((part, index) => part.kind === 'ui'
+        ? e(UiFence, { key: 'ui-' + index, lang: part.lang, source: part.source, pending: part.pending, settings, inputActions: props.inputActions })
+        : HOST_MARKDOWN
+          ? e(HOST_MARKDOWN, {
+            key: 'md-' + index,
+            text: part.text,
+            streaming: Boolean(props.streaming),
+            labels: MD_LABELS,
+          })
+          : e('div', { key: 'md-' + index }, part.text))
     }
 
-    /* Memoized: during streaming every snapshot change re-renders the thread,
-       but settled messages keep the same text and must not be re-parsed. */
+    /* Memoized: settled messages keep the same text and must not re-render. */
     const Markdown = React.memo(function Markdown(props) {
-      return e('div', { className: cx('cgpt-md', props.className) }, renderBlocks(props.text))
+      return e('div', { className: cx('cgpt-md', props.className) },
+        e(MarkdownBody, { text: props.text, streaming: props.streaming, settings: props.settings, inputActions: props.inputActions }))
     })

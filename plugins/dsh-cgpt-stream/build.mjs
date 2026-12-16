@@ -38,7 +38,7 @@ if (!rawRuntime) throw new Error('OpenUI runtime bundle is empty')
 // template strings need no indentation, and CSS ignores it anyway.
 const runtimeCode = rawRuntime.replace(/^[ \t]+$/gm, '')
 
-const parts = ['00-head.js', '10-data.js', '20-markdown.js', '30-tools.js', '40-messages.js', '45-openui.js', '50-view.js']
+const parts = ['00-head.js', '10-data.js', '15-settings.js', '20-markdown.js', '25-ui.js', '30-tools.js', '40-messages.js', '45-openui.js', '50-view.js']
 let source = ''
 for (const part of parts) source += await readFile(new URL(`./src/${part}`, import.meta.url), 'utf8')
 const css = await readFile(new URL('./src/styles.css', import.meta.url), 'utf8')

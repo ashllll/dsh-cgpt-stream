@@ -94,46 +94,22 @@ window.__ModuleLoader__.load({
       return dot >= 0 ? name.slice(dot + 1) : name
     }
 
-    function safeUrl(href) {
-      if (typeof href !== 'string') return null
-      const value = href.trim()
-      if (/^https?:\/\//i.test(value) || /^mailto:/i.test(value)) return value
-      return null
+    /* The Web client's module table already ships the transcript's own renderer
+       and clipboard; re-implementing either is how they drift apart. A host that
+       dropped or renamed the module degrades to plain text instead of failing. */
+    let HOST_UI = null
+    try { HOST_UI = require('@deepseek-ai/dsh-client-ui-primitives') } catch (error) { HOST_UI = null }
+    const HOST_MARKDOWN = HOST_UI && HOST_UI.MarkdownText
+    const useHostCopy = (HOST_UI && HOST_UI.useClipboardCopy) || function useCopyFallback() {
+      return { copied: false, onCopy() {} }
     }
-
-    /** Clipboard with a legacy fallback; the prototype must work on plain http too. */
-    async function writeClipboard(text) {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text)
-        return
-      }
-      if (typeof document === 'undefined') throw new Error('clipboard unavailable')
-      const area = document.createElement('textarea')
-      area.value = text
-      area.setAttribute('readonly', '')
-      area.style.position = 'fixed'
-      area.style.opacity = '0'
-      document.body.appendChild(area)
-      area.select()
-      const ok = document.execCommand && document.execCommand('copy')
-      area.remove()
-      if (!ok) throw new Error('clipboard refused')
-    }
-
-    /** Clipboard copy with a short `copied` flag; shared by every copy button. */
-    function useCopy() {
-      const [copied, setCopied] = React.useState(false)
-      const timer = React.useRef(null)
-      React.useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
-      const copy = (text) => {
-        if (!text) return
-        writeClipboard(text).then(() => {
-          setCopied(true)
-          if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => setCopied(false), 1600)
-        }).catch(() => {})
-      }
-      return [copied, copy]
+    const MD_LABELS = {
+      code: {
+        copyLabel: '复制',
+        copiedLabel: '已复制',
+        toolbarLabels: { codeLabel: '代码', wrapLabel: '自动换行', unwrapLabel: '取消换行' },
+      },
+      footnotes: '脚注',
     }
 
     function installStyles() {

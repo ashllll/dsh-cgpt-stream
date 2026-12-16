@@ -143,7 +143,7 @@
 
     const OpenUICard = React.memo(function OpenUICard(props) {
       const source = typeof props.source === 'string' ? props.source : ''
-      const [copied, copy] = useCopy()
+      const { copied, onCopy } = useHostCopy(source)
       let runtime = null
       let loadError = ''
       try {
@@ -157,7 +157,7 @@
         e('div', { className: 'cgpt-openui-head' },
           e('span', { className: 'cgpt-openui-mark' }, 'OpenUI'),
           e('span', { className: 'cgpt-openui-label' }, '交互界面'),
-          e('button', { type: 'button', className: 'cgpt-openui-copy', onClick: () => copy(source) }, copied ? '已复制' : '复制源码')
+          e('button', { type: 'button', className: 'cgpt-openui-copy', onClick: onCopy }, copied ? '已复制' : '复制源码')
         ),
         e('div', { className: 'cgpt-openui-body' },
           runtime

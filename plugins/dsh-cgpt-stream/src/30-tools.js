@@ -79,6 +79,7 @@
     function ToolCall(props) {
       const tool = props.tool || null
       const depth = props.depth || 0
+      const copy = props.copy !== false
       const status = toolStatus(tool)
       const fullName = toolName(tool) || '工具'
       const name = toolDisplayName(fullName)
@@ -86,7 +87,7 @@
       const result = toolResultText(tool)
       const duration = toolDuration(tool)
       const [open, setOpen] = React.useState(status === 'error')
-      const [copied, copy] = useCopy()
+      const { copied, onCopy } = useHostCopy(result)
       React.useEffect(() => { if (status === 'error') setOpen(true) }, [status])
       const hasBody = Boolean(args || result)
       const subCalls = tool && Array.isArray(tool.subCalls) ? tool.subCalls : []
@@ -117,12 +118,12 @@
           result ? e('div', { className: 'cgpt-tool-section' },
             e('div', { className: 'cgpt-tool-label-row' },
               e('span', { className: 'cgpt-tool-label' }, status === 'error' ? '错误' : '结果'),
-              e('button', { type: 'button', className: 'cgpt-link-btn', onClick: () => copy(result) }, copied ? '已复制' : '复制')
+              copy ? e('button', { type: 'button', className: 'cgpt-link-btn', onClick: onCopy }, copied ? '已复制' : '复制') : null
             ),
             e('pre', { className: cx('cgpt-tool-pre', status === 'error' && 'cgpt-tool-pre-error') }, truncate(result, 6000))
           ) : null,
           subCalls.length > 0 && depth < 2 ? e('div', { className: 'cgpt-tool-subs' },
-            subCalls.map((sub, i) => e(ToolCall, { key: 'sub-' + i, tool: sub, depth: depth + 1 }))
+            subCalls.map((sub, i) => e(ToolCall, { key: 'sub-' + i, tool: sub, depth: depth + 1, copy }))
           ) : null
         ) : null
       )

@@ -1,19 +1,34 @@
 /**
- * Host half: an on-demand OpenUI answer generator.
+ * Host half: runtime switches for the settings service plus an on-demand
+ * OpenUI answer generator.
  *
  * The conversation, model choice, streaming and history stay with DSH. This
  * plugin only turns an explicit `/openui <question>` turn into validated
  * OpenUI Lang through the `openui_generate` tool. The client renders the saved
- * tool result with the official OpenUI Renderer.
+ * tool result with the official OpenUI Renderer. Generator tuning keys
+ * (provider/model/…) stay in cordis.patch.yml; schemastery passes unknown
+ * keys through, so they reach apply() untouched.
  *
  * Command gate and generation flow adapted from dsh-openui-studio (MIT).
  */
 import { randomUUID } from 'node:crypto'
+import z from '@deepseek-ai/schemastery'
 import { createParser } from '@openuidev/lang-core'
 import { SYSTEM_PROMPT, LIBRARY_SCHEMA } from './generated/library.js'
 
 export const name = 'dsh-cgpt-stream'
 export const inject = ['llm', 'agentDefaultModel']
+
+export const Config = z.object({
+  cards: z.boolean().default(true).volatile().description('渲染 dsh-ui JSON 卡片'),
+  openui: z.boolean().default(true).volatile().description('渲染 OpenUI Lang 卡片'),
+  draft: z.boolean().default(true).volatile().description('卡片草稿确认回填'),
+  windowing: z.boolean().default(true).volatile().description('长会话窗口化'),
+  copy: z.boolean().default(true).volatile().description('消息与工具结果复制按钮'),
+  tools: z.boolean().default(true).volatile().description('显示工具调用'),
+  reasoning: z.boolean().default(true).volatile().description('显示思考过程'),
+  usage: z.boolean().default(true).volatile().description('显示 token 用量'),
+})
 
 const DEFAULTS = {
   provider: null,

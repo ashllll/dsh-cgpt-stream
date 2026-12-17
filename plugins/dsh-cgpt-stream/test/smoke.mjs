@@ -668,6 +668,16 @@ for (const type of ['collapse', 'card', 'grid', 'row', 'col', 'tags', 'stats', '
   }
 }
 
+/* Main-chat fence layer renders ```openui / ```openui-lang in place of a code block. */
+{
+  const { mod } = await loadClient()
+  const registered = []
+  mod.apply({ slots: { inject: (_, run) => run(), register: (def) => registered.push(def) } })
+  for (const key of ['openui', 'openui-lang']) {
+    assert.ok(registered.some((def) => def.name === 'conversation.chat.markdown.fence' && def.key === key), 'fence layer registered for ' + key)
+  }
+}
+
 /* New chat snapshots must not broadcast an unchanged draft to every row. */
 {
   const { mod, ReactStub } = await loadClient()

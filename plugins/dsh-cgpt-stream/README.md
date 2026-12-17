@@ -30,11 +30,11 @@
 
 ## OpenUI 渲染
 
-消息中的 `` ```openui `` / `` ```openui-lang `` 围栏与 `openui_generate` 工具结果统一交给官方 `@openuidev` 运行时渲染：组件库、Prompt/Schema（85 个官方组件，构建时由 `scripts/gen.mjs` 生成）与 Renderer 都来自官方包，插件不复制 OpenUI 的聊天壳、线程或输入区。运行时约 3.6MB，esbuild 打包后懒加载嵌在 `client.js` 里，只在出现 OpenUI 内容时求值。
+消息中的 `` ```openui `` / `` ```openui-lang `` 围栏与 `openui_generate` 工具结果统一交给官方 `@openuidev` 运行时渲染：组件库、Prompt/Schema（85 个官方组件，构建时由 `scripts/gen.mjs` 生成）与 Renderer 都来自官方包，插件不复制 OpenUI 的聊天壳、线程或输入区。运行时约 3.6MB，esbuild 打包后懒加载嵌在 `client.js` 里，只在出现 OpenUI 内容时求值。主聊天通过 `conversation.chat.markdown.fence` HOC 层接管 `openui` / `openui-lang` 两个语言键，其余语言（Mermaid、数学、diff/patch 等）仍走宿主原有层；「流式对话」视图按围栏切分后调用同一渲染组件。
 
 > 历史取舍：此前版本用内置的有界静态解析器渲染 OpenUI Lang 子集（不引入运行时）。按产品方向改为官方运行时后，围栏与生成结果获得完整组件库与交互，代价是包体增大与运行时懒加载；静态解析器（原 `src/24-openui.js`）已移除。
 
-未闭合的 OpenUI 围栏显示「内容未完整」占位并可展开原文；渲染失败由 ErrorBoundary 降级，不拖垮会话页。`dsh-ui` JSON 卡片仍走插件自带的卡片组件（`src/25-ui.js`），与 OpenUI 卡片相互独立。
+流式生成中的未闭合 OpenUI 围栏由官方 Renderer 以 `isStreaming` 渐进渲染（标题显示生成状态、不暴露部分源码复制）；生成结束仍未闭合时切换为「内容未完整」占位并可展开原文。渲染失败由 ErrorBoundary 降级，不拖垮会话页。`dsh-ui` JSON 卡片仍走插件自带的卡片组件（`src/25-ui.js`），与 OpenUI 卡片相互独立。
 
 ## 安装
 
@@ -66,7 +66,7 @@ dsh plugin --profile web remove dsh-cgpt-stream
 - **复用宿主输入区**：不复制输入框，也不重写发送状态机。
 - **错误隔离**：视图有 ErrorBoundary；单个节点数据不合法时降级为空，不拖垮整个会话页。
 - **Markdown 用宿主的**：正文交给 `@deepseek-ai/dsh-client-ui-primitives` 的 `MarkdownText`（与原生转录同一渲染器），插件只负责把 ```` ```dsh-ui ```` 与 ```` ```openui ```` 围栏切出来。不做 `innerHTML`；链接只允许 `http(s)` / `mailto`。
-- **流式安全**：未闭合的围栏显示占位与原文；运行中的工具参数不 `JSON.parse`，落定后才展示结果；已闭合且未变化的卡片不被后续流式文本重建。
+- **流式安全**：未闭合围栏在流式生成中渐进渲染、落定仍未闭合时显示占位与原文；运行中的工具参数不 `JSON.parse`，落定后才展示结果；已闭合且未变化的卡片不被后续流式文本重建。
 - **样式隔离**：所有选择器都在 `.cgpt-` 命名空间下，OpenUI 卡片变量限定在 `.cgpt-openui`，主题色走 `--dsw-alias-*` token，深色模式跟随 `body[data-ds-dark-theme]`。
 - **构建产物随包发布**：`client.js`（内含懒加载的 OpenUI 运行时）与 `index.js` 都是提交到仓库的构建产物。
 
@@ -76,7 +76,13 @@ dsh plugin --profile web remove dsh-cgpt-stream
 
 ## 已验证 / 未验证
 
-历史验证（按来源分开记录，合并后的形态尚未整体复验）：
+历史验证（按来源分开记录）：
+
+真实 DSH 0.3.0-rc.1 Web 宿主 + Chrome（隔离 `DSH_HOME`、合成 session 事件日志、未配置模型凭据）——合并后的官方运行时形态：
+
+- 主聊天 `turnTail` 与「流式对话」视图都加载官方 `Renderer` 并渲染 `openui_generate` 工具结果与 `` ```openui `` 围栏中的 `Card` + `BarChart`（SVG 柱状图，深色主题默认 A 变体）；主聊天里 `openui` 围栏直接显示卡片而非代码块，主聊天与流式视图各渲染 2 张卡片（合成会话含工具结果 + 围栏）且无原始代码块残留。
+- 在「流式对话」视图点击卡片 `@ToAssistant` 按钮：`/openui 查看收入明细` 被整段写入宿主 composer 草稿并聚焦输入框，不自动发送；修复宿主 `button { color: inherit }` 重置覆盖 OpenUI 按钮文字颜色后，深色主题下白底主按钮文字可读（`--openui-text-accent-*` 映射到宿主 inverse label，六个按钮变体单独恢复文字 token）。插件样式、OpenUI 样式表均正常安装，无插件侧 React 错误。
+- Host 侧 `/openui` 命令与 `openui_generate` 工具未被实际调用（该环境无模型凭据）。
 
 虚拟 DSH 0.3.0-rc.1 + Chrome（无凭据，固定快照插槽，真实 `RootView`、宿主 React 与原生输入区）——视图、设置与草稿链路：
 
@@ -93,17 +99,18 @@ dsh plugin --profile web remove dsh-cgpt-stream
 当前测试套件（合并后）：
 
 - 冒烟断言覆盖快照分组、增量投影、窗口化、pending 行、工具状态、dsh-ui 围栏切分（含未闭合围栏）、OpenUI 围栏切分与占位、设置持久化链路、Host `/openui` 门控与修复流程、整视图渲染（空态与消息态）。
-- 真实渲染：在 jsdom 中用宿主 React 加载构建后的 `client.js`，官方 Renderer 成功渲染 `Card` + `BarChart`。
+- 真实渲染：在 jsdom 中用宿主 React 加载构建后的 `client.js`，官方 Renderer 成功渲染 `Card` + `BarChart`；主聊天 `conversation.chat.markdown.fence` 层注册了 `openui` / `openui-lang` 两个语言键；流式未闭合 `` ```openui `` 围栏以 `isStreaming` 渐进渲染出部分柱状图，落定仍未闭合时保留「内容未完整」占位且不渲染部分界面；断言 OpenUI 强调文字 token 映射到宿主 inverse label，六个按钮变体保留文字颜色覆盖规则。
 
 未验证或不支持：
 
-- **合并后的官方运行时形态未在真实宿主端到端复验**：Host 侧 Config（设置服务）与生成链路（`llm`/`agentDefaultModel` 注入、patch 调参键）在同一插件内并存后的宿主行为、以及 `` ```openui `` 围栏改走官方渲染后的实机表现。
-- OpenUI 官方卡片未在真实 UI 中点击按钮/表单；`@ToAssistant` 的 composer 填回逻辑只有单测，`@OpenUrl` 未点击验证。
-- OpenUI 卡片只在默认 A 变体、深色主题实机验收过（历史静态解析器版本）；B/C、390px 窄屏、浅色主题未对官方卡片复验。
+- **真实模型驱动的 `/openui` 生成链路未在 DSH 0.3.0-rc.1 有凭据环境端到端复验**：Host 侧 Config（设置服务）与生成链路（`llm`/`agentDefaultModel` 注入、patch 调参键）并存时的实际生成、一次修复与结果保存；API 形状已按 DSH 0.3.0-rc.1 源码核对。
+- OpenUI 卡片的 `@ToAssistant` 按钮已在真实宿主点击验收；`@OpenUrl` 与表单提交（`formState`/`context` 传入 composer 消息）未在真实 UI 点击验证。
+- 流式围栏渐进渲染只在 jsdom 真实 React 渲染中验证；未在真实宿主中观察逐 token 更新与最终落定切换。
+- OpenUI 官方运行时卡片只在默认 A 变体、深色主题、桌面宽度真实宿主验收过；B/C、390px 窄屏、浅色主题未对官方卡片复验。
 - 空会话空态：DSH 在首条消息前不显示会话标签，实际入口无法到达该分支；空态仅作为容错渲染保留。
 - A 变体的页脚在无 hover 设备上通过 `@media (hover: none)` 常显；已在 Chrome 触屏模拟上下文验证，尚未在真实触屏硬件复验（B/C 始终显示）。
 - 附件/图片只显示数量，不渲染缩略图；不做代码高亮。
-- 不覆盖 `conversation.chat.markdown.fence`，因此不会改变主 Chat 视图中的 Mermaid/数学/自定义围栏。
+- 不覆盖 Mermaid、数学、diff/patch 等其他语言的 `conversation.chat.markdown.fence` 层；仅接管 `openui` / `openui-lang` 两个语言键。
 - 主聊天每个 `turnTail` 在节点更新时扫描整个节点表，长会话性能未专门验收。
 - OpenUI 运行时让 `client.js` 增大约 3.6MB；安装包体积明显变大。
 - 0.2.3-alpha.4 及其他 0.3 版本未回归。

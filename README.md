@@ -16,7 +16,7 @@
 DSH 是 all-plugin 的 Cordis agent harness。本仓库是插件包 `plugins/dsh-cgpt-stream`，以组合包（bundle）形式安装进 DSH profile，做三件事：
 
 1. **流式对话视图**：注册「流式对话」`conversation.view` 标签页（排在「对话」之后、「轨迹」之前），直接读取宿主 `useChat` 快照，把会话渲染成 ChatGPT 风格的流式转录，提供 A/B/C 三套视觉与齿轮设置面板。
-2. **OpenUI 卡片渲染**：消息中的 `` ```dsh-ui ``（JSON 卡片）与 `` ```openui `` / `` ```openui-lang ``（OpenUI Lang）围栏由插件渲染成卡片；OpenUI Lang 走官方 `@openuidev` 运行时（懒加载）。
+2. **OpenUI 卡片渲染**：主聊天与「流式对话」视图中的 `` ```openui `` / `` ```openui-lang ``（OpenUI Lang）围栏由插件接管并走官方 `@openuidev` 运行时（懒加载）；`` ```dsh-ui ``（JSON 卡片）在「流式对话」视图中渲染。
 3. **OpenUI 生成式回答**：输入 `/openui <问题>`，Host 用当前会话模型生成 OpenUI Lang，经官方解析器校验后保存为 `openui_generate` 工具结果，由官方 Renderer 渲染成可交互卡片。
 
 普通轮次只读：插件不向 DSH 会话自动发送消息，也不复制宿主的输入区与发送状态机；卡片草稿回填只在确认后写入当前空草稿。
@@ -43,15 +43,16 @@ DSH 是 all-plugin 的 Cordis agent harness。本仓库是插件包 `plugins/dsh
 **OpenUI 卡片与生成**
 
 - `` ```openui `` 围栏与 `openui_generate` 工具结果都用官方 `Renderer` 渲染（运行时约 3.6MB，仅在出现 OpenUI 内容时懒加载）。
+- 流式生成中的未闭合 `` ```openui `` 围栏由官方 `Renderer` 以 `isStreaming` 渐进渲染（标题显示生成状态、不提供复制部分源码）；落定后仍未闭合时显示「内容未完整」占位与原始代码。
 - `/openui <问题>` 由 Host 命令门控：长度校验（默认上限 8000 字符）、入队、`agent/pre-step` 放行，主模型调用 `openui_generate` 工具生成；官方解析器校验失败时允许一次修复。
-- 主聊天（`turnTail` slot）与「流式对话」视图都渲染结果卡；卡片按钮/表单交互在本地执行，`@ToAssistant` 把建议问题填回 composer（前缀 `/openui `），不自动发送。
+- 主聊天（`turnTail` 与 `conversation.chat.markdown.fence` 的 `openui` / `openui-lang` 层）与「流式对话」视图都渲染 OpenUI 卡片；卡片按钮/表单交互在本地执行，`@ToAssistant` 把建议问题填回 composer（前缀 `/openui `），不自动发送；卡片主题变量映射到宿主 token，宿主 `button` 重置样式下仍保留按钮文字颜色。
 - `dsh-ui` JSON 卡片与 OpenUI 交互卡片支持草稿预览与确认后回填（宿主带修订号检查，不自动发送）。
 
 **工程与安全约束**
 
 - 错误隔离：视图有 ErrorBoundary，单个节点数据不合法时降级为空，不拖垮整个会话页。
 - 安全渲染：不使用 `innerHTML`；链接只允许 `http(s)` / `mailto`；OpenUI Lang 由官方解析器与 Renderer 处理，不执行模型返回的任意 HTML/JS。
-- 流式安全：未闭合围栏显示占位与原文，运行中的工具参数不 `JSON.parse`，落定后才展示结果。
+- 流式安全：未闭合围栏在流式生成中渐进渲染、落定仍未闭合时显示占位与原文；运行中的工具参数不 `JSON.parse`，落定后才展示结果。
 - 样式隔离：选择器都在 `.cgpt-` 命名空间；OpenUI 卡片变量限定在 `.cgpt-openui`，主题色走 `--dsw-alias-*` token，深色模式跟随 `body[data-ds-dark-theme]`。
 
 ### 架构与构建
@@ -84,7 +85,7 @@ node --expose-gc test/bench.mjs 1000   # 增量投影与窗口渲染基准
 5. **功能扩展**：`dsh-ui` JSON 卡片围栏、流式卡片预览与草稿确认回填、设置面板（Host Config 持久化）、插件列表元数据。
 6. **OpenUI 集成**：从有界静态解析器切换为官方 `@openuidev` 运行时（围栏 + `openui_generate` 工具结果统一渲染），并加入 Host 侧 `/openui` 生成门控。
 
-已验证与未验证清单见插件 [README](plugins/dsh-cgpt-stream/README.md)「已验证 / 未验证」一节；合并后的官方运行时形态尚未在真实宿主端到端复验。
+已完成真实宿主复验：DSH 0.3.0-rc.1 Web 宿主（隔离 `DSH_HOME`、合成 session 事件日志、Chrome）中，主聊天与「流式对话」视图都用官方 `Renderer` 渲染出 `BarChart`（主聊天 `openui` 围栏不再显示为代码块），点击 OpenUI 卡片 `@ToAssistant` 按钮会把 `/openui 查看收入明细` 填入宿主 composer 且不自动发送；真实模型驱动的 `/openui` 生成链路仍待有凭据环境复验。已验证与未验证清单见插件 [README](plugins/dsh-cgpt-stream/README.md)「已验证 / 未验证」一节。
 
 ### 仓库结构
 
@@ -113,7 +114,7 @@ This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repos
 DeepSeek Harness (DSH) is an all-plugin Cordis agent harness. This repository is the plugin package `plugins/dsh-cgpt-stream`, installed into a DSH profile as a bundle — an OpenUI-centric design bringing a ChatGPT / Codex-like streaming presentation to DSH. It does three things:
 
 1. **Streaming conversation view**: registers the "Streaming chat" `conversation.view` tab (after "Conversation", before "Trace"), reads the host `useChat` snapshot, and renders the session as a ChatGPT-style streaming transcript with three visual variants and a gear settings panel.
-2. **OpenUI card rendering**: `` ```dsh-ui `` (JSON cards) and `` ```openui `` / `` ```openui-lang `` (OpenUI Lang) fences in messages render as cards; OpenUI Lang goes through the official `@openuidev` runtime (lazy-loaded).
+2. **OpenUI card rendering**: `` ```openui `` / `` ```openui-lang `` (OpenUI Lang) fences in both the main chat and the "Streaming chat" view are taken over by the plugin and rendered through the official `@openuidev` runtime (lazy-loaded); `` ```dsh-ui `` (JSON cards) render in the "Streaming chat" view.
 3. **OpenUI generative answers**: `/openui <question>` lets the host generate OpenUI Lang with the current session model, validated by the official parser and saved as an `openui_generate` tool result, rendered as interactive cards by the official Renderer.
 
 Ordinary turns are read-only: the plugin never auto-sends into the DSH session and reuses the host composer and send state machine; card draft backfill writes into the current empty draft only after confirmation.
@@ -140,15 +141,16 @@ Ordinary turns are read-only: the plugin never auto-sends into the DSH session a
 **OpenUI cards and generation**
 
 - `` ```openui `` fences and `openui_generate` tool results both render through the official `Renderer` (~3.6MB runtime, lazy-loaded only when OpenUI content appears).
+- An unclosed `` ```openui `` fence renders progressively through the official `Renderer` with `isStreaming` while generated (header shows streaming state and omits partial-source copy); if still unclosed once settled, it shows the incomplete placeholder with raw source.
 - `/openui <question>` is gated on the host: length check (8000 chars by default), enqueue, `agent/pre-step` pass-through; the main model calls the `openui_generate` tool, and one repair attempt is allowed when official parser validation fails.
-- Both the main chat (`turnTail` slot) and the streaming view render the result card; card buttons/forms run locally and `@ToAssistant` fills the suggested question back into the composer (prefixed `/openui `) without auto-sending.
+- Both the main chat (`turnTail` plus the `openui` / `openui-lang` layers of `conversation.chat.markdown.fence`) and the "Streaming chat" view render OpenUI cards; card buttons/forms run locally and `@ToAssistant` fills the suggested question back into the composer (prefixed `/openui `) without auto-sending; card theme variables map to host tokens, and button text colors survive the host `button` reset.
 - `dsh-ui` JSON cards and OpenUI interactive cards support draft preview and confirmed backfill (host revision-checked, never auto-sent).
 
 **Engineering and safety constraints**
 
 - Error isolation: the view has an ErrorBoundary; one malformed node degrades to empty instead of taking down the page.
 - Safe rendering: no `innerHTML`; links allow only `http(s)` / `mailto`; OpenUI Lang is handled by the official parser and Renderer — arbitrary HTML/JS from the model is never executed.
-- Streaming safety: unterminated fences show a placeholder with the raw source; running tool arguments are never `JSON.parse`d before they settle.
+- Streaming safety: unclosed fences render progressively while streaming and show a placeholder with raw source if settled incomplete; running tool arguments are never `JSON.parse`d before they settle.
 - Style isolation: selectors live under the `.cgpt-` namespace; OpenUI card variables are scoped to `.cgpt-openui`, theme colors use `--dsw-alias-*` tokens, dark mode follows `body[data-ds-dark-theme]`.
 
 ### Architecture and build
@@ -181,7 +183,7 @@ Per [PROJECT-CARDS.md](PROJECT-CARDS.md) and the commit history:
 5. **Feature expansion**: `dsh-ui` JSON card fences, streaming card preview with draft-confirmation backfill, settings panel (Host Config persistence), plugin listing metadata.
 6. **OpenUI integration**: switched from the bounded static parser to the official `@openuidev` runtime (fences + `openui_generate` tool results render uniformly) and added the host-side `/openui` generation gate.
 
-See the "Verified / not verified" section of the plugin [README](plugins/dsh-cgpt-stream/README.md); the merged official-runtime form has not been re-verified end-to-end on a real host.
+Real-host re-verification is done for the merged form's rendering path: on a DSH 0.3.0-rc.1 Web host (isolated `DSH_HOME`, synthetic session event log, Chrome), both the main chat and the "Streaming chat" view rendered a `BarChart` through the official `Renderer` (the main-chat `openui` fence is no longer shown as a code block), and clicking an OpenUI card `@ToAssistant` button filled `/openui 查看收入明细` into the host composer without auto-sending; the model-driven `/openui` generation path still needs verification in a credentialed environment. See the "Verified / not verified" section of the plugin [README](plugins/dsh-cgpt-stream/README.md).
 
 ### Repository layout
 

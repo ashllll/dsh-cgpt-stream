@@ -143,6 +143,7 @@
 
     const OpenUICard = React.memo(function OpenUICard(props) {
       const source = typeof props.source === 'string' ? props.source : ''
+      const streaming = Boolean(props.streaming)
       const { copied, onCopy } = useHostCopy(source)
       let runtime = null
       let loadError = ''
@@ -153,24 +154,28 @@
         loadError = describeError(error)
       }
       if (!source) return null
-      return e('section', { className: 'cgpt-openui', 'data-openui-answer': 'true' },
+      return e('section', {
+        className: cx('cgpt-openui', streaming && 'is-streaming'),
+        'data-openui-answer': 'true',
+        ...(streaming ? { 'data-openui-streaming': 'true' } : {}),
+      },
         e('div', { className: 'cgpt-openui-head' },
           e('span', { className: 'cgpt-openui-mark' }, 'OpenUI'),
-          e('span', { className: 'cgpt-openui-label' }, '交互界面'),
-          e('button', { type: 'button', className: 'cgpt-openui-copy', onClick: onCopy }, copied ? '已复制' : '复制源码')
+          e('span', { className: 'cgpt-openui-label' }, streaming ? '正在生成交互界面…' : '交互界面'),
+          streaming ? null : e('button', { type: 'button', className: 'cgpt-openui-copy', onClick: onCopy }, copied ? '已复制' : '复制源码')
         ),
         e('div', { className: 'cgpt-openui-body' },
           runtime
             ? e(runtime.Renderer, {
                 response: source,
                 library: runtime.library,
-                isStreaming: false,
+                isStreaming: streaming,
                 onAction: event => handleOpenUIAction(event, props.inputActions),
               })
             : e('pre', { className: 'cgpt-openui-error', role: 'alert' }, 'OpenUI 渲染器加载失败：' + loadError)
         )
       )
-    }, (prev, next) => prev.source === next.source && prev.inputActions === next.inputActions)
+    }, (prev, next) => prev.source === next.source && prev.streaming === next.streaming && prev.inputActions === next.inputActions)
 
     class OpenUIErrorBoundary extends React.Component {
       constructor(props) {
@@ -193,7 +198,14 @@
     }
 
     function OpenUIAnswer(props) {
-      return e(OpenUIErrorBoundary, null, e(OpenUICard, props))
+      return e(OpenUIErrorBoundary, null, e(OpenUICard, { source: props.source, inputActions: props.inputActions, streaming: props.streaming }))
+    }
+
+    /** Main-chat fence layer for ```openui / ```openui-lang (conversation.chat.markdown.fence HOC). */
+    function OpenUIFenceLayer(props) {
+      const source = typeof props.code === 'string' ? props.code : ''
+      if (!source.trim()) return props.children ?? null
+      return e(OpenUIAnswer, { source, inputActions: props.inputActions, streaming: Boolean(props.streaming) })
     }
 
     function OpenUITurnAnswers(props) {

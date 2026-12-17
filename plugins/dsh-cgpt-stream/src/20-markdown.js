@@ -59,12 +59,17 @@
       return source.slice(0, end) + suffix
     }
 
-    const UiFence = React.memo(function UiFence({ lang, source, pending, settings, inputActions }) {
-      /* OpenUI Lang fences render through the official OpenUI runtime (45-openui.js). */
+    const UiFence = React.memo(function UiFence({ lang, source, pending, streaming, settings, inputActions }) {
+      /* OpenUI Lang renders through the official runtime (45-openui.js). An unclosed
+         fence previews progressively while the model streams, then never marks data
+         complete: closed fences disable the streaming state in the renderer. */
       if (lang === 'openui') {
-        if (pending) return e('div', { className: 'cgpt-ui-pending' },
-          e('div', null, 'OpenUI 内容未完整'),
-          e('details', null, e('summary', null, '原始代码'), e('pre', null, source)))
+        if (pending) {
+          if (!streaming) return e('div', { className: 'cgpt-ui-pending' },
+            e('div', null, 'OpenUI 内容未完整'),
+            e('details', null, e('summary', null, '原始代码'), e('pre', null, source)))
+          return e(OpenUIAnswer, { source, inputActions, streaming: true })
+        }
         return e(OpenUIAnswer, { source, inputActions })
       }
       const items = parseUiItems(pending ? previewPrefix(source, lang) : source)
@@ -78,7 +83,7 @@
       const settings = props.settings || DEFAULT_SETTINGS
       const parts = React.useMemo(() => splitUiFences(props.text, props.settings), [props.text, props.settings])
       return parts.map((part, index) => part.kind === 'ui'
-        ? e(UiFence, { key: 'ui-' + index, lang: part.lang, source: part.source, pending: part.pending, settings, inputActions: props.inputActions })
+        ? e(UiFence, { key: 'ui-' + index, lang: part.lang, source: part.source, pending: part.pending, streaming: Boolean(props.streaming), settings, inputActions: props.inputActions })
         : HOST_MARKDOWN
           ? e(HOST_MARKDOWN, {
             key: 'md-' + index,

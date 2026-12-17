@@ -1472,10 +1472,18 @@ body[data-ds-dark-theme] .cgpt-settings {
   --openui-text-danger-primary: var(--dsw-alias-state-error-primary, #c0392b);
   --openui-text-info-primary: var(--dsw-alias-state-business-primary, #0966d9);
   --openui-interactive-accent-default: var(--dsw-alias-brand-primary, #0966d9);
-  --openui-interactive-accent-hover: var(--dsw-alias-brand-primary, #0966d9);
-  --openui-interactive-accent-pressed: var(--dsw-alias-brand-primary, #0966d9);
+  --openui-interactive-accent-hover: color-mix(in srgb, var(--dsw-alias-brand-primary, #0966d9) 88%, var(--dsw-alias-bg-base, #ffffff));
+  --openui-interactive-accent-pressed: color-mix(in srgb, var(--dsw-alias-brand-primary, #0966d9) 78%, var(--dsw-alias-bg-base, #ffffff));
   --openui-interactive-accent-disabled: var(--dsw-alias-label-tertiary, #8a9bb0);
+  --openui-interactive-destructive-accent-default: var(--dsw-alias-state-error-primary, #c0392b);
   --openui-inverted-background: var(--dsw-alias-brand-primary, #0966d9);
+  /* Text on accent surfaces must follow the host's inverse label, not OpenUI's
+     light-theme near-white: dark DSH brand-primary is itself near-white. */
+  --openui-text-accent-primary: var(--dsw-alias-label-primary-inverted, #ffffff);
+  --openui-text-accent-secondary: color-mix(in srgb, var(--dsw-alias-label-primary-inverted, #ffffff) 70%, transparent);
+  --openui-text-accent-tertiary: color-mix(in srgb, var(--dsw-alias-label-primary-inverted, #ffffff) 45%, transparent);
+  --openui-text-danger-secondary: color-mix(in srgb, var(--dsw-alias-state-error-primary, #c0392b) 70%, transparent);
+  --openui-text-danger-tertiary: color-mix(in srgb, var(--dsw-alias-state-error-primary, #c0392b) 45%, transparent);
   --openui-border-default: var(--dsw-alias-border-l2, #dbe5f1);
   --openui-border-interactive: var(--dsw-alias-border-l3, #b8c9df);
   --openui-border-interactive-emphasis: var(--dsw-alias-border-l3, #b8c9df);
@@ -1497,6 +1505,32 @@ body[data-ds-dark-theme] .cgpt-settings {
 
 .cgpt-openui .openui-card {
   box-shadow: none;
+}
+
+/* The host resets `button { color: inherit }` with higher specificity than
+   OpenUI's own single-class button rules; restore the variant text tokens on
+   our card buttons, including disabled states, so light/dark themes stay legible. */
+.cgpt-openui button.openui-button-base-primary {
+  color: var(--openui-text-accent-primary);
+}
+.cgpt-openui button.openui-button-base-secondary,
+.cgpt-openui button.openui-button-base-tertiary {
+  color: var(--openui-text-neutral-primary);
+}
+.cgpt-openui button.openui-button-base-secondary:disabled,
+.cgpt-openui button.openui-button-base-tertiary:disabled {
+  color: var(--openui-text-neutral-tertiary);
+}
+.cgpt-openui button.openui-button-base-destructive-primary {
+  color: var(--openui-text-danger-inverted-primary);
+}
+.cgpt-openui button.openui-button-base-destructive-secondary,
+.cgpt-openui button.openui-button-base-destructive-tertiary {
+  color: var(--openui-text-danger-primary);
+}
+.cgpt-openui button.openui-button-base-destructive-secondary:disabled,
+.cgpt-openui button.openui-button-base-destructive-tertiary:disabled {
+  color: var(--openui-text-danger-tertiary);
 }
 
 .cgpt-openui .openui-card-sunk {

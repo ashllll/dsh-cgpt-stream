@@ -328,6 +328,16 @@
         name: 'tool.call.toolview',
         key: 'openui_generate',
       }, OpenUIToolStatus))
+      ctx.slots.inject('conversation.chat.markdown.fence', () => ctx.slots.register({
+        name: 'conversation.chat.markdown.fence',
+        key: 'openui',
+        id: 'dsh-cgpt-stream/fence/openui',
+      }, OpenUIFenceLayer))
+      ctx.slots.inject('conversation.chat.markdown.fence', () => ctx.slots.register({
+        name: 'conversation.chat.markdown.fence',
+        key: 'openui-lang',
+        id: 'dsh-cgpt-stream/fence/openui-lang',
+      }, OpenUIFenceLayer))
     }
 
     exports.apply = apply
@@ -341,7 +351,7 @@
         UserMessage, AssistantMessage, SystemNote, RootView, SettingsPanel,
         createSettingsStore, readSettings, writeSettings, normalizeSettings,
         DEFAULT_SETTINGS, SETTING_DEFS, StreamView, openuiSource, openuiResultsForTurn,
-        OpenUIAnswer, insertOpenUIFollowUp, handleOpenUIAction,
+        OpenUIAnswer, OpenUIFenceLayer, insertOpenUIFollowUp, handleOpenUIAction,
       }
     }
     module.exports = exports
